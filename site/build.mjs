@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Marked } from 'marked';
+import { intentTree, relationGraph, stateDiagram } from './pictures.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -115,15 +116,33 @@ const stripOrigin = (s) => s.replace(/\s+— from(:| \[).*$/, '');
 function parseAim(file, text) {
   const fm = frontmatter(text);
   const intent = fm.data.aim || '';
-  const info = { file, intent, kind: fm.data.kind || '', title: '', summary: '', nodes: [], anchors: new Map(), rows: 0, edges: [] };
+  const info = {
+    file,
+    intent,
+    kind: fm.data.kind || '',
+    parent: fm.data.parent || '',
+    nature: fm.data.nature || '',
+    title: '',
+    summary: '',
+    nodes: [],
+    anchors: new Map(),
+    rows: 0,
+    edges: [],
+    requirements: [],
+    refs: [],
+    states: [],
+    children: [],
+  };
   const add = (key, line) => {
     if (!info.anchors.has(key)) info.anchors.set(key, line);
   };
   const lines = text.split('\n');
   let inFm = lines[0] === '---';
   let fence = null;
+  let fenceLang = '';
   let h2 = null;
   let h3 = '';
+  let state = null;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const n = i + 1;
@@ -134,10 +153,16 @@ function parseAim(file, text) {
     const f = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
     if (fence) {
       if (f && f[1][0] === fence[0] && f[1].length >= fence.length && !f[2].trim()) fence = null;
+      else if (fenceLang === 'schema' && h2 && h2.type === 'Record' && h2.name && h3 === 'Schema') {
+        // §4.1: refs from each ref(...) and each Record-valued list(...), holds from each part(...)
+        for (const r of line.matchAll(/\b(ref|part)\(([^()\s]+)\)/g)) info.refs.push({ from: h2, verb: r[1] === 'ref' ? 'refs' : 'holds', to: r[2] });
+        for (const r of line.matchAll(/\blist\(((?:[\w.-]+#)?[A-Z]\w*)\)/g)) info.refs.push({ from: h2, verb: 'refs', to: r[1] });
+      }
       continue;
     }
     if (f) {
       fence = f[1];
+      fenceLang = f[2].trim().toLowerCase();
       continue;
     }
     let m;
@@ -150,7 +175,12 @@ function parseAim(file, text) {
       const t = head.match(/^([A-Za-z]+): (.+)$/);
       h2 = t ? { type: t[1], name: t[2].trim(), line: n } : { type: head, name: '', line: n };
       h3 = '';
+      state = null;
       info.nodes.push(h2);
+      if (t && h2.type === 'State' && info.kind === 'intent') {
+        state = { name: h2.name, line: n, states: [], moves: [] };
+        info.states.push(state);
+      }
       if (t) {
         if (info.kind === 'entries') {
           info.rows++;
@@ -166,12 +196,23 @@ function parseAim(file, text) {
       continue;
     }
     if (!h2) continue;
-    if (h2.name) {
+    if (info.kind === 'intent' && (h2.name || h2.type !== 'Requirements')) {
       for (const e of line.matchAll(/\[([a-z][a-z-]*)\]\(aim:([^)\s]*)\)/g)) info.edges.push({ from: h2, verb: e[1], to: e[2] });
     }
+    if (state && h3 === 'States' && (m = line.match(/^- ([^—]+?)(?:\s+—\s+(.*))?$/))) {
+      state.states.push({ name: m[1].trim(), initial: /\binitial\b/.test(m[2] || ''), final: /\bfinal\b/.test(m[2] || '') });
+    }
+    if (state && h3 === 'Moves' && (m = line.match(/^- (.+?) → (.+?)(?:\s+—\s+(.*))?$/))) {
+      const by = [...(m[3] || '').matchAll(/\[(?:[\w.-]*#)?(?:\w+:)?([\w-]+)\]/g)].map((x) => x[1]);
+      for (const from of m[1].split(/\s*,\s*/)) state.moves.push({ from: from.trim(), to: m[2].trim(), by: by.join(', ') });
+    }
+    if (!h2.name && h2.type === 'Children' && (m = line.match(/^- \[([^\]]+)\]/))) info.children.push(m[1].trim());
     if (h2.type === 'Summary' && !h2.name && !h3 && !info.summary && line.trim()) info.summary = line.trim();
     if ((m = line.match(/^- \*\*([^*]+)\*\*/))) {
-      if (h2.type === 'Requirements' && !h2.name) add(`${intent}#Requirements[${m[1]}]`, n);
+      if (h2.type === 'Requirements' && !h2.name) {
+        add(`${intent}#Requirements[${m[1]}]`, n);
+        info.requirements.push({ id: m[1], line: n });
+      }
       if (h2.type === 'Record' && h3 === 'Rows') add(`${intent}#Record:${h2.name}[${m[1]}]`, n);
     }
   }
@@ -736,6 +777,65 @@ const exampleOf = (file) => examples.find((e) => (e.dir ? file.startsWith(`${e.d
 const fileLabel = (example, f) => (f.startsWith(`${example.dir}/aim/`) ? baseOf(f) : f.slice(example.dir.length + 1));
 const breakable = (label) => esc(label).replace(/([./])/g, '$1<wbr>');
 
+/* ---------- pictures ---------- */
+
+const declaredVerbs = new Set([...specSource.matchAll(/^\| `([a-z-]+)` \|.*\| declared \|$/gm)].map((m) => m[1]));
+if (!declaredVerbs.size) warn('the specification lists no declared verbs, so the pictures show no edges');
+
+const pictures = new Map(); // .aim file -> { graph, states }
+for (const info of aims.values()) {
+  if (info.kind !== 'intent') continue;
+  const hrefFor = (address) => {
+    const hit = resolveAddress(address, info.file);
+    return hit ? `/${hit.file}.html${hit.line ? `#L${hit.line}` : ''}` : null;
+  };
+  const graph = await relationGraph(info, { verbs: declaredVerbs, facetTypes, hrefFor, base: `/${info.file}.html` });
+  const states = [];
+  for (const state of info.states) {
+    const svg = await stateDiagram(state);
+    if (svg) states.push({ name: state.name, line: state.line, svg });
+  }
+  pictures.set(info.file, { graph, states });
+}
+
+const LEGEND =
+  '<span class="legend"><span><i class="lg lg-edge"></i>a declared edge and its verb</span><span><i class="lg lg-data"></i>refs or holds, from a Schema</span><span><i class="lg lg-ext"></i>in another intent</span><span>✓ a requirement it satisfies</span></span>';
+
+function graphFigure(info, { intro = '' } = {}) {
+  const pic = pictures.get(info.file);
+  if (!pic || !pic.graph) return '';
+  const g = pic.graph;
+  return `<figure class="picture-figure">
+<div class="picture-scroll" tabindex="0">${g.svg}</div>
+<figcaption>${intro}${g.nodes} facets and ${g.edges} edges${g.outside ? `, reaching ${g.outside} ${g.outside === 1 ? 'node' : 'nodes'} outside this intent` : ''}, drawn from what the file declares. Each box leads to its lines. ${LEGEND}</figcaption>
+</figure>`;
+}
+
+function stateFigures(info) {
+  const pic = pictures.get(info.file);
+  if (!pic || !pic.states.length) return '';
+  return pic.states
+    .map(
+      (st) => `<figure class="picture-figure picture-small">
+<div class="picture-scroll" tabindex="0">${st.svg}</div>
+<figcaption><a href="/${info.file}.html#L${st.line}">State ${esc(st.name)}</a>: how its value may move, and the operation behind each move. A dot marks the initial state, a double line a final one.</figcaption>
+</figure>`,
+    )
+    .join('');
+}
+
+function treeFigure(example, { intro = 'The tree of this model: ' } = {}) {
+  const intents = example.infos
+    .filter((i) => i.kind === 'intent' && i.file.startsWith(`${example.dir}/aim/`))
+    .map((i) => ({ intent: i.intent, title: i.title, nature: i.nature, parent: i.parent, children: i.children, href: `/${i.file}.html` }));
+  const svg = intentTree(intents);
+  if (!svg) return '';
+  return `<figure class="picture-figure">
+<div class="picture-scroll" tabindex="0">${svg}</div>
+<figcaption>${intro}${intents.length} intents, each a file of its own. A child extends its parent's namespace by one segment. Each box leads to its file.</figcaption>
+</figure>`;
+}
+
 const kindBadge = (kind) => (kind && kind !== 'intent' ? `<span class="badge">${esc(kind)}</span>` : '');
 
 function exampleNav(example, currentFile) {
@@ -870,6 +970,7 @@ for (const info of aims.values()) {
 <h1>${esc(info.title || baseOf(file))}</h1>
 <p class="file-facts"><code>${esc(baseOf(file))}</code>${facts ? ` · ${facts}` : ''}</p>
 </header>
+${info.kind === 'intent' ? graphFigure(info) + stateFigures(info) : ''}
 <pre class="code aim numbered"><code>${code}</code></pre>`;
   const side = (example && !example.single ? exampleNav(example, file) : '') + outlineOf(info);
   emit(
@@ -925,10 +1026,19 @@ for (const e of examples.filter((x) => !x.single)) {
       }</span></a></li>`,
     )
     .join('');
+  const glance = e.root
+    ? `<section class="glance">${treeFigure(e)}${graphFigure(e.root, { intro: `<a href="/${viewUrl(e.root.file)}"><code>${esc(baseOf(e.root.file))}</code></a>: ` })}${stateFigures(e.root)}</section>`
+    : '';
+  let readmeHtml = doc ? doc.html : `<h1>${esc(e.title)}</h1>`;
+  const h1End = readmeHtml.indexOf('</h1>');
+  const leadEnd = h1End < 0 ? -1 : readmeHtml.indexOf('</p>', h1End);
+  const nextBlock = h1End < 0 ? '' : readmeHtml.slice(h1End + 5).trimStart();
+  if (glance && leadEnd > 0 && nextBlock.startsWith('<p>')) readmeHtml = `${readmeHtml.slice(0, leadEnd + 4)}\n</div>${glance}<div class="prose">${readmeHtml.slice(leadEnd + 4)}`;
+  else if (glance) readmeHtml = afterTitle(readmeHtml, `</div>${glance}<div class="prose">`);
   const content = `<div class="example-head">
 <p class="eyebrow">${e.version ? `Example · written for AIM ${esc(e.version)}` : 'Example'}</p>
 </div>
-<div class="prose">${doc ? doc.html : `<h1>${esc(e.title)}</h1>`}</div>
+<div class="prose">${readmeHtml}</div>
 <section class="model-files">
 <h2>The model</h2>
 <ul class="file-list">${fileRows}</ul>
@@ -1111,6 +1221,16 @@ function landing() {
 
   // Words and the model made from them: chapter 2 of the specification.
   const specTokens = markdown(specSource, 'specification.md').md.lexer(specSource);
+  const chapter = (title) => {
+    const found = [];
+    let on = false;
+    for (const t of specTokens) {
+      if (t.type === 'heading' && t.depth === 2) on = title.test(t.text);
+      else if (on) found.push(t);
+    }
+    return found;
+  };
+  const specInline = (text) => linkSections(renderInline(text, 'specification.md'), '/specification.html');
   const models = [];
   let inChapter = false;
   let chapterLead = '';
@@ -1176,6 +1296,115 @@ ${href ? `<p class="words-links"><a class="text-link" href="${href}">Read the wh
     })
     .join('');
 
+  // Shared knowledge: who said each line, and the context of a node. Every
+  // sentence here is the specification's own, taken from chapters 1, 6 and 10.
+  const chapterId = (title) => (specDoc.headings.find((h) => h.depth === 2 && title.test(h.text)) || {}).id || '';
+  const paragraphs = (tokens) => tokens.filter((t) => t.type === 'paragraph');
+  const beforeFirstH3 = (tokens) => {
+    const at = tokens.findIndex((t) => t.type === 'heading' && t.depth === 3);
+    return at < 0 ? tokens : tokens.slice(0, at);
+  };
+  let sharedHtml = '';
+  {
+    const pictureCh = chapter(/^\d+\. The picture$/);
+    const entriesCh = chapter(/^\d+\. Entries$/);
+    const contextCh = chapter(/^\d+\. Context$/);
+    const statement = firstSentence((paragraphs(pictureCh)[0] || { text: '' }).text);
+
+    // Who said each line
+    const answers = pictureCh.find((t) => t.type === 'table');
+    const question = answers ? (answers.rows.find((r) => r[1] && r[1].text.trim() === 'Entries') || [])[0] : null;
+    const apart = paragraphs(beforeFirstH3(entriesCh)).find((t) => /^An entry keeps/.test(t.text)) || paragraphs(beforeFirstH3(entriesCh))[1];
+    const whoAt = entriesCh.findIndex((t) => t.type === 'heading' && t.depth === 3 && /^Who said each line$/.test(t.text));
+    const whoRest = whoAt < 0 ? [] : entriesCh.slice(whoAt + 1);
+    const ownLine = firstSentence((paragraphs(whoRest)[0] || { text: '' }).text);
+    const trailers = whoRest.find((t) => t.type === 'table');
+    const proposed = trailers ? trailers.rows[0] : null;
+    let entry = null;
+    for (const m of shown) {
+      for (const f of m.files) {
+        if (entry || !/— from: proposed by/.test(f.text)) continue;
+        const blocks = f.text.split(/^(?=## )/m).filter((b) => b.startsWith('## '));
+        const block = blocks.find((b) => /— from: proposed by/.test(b) && /^### Text/m.test(b)) || blocks.find((b) => /— from: proposed by/.test(b));
+        if (block) entry = { model: m, file: f, text: block.trimEnd() };
+      }
+    }
+    const entryNote = entry ? (entry.model.note.split(/(?<=[.!?])\s+/).find((x) => /proposed/.test(x)) || '') : '';
+    const entriesHtml =
+      apart && entry
+        ? `<div class="split shared-entries">
+<div>
+<h3>${question ? specInline(question.text) : 'Who said each line'}</h3>
+<p>${specInline(apart.text)}</p>
+<ul class="marks">
+${ownLine ? `<li><span class="origin origin-own">no mark</span><span>${specInline(ownLine)}</span></li>` : ''}
+${proposed ? `<li><span class="origin origin-proposed">${specInline(proposed[0].text)}</span><span>${specInline(firstSentence(proposed[1].text))}</span></li>` : ''}
+</ul>
+<p><a class="text-link" href="/specification.html#${chapterId(/^\d+\. Entries$/)}">Entries, in the specification</a></p>
+</div>
+<figure class="window">
+<figcaption><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">${esc(entry.file.path)}</span>${entry.model.example ? `<a href="/${entry.model.example.dir}/${entry.file.path}.html">Open</a>` : ''}</figcaption>
+<pre class="code aim" tabindex="0"><code>${highlightAim(entry.text, { kind: 'entries' })}</code></pre>
+${entryNote ? `<p class="window-note">${specInline(entryNote)}</p>` : ''}
+</figure>
+</div>`
+        : '';
+
+    // The context of a node
+    const lead = (paragraphs(contextCh)[0] || { text: '' }).text;
+    const leadFirst = firstSentence(lead);
+    const tables = contextCh.filter((t) => t.type === 'table');
+    const parts = tables.find((t) => t.header.length === 3 && /^Part$/i.test(t.header[0].text.trim()));
+    const forAt = contextCh.findIndex((t) => t.type === 'paragraph' && /^For `[^`]+`/.test(t.text));
+    const worked = forAt < 0 ? null : contextCh.slice(forAt + 1).find((t) => t.type === 'table');
+    const subject = forAt < 0 ? '' : contextCh[forAt].text.match(/^For `([^`]+)`/)[1];
+    let contextHtml = '';
+    if (lead && parts && worked && parts.rows.length === 5) {
+      const held = new Map(worked.rows.map((r) => [r[0].text.trim(), r[1].text]));
+      const places = ['node', 'names', 'from', 'said', 'above'];
+      const subjectInfo = [...aims.values()].find((i) => i.kind === 'intent' && i.intent === subject.split('#')[0] && (exampleOf(i.file) || {}).current);
+      const hit = subjectInfo ? resolveAddress(subject, subjectInfo.file) : null;
+      const subjectHtml = hit ? `<a href="/${hit.file}.html${hit.line ? `#L${hit.line}` : ''}"><code>${esc(subject)}</code></a>` : `<code>${esc(subject)}</code>`;
+      const cells = parts.rows
+        .map((r, i) => {
+          const name = r[0].text.trim();
+          const holds = held.get(name);
+          const body = `<p class="ctx-name">${specInline(name)}</p>${i === 0 ? `<p class="ctx-addr">${subjectHtml}</p>` : ''}${holds ? `<p class="ctx-holds">${specInline(holds)}</p>` : ''}<p class="ctx-def">${specInline(r[1].text)}</p>`;
+          return `<div class="${i === 0 ? 'ctx-node' : 'ctx-part'} ctx-${places[i]}">${body}</div>`;
+        })
+        .join('');
+      const list = contextCh.find((t) => t.type === 'list');
+      const wanted = ['Derived, never authored', 'One step', 'Context informs'];
+      const items = (list ? list.items : []).map((item) => leadAndRest(item.text)).filter(Boolean);
+      const chosen = wanted.map((w) => items.find((x) => x.lead === w)).filter(Boolean);
+      const points = (chosen.length === wanted.length ? chosen : items.slice(0, 3))
+        .map((x) => `<div class="card"><h3>${specInline(x.lead)}</h3><p>${specInline(x.rest)}</p></div>`)
+        .join('');
+      contextHtml = `<div class="shared-context">
+<h3>${specInline(leadFirst)}</h3>
+<p class="lede">${specInline(lead.slice(leadFirst.length).trim())}</p>
+<figure class="context-figure">
+<div class="context">${cells}</div>
+<figcaption>The context of one operation of the ${subjectInfo ? `<a href="/${exampleOf(subjectInfo.file).dir}/">${esc(exampleOf(subjectInfo.file).title.toLowerCase())}</a>` : ''} example, as the specification derives it. The upper line of each part is what it holds here, the lower line what it holds for any node.</figcaption>
+</figure>
+<div class="cards cards-3">${points}</div>
+<p class="section-links"><a class="text-link" href="/specification.html#${chapterId(/^\d+\. Context$/)}">Context, in the specification</a></p>
+</div>`;
+    } else {
+      warn('the Context chapter of the specification no longer has its five-part table and worked example; the landing page leaves the picture out');
+    }
+    if (statement && (entriesHtml || contextHtml)) {
+      sharedHtml = `<section class="section tinted shared"><div class="wrap">
+<p class="eyebrow">Shared between people and AI</p>
+<h2>${specInline(statement)}</h2>
+${entriesHtml}
+${contextHtml}
+</div></section>`;
+    } else {
+      warn('the specification no longer opens the way the landing page expects; the section on shared knowledge is left out');
+    }
+  }
+
   // Why AIM
   const why = need('Why AIM');
   let whyHtml = '';
@@ -1190,7 +1419,7 @@ ${href ? `<p class="words-links"><a class="text-link" href="${href}">Read the wh
           : `<div class="card"><p>${renderInline(item.text, 'README.md')}</p></div>`;
       })
       .join('');
-    whyHtml = `<section class="section"><div class="wrap">
+    whyHtml = `<section class="section tinted"><div class="wrap">
 <p class="eyebrow">Why AIM</p>
 <h2>Intent that is written down, versioned and checked</h2>
 <div class="cards cards-2">${cards}</div>
@@ -1205,7 +1434,20 @@ ${after.length ? `<p class="aside">${renderInline(after[after.length - 1].text, 
     const code = format.find((t) => t.type === 'code');
     const para = format.find((t) => t.type === 'paragraph');
     if (code && para) {
-      formatHtml = `<section class="section tinted"><div class="wrap split">
+      const graphOf = (e) => (pictures.get(e.root && e.root.file) || {}).graph;
+      const graphExample = [...currentExamples].filter(graphOf).sort((a, b) => graphOf(b).edges - graphOf(a).edges)[0];
+      const treeExample = [...examples].filter((e) => !e.single).sort((a, b) => b.infos.length - a.infos.length)[0];
+      const treeLine = (chapter(/^\d+\. Graph identity and derivation$/).find((t) => t.type === 'paragraph') || { text: '' }).text.match(/Tree position[^.]*\./);
+      const drawn = `${
+        graphExample
+          ? `<div class="drawn"><h3>One model, drawn whole</h3>${graphFigure(graphExample.root, { intro: `<a href="/${graphExample.dir}/">${esc(graphExample.title)}</a>: ` })}${stateFigures(graphExample.root)}</div>`
+          : ''
+      }${
+        treeExample && treeFigure(treeExample)
+          ? `<div class="drawn"><h3>And a tree of intents</h3>${treeLine ? `<p class="drawn-lead">${specInline(treeLine[0])}</p>` : ''}${treeFigure(treeExample, { intro: `<a href="/${treeExample.dir}/">${esc(treeExample.title)}</a>: ` })}</div>`
+          : ''
+      }`;
+      formatHtml = `<section class="section"><div class="wrap"><div class="split">
 <div>
 <p class="eyebrow">The file format</p>
 <h2>A model is a graph, written as Markdown</h2>
@@ -1216,7 +1458,7 @@ ${after.length ? `<p class="aside">${renderInline(after[after.length - 1].text, 
 <figcaption><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title">${esc((code.text.match(/^aim:\s*(\S+)/m) || [])[1] || 'model')}.aim</span></figcaption>
 <pre class="code aim" tabindex="0"><code>${highlightAim(code.text)}</code></pre>
 </figure>
-</div></section>`;
+</div>${drawn}</div></section>`;
     }
   }
 
@@ -1298,8 +1540,9 @@ ${panels}
 </div></section>`
     : ''
 }
-${whyHtml}
+${sharedHtml}
 ${formatHtml}
+${whyHtml}
 ${newsHtml}
 ${examplesHtml}
 ${rolesHtml}
