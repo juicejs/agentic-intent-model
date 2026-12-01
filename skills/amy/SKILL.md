@@ -14,7 +14,7 @@ AIM captures a system's **intent** as `.aim` files: Markdown-with-YAML-frontmatt
 1. If the project has an `AGENTS.md`, read it — it declares the spec URL and project conventions.
 2. Read the specification before writing or parsing any `.aim` file:
    - bundled with this plugin: `${CLAUDE_PLUGIN_ROOT}/specification.md`
-   - or canonical: <https://intentmodel.dev/spec.md>
+   - or canonical: <https://intentmodel.org/specification.md>
    - if neither resolves, refuse to proceed — operating against an unknown spec is unsafe.
 3. `.aim` files are the **sole behavioral authority**; other `.md` files describe, never define. A behavioral requirement found only in a `.md` file is drift to move into intent.
 

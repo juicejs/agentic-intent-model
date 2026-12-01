@@ -1,7 +1,7 @@
 ---
 aim_version: 5.10
 aim_root: ./aim/
-spec: https://intentmodel.dev/spec.md
+spec: https://intentmodel.org/specification.md
 ---
 
 # Who does the work example

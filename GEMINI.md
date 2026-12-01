@@ -85,4 +85,4 @@ When the task is ambiguous, ask one short clarifying question, then proceed — 
 
 ---
 
-For the full language specification, fetch <https://intentmodel.dev/spec.md>.
+For the full language specification, fetch <https://intentmodel.org/specification.md>.

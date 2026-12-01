@@ -1,7 +1,7 @@
 ---
 aim_version: 7.0
 aim_root: ./aim/
-spec: https://intentmodel.dev/spec.md
+spec: https://intentmodel.org/specification.md
 ---
 
 # Agents
@@ -14,7 +14,7 @@ This project uses the **Agentic Intent Model (AIM) v7.0** to specify its intent.
 - **Each `.aim` file is a projection of a node-and-edge graph.** Headings are nodes (`## Contract: CreateTask`); cross-references are typed edges written as `[verb](aim:<address>)` — a View `exposes` a Contract, a Flow `emits` an Event, and so on. Non-actor entry points (cron, webhooks, external systems) are `## Trigger:` nodes that `triggers` a flow/contract. Tooling derives the graph by collecting these edges; nothing maintains a separate graph file.
 - **The AIM specification** is the authoritative grammar reference. Read it before parsing or writing any `.aim` file:
   1. Try the local cache first: `/aim/specs/spec.md`
-  2. Fall back to the canonical URL: <https://intentmodel.dev/spec.md>
+  2. Fall back to the canonical URL: <https://intentmodel.org/specification.md>
   3. If neither resolves, refuse to proceed — operating against an unknown specification is unsafe.
 - **`.md` files (including this one) are explanatory, never authoritative.** They describe, link, and onboard, but they do not define behavior. Any behavioral requirement found in a `.md` file but not in a `.aim` file is **drift** that should be moved into intent.
 

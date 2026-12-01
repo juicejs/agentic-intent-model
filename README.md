@@ -244,7 +244,7 @@ GitHub will render `.aim` files as Markdown — frontmatter, headings, lists, an
   ```
 - **OpenAI Codex** — drop [codex/prompts/amy.md](./codex/prompts/amy.md) into `~/.codex/prompts/` for a `/amy` command. In any project with an `AGENTS.md` (AIM ships one), Codex picks up the model automatically even without it.
 
-Any other agent: point it at [AGENTS.md](./AGENTS.md) and the spec at <https://intentmodel.dev/spec.md>.
+Any other agent: point it at [AGENTS.md](./AGENTS.md) and the spec at <https://intentmodel.org/specification.md>.
 
 ---
 

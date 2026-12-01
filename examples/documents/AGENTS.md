@@ -1,7 +1,7 @@
 ---
 aim_version: 5.8
 aim_root: ./aim/
-spec: https://intentmodel.dev/spec.md
+spec: https://intentmodel.org/specification.md
 ---
 
 # Document import example
