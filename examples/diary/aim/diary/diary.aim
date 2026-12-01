@@ -1,0 +1,119 @@
+---
+aim: diary
+kind: intent
+---
+
+# Diary
+
+## Summary
+
+My journal, and what an assistant may do with it.
+
+## Requirements
+
+- **MY-WORDS** — What I wrote in an entry is never changed. A correction is a new entry that links to the earlier one.
+- **MARKED** — Whatever an assistant adds to an entry stays marked as proposed until I confirm it.
+- **CITED** — Every answer drawn from the diary names the entries it used and says nothing they do not hold.
+- **MINE** — Nobody reads the diary but me and the assistants I name.
+
+## Persona: Diarist
+
+### Summary
+
+The person who keeps this diary.
+
+### Access
+
+- Has a reflection on a week made — [produces](aim:diary#Output:WeeklyReflection)
+
+## Record: Person
+
+### Summary
+
+A person named in the diary.
+
+### Schema
+
+```schema
+id: string required unique key
+name: string required
+```
+
+## Record: Mood
+
+### Summary
+
+A mood the diary offers.
+
+### Schema
+
+```schema
+id: string required unique key
+label: string required
+order: integer required min(1)
+```
+
+### Rows
+
+- **calm**
+  - label: Calm
+  - order: 1
+- **restless**
+  - label: Restless
+  - order: 2
+
+## Record: DiaryEntry
+
+### Summary
+
+One dated entry in my words, and what is recorded about it.
+
+### Schema
+
+```schema
+id: string required unique key
+date: date required
+body: string required min(1)
+mentions: list(diary#Person)
+followsUpOn: ref(diary#DiaryEntry.id)
+mood: ref(diary#Mood.id)
+```
+
+### Immutable
+
+- `date`
+- `body`
+
+## Knowledge: Journal
+
+### Summary
+
+The entries of the diary, to reflect on and to answer from.
+
+### Source
+
+The diary's own entry collection.
+
+### Bindings
+
+- binds: `entries:diary#Record:DiaryEntry`
+
+## Output: WeeklyReflection
+
+### Summary
+
+A reflection on one week of the diary, made for the person who keeps it.
+
+### Input
+
+```schema
+weekOf: date required
+```
+
+### Format
+
+- text
+
+### Ensures
+
+- Names every entry it used and says nothing they do not hold — [consults](aim:diary#Knowledge:Journal), [satisfies](aim:diary#Requirements[CITED])

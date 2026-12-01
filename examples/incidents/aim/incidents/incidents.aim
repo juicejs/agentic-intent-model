@@ -1,0 +1,125 @@
+---
+aim: incidents
+kind: intent
+timezone: Europe/Zurich
+---
+
+# Incidents
+
+## Summary
+
+What went wrong in operations, what was seen while it did, and what we think caused it.
+
+## Requirements
+
+- **AS-SEEN** — An observation stays as it was written. A correction is a new observation that replaces the earlier one.
+- **NO-BLAME** — A review names causes and never a person at fault.
+- **STANDING** — A cause is never reported as a fact while its standing is suspected.
+- **POOL-ALERT** (should) — The connection pool raises an alert at 80 percent — from [incidents#Record:Incident[2026-11-17-checkout]]
+
+## Record: Severity
+
+### Summary
+
+How bad an incident is, and how fast someone answers.
+
+### Schema
+
+```schema
+id: string required unique key
+answerWithin: duration required
+```
+
+### Rows
+
+- **low** — Nobody outside the team noticed.
+  - answerWithin: 24 hours
+- **high** — Customers could not finish what they came for.
+  - answerWithin: 15 minutes
+
+## Record: Incident
+
+### Summary
+
+One incident, from the first sign to the end.
+
+### Schema
+
+```schema
+id: string required unique key
+title: string required
+severity: ref(incidents#Severity.id) required
+began: datetime required
+ended: datetime
+```
+
+### Period
+
+- from `began` until `ended`
+
+## Record: Observation
+
+### Summary
+
+One thing someone or something saw, in the words it was reported in.
+
+### Schema
+
+```schema
+id: string required unique key
+incident: ref(incidents#Incident.id) required
+at: datetime required
+replaces: ref(incidents#Observation.id)
+body: string required min(1)
+```
+
+### Immutable
+
+- `at`
+- `body`
+
+### Replaces
+
+- `replaces`
+
+## Record: Exhibit
+
+### Summary
+
+A file kept as evidence.
+
+### Schema
+
+```schema
+id: string required unique key
+incident: ref(incidents#Incident.id) required
+document: file required
+fingerprint: fingerprint(document)
+```
+
+## Record: Cause
+
+### Summary
+
+What may have caused an incident, and how settled that is.
+
+### Schema
+
+```schema
+id: string required unique key
+incident: ref(incidents#Incident.id) required
+standing: enum(suspected, confirmed, ruledOut "ruled out") required
+basis: list(incidents#Observation)
+shown: ref(incidents#Exhibit.id)
+body: string required min(1)
+```
+
+## Knowledge: IncidentLog
+
+### Summary
+
+Every incident with what was seen and what was concluded, to learn from.
+
+### Bindings
+
+- binds: `entries:incidents#Record:Incident`

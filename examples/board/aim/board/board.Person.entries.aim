@@ -1,0 +1,15 @@
+---
+aim: board
+kind: entries
+record: "board#Record:Person"
+---
+
+# People of the board
+
+## Person: Anna
+
+- name: Anna
+
+## Person: Ben
+
+- name: Ben

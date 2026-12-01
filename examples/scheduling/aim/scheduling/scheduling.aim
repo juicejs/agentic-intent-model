@@ -1,0 +1,68 @@
+---
+aim: scheduling
+kind: intent
+nature: software
+---
+
+# Shift scheduling
+
+## Summary
+
+A roster calendar that shows shift planners what starts on each local date.
+
+## Requirements
+
+- **OVERNIGHT-DATE** — Group overnight shifts under their start date in the shift site's local time — from [scheduling#Record:ContextNote[OvernightShift]]
+
+## Persona: ShiftPlanner
+
+### Summary
+
+A person who reviews the roster for a site.
+
+### Access
+
+- [invokes](aim:scheduling#Operation:ListShiftsForDate)
+
+## Operation: ListShiftsForDate
+
+### Summary
+
+Lists the shifts for a calendar date at a site.
+
+### Input
+
+```schema
+siteId: string required
+date: date required
+```
+
+### Ensures
+
+- Return the shifts whose local start date at the requested site matches the requested date — [satisfies](aim:scheduling#Requirements[OVERNIGHT-DATE]).
+
+## Record: ContextNote
+
+### Summary
+
+An explanation or example that helps someone build or review the scheduling app.
+
+### Schema
+
+```schema
+id: string required unique key
+body: string required min(1)
+relatedNote: ref(scheduling#ContextNote.id)
+explainsRequirement: modelref(Requirement)
+explainsOperation: modelref(Operation)
+```
+
+## Knowledge: SchedulingContext
+
+### Summary
+
+The conventions and examples behind the shift calendar.
+
+### Bindings
+
+- binds: `entries:scheduling#Record:ContextNote`

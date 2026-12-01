@@ -1,0 +1,84 @@
+---
+aim: board
+kind: intent
+---
+
+# Board
+
+## Summary
+
+The board's meetings, what they decided and what follows from it.
+
+## Requirements
+
+- **KEPT** — What a meeting decided is never changed. A later meeting decides anew and links to the earlier decision.
+
+## Record: Person
+
+### Summary
+
+A person who attends.
+
+### Schema
+
+```schema
+id: string required unique key
+name: string required
+```
+
+## Record: Meeting
+
+### Summary
+
+One meeting of the board.
+
+### Schema
+
+```schema
+id: string required unique key
+date: date required
+chair: ref(board#Person.id) required
+attendees: list(board#Person)
+```
+
+## Record: Decision
+
+### Summary
+
+One thing a meeting decided.
+
+### Schema
+
+```schema
+id: string required unique key
+meeting: ref(board#Meeting.id) required
+replaces: ref(board#Decision.id)
+body: string required min(1)
+```
+
+### Immutable
+
+- `meeting`
+- `body`
+
+### Replaces
+
+- `replaces`
+
+## Record: Action
+
+### Summary
+
+One thing a person takes on after a meeting.
+
+### Schema
+
+```schema
+id: string required unique key
+meeting: ref(board#Meeting.id) required
+follows: ref(board#Decision.id)
+assignee: ref(board#Person.id) required
+due: date
+status: enum(open, done) required default(open)
+body: string required min(1)
+```

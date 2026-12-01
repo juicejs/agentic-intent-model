@@ -1,0 +1,29 @@
+---
+aim: diary
+kind: entries
+record: "diary#Record:DiaryEntry"
+---
+
+# Journal
+
+## DiaryEntry: 2026-11-21
+
+- date: 2026-11-21
+- mentions:
+  - [Anna](aim:diary#Record:Person[Anna])
+
+### Text: body
+
+Anna suggested taking the train for our December trip.
+
+## DiaryEntry: 2026-11-28
+
+- date: 2026-11-28
+- mood: [Calm](aim:diary#Record:Mood[calm])
+- mentions:
+  - [Anna](aim:diary#Record:Person[Anna]) — from: proposed by Claude, 2026-11-28
+- followsUpOn: [21 November](aim:diary#Record:DiaryEntry[2026-11-21]) — from: proposed by Claude, 2026-11-28
+
+### Text: body
+
+Anna and I walked by the river. We decided to take the train.

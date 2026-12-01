@@ -1,0 +1,52 @@
+---
+aim: incidents
+kind: entries
+subject: "incidents#Record:Incident[2026-11-17-checkout]"
+owner: Mara
+status: review
+---
+
+# Checkout down, 17 November 2026
+
+## Incident: 2026-11-17-checkout
+
+- title: "Customers could not pay for half an hour"
+- severity: [High](aim:incidents#Record:Severity[high])
+- began: 2026-11-17T09:12:00+01:00
+- ended: 2026-11-17T09:42:00+01:00
+
+## Observation: checkout-1
+
+- incident: [Checkout down](aim:incidents#Record:Incident[2026-11-17-checkout])
+- at: 2026-11-17T09:14:00+01:00
+
+### Text: body
+
+Checkout shows an error page. Three customers wrote in within two minutes.
+
+## Observation: checkout-2
+
+- incident: [Checkout down](aim:incidents#Record:Incident[2026-11-17-checkout])
+- at: 2026-11-17T09:20:00+01:00 — from: Jonas, 2026-11-17
+
+### Text: body — from: Jonas, 2026-11-17
+
+The database refuses new connections. The pool is full.
+
+## Exhibit: db-log
+
+- incident: [Checkout down](aim:incidents#Record:Incident[2026-11-17-checkout])
+- document: files/db-1.log
+- fingerprint: sha256:eea07e6501aa5a880dee797533b42bc7f093d289724678538bb8972026de7cc0
+
+## Cause: pool-too-small — from: proposed by Claude, 2026-11-18
+
+- incident: [Checkout down](aim:incidents#Record:Incident[2026-11-17-checkout])
+- standing: suspected
+- basis:
+  - [Jonas at 09:20](aim:incidents#Record:Observation[checkout-2]) at "The pool is full"
+- shown: [Database log](aim:incidents#Record:Exhibit[db-log]) at "remaining connection slots are reserved"
+
+### Text: body
+
+The connection pool was sized for last year's traffic and ran out during the Monday peak.

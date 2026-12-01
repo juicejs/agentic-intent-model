@@ -1,0 +1,25 @@
+---
+aim: scheduling
+kind: entries
+record: "scheduling#Record:ContextNote"
+---
+
+# Scheduling context
+
+## ContextNote: NightCrew
+
+- explainsRequirement: [Group overnight shifts by start date](aim:scheduling#Requirements[OVERNIGHT-DATE])
+
+### Text: body
+
+The crew plans a handover around the evening the shift starts.
+
+## ContextNote: OvernightShift
+
+- relatedNote: [Night crew handovers](aim:scheduling#Record:ContextNote[NightCrew])
+- explainsOperation: [List shifts for a date](aim:scheduling#Operation:ListShiftsForDate)
+
+### Text: body
+
+The crew calls a shift that starts Monday at 22:00 and ends Tuesday at 06:00
+“Monday night.” A planner looking for that handover checks Monday's roster.

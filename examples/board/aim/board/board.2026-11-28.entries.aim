@@ -1,0 +1,37 @@
+---
+aim: board
+kind: entries
+subject: "board#Record:Meeting[2026-11-28]"
+owner: Anna
+status: review
+---
+
+# Board meeting, 28 November 2026
+
+## Meeting: 2026-11-28
+
+- date: 2026-11-28
+- chair: [Anna](aim:board#Record:Person[Anna])
+- attendees:
+  - [Anna](aim:board#Record:Person[Anna])
+  - [Ben](aim:board#Record:Person[Ben])
+
+## Decision: 2026-11-28-1
+
+- meeting: [28 November](aim:board#Record:Meeting[2026-11-28])
+
+### Text: body
+
+The launch moves to 1 March.
+
+## Action: 2026-11-28-a1 — from: proposed by Claude, 2026-11-28
+
+- meeting: [28 November](aim:board#Record:Meeting[2026-11-28])
+- follows: [Launch moves to 1 March](aim:board#Record:Decision[2026-11-28-1])
+- assignee: [Ben](aim:board#Record:Person[Ben])
+- due: 2026-12-05
+- status: open
+
+### Text: body
+
+Tell the customers about the new date.

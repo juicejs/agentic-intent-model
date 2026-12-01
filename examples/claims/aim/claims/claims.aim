@@ -1,0 +1,299 @@
+---
+aim: claims
+kind: intent
+timezone: Europe/Berlin
+calendar: DE
+---
+
+# Expense claims
+
+## Summary
+
+An employee hands in an expense claim, an approver decides it, and finance pays it.
+
+## Requirements
+
+- **FAIR** — Nobody decides their own claim — from: the owner, 2026-11-29
+- **ADDS-UP** — A claim's amount is the sum of its lines.
+- **FIVE-DAYS** — A claim is decided within five working days of being handed in.
+- **RECEIPTS** (should) — Every line of a claim has a receipt.
+
+## Persona: Employee
+
+### Role
+
+- Hands in claims for what they spent
+
+### Access
+
+- Asks for their money back — [invokes](aim:claims#Process:ReimburseClaim)
+- [invokes](aim:claims#Operation:SubmitClaim)
+
+## Persona: Approver
+
+### Role
+
+- Decides other people's claims
+
+### Access
+
+- Review submitted claims — [accesses](aim:claims#View:Claims) cross-owner(claims#Record:Claim)
+- [invokes](aim:claims#Operation:ApproveClaim)
+
+## Persona: Finance
+
+### Role
+
+- Pays approved claims
+
+### Access
+
+- [invokes](aim:claims#Operation:PayClaim)
+- [invokes](aim:claims#Operation:EscalateClaim)
+
+## Record: Member
+
+### Summary
+
+A person who works here.
+
+### Schema
+
+```schema
+id: string required unique key
+name: string required
+```
+
+## Record: ClaimLine
+
+### Summary
+
+One thing that was paid for.
+
+### Schema
+
+```schema
+what: string required min(1)
+amount: decimal required min(0) unit(EUR)
+receipt: file
+```
+
+## Record: Claim
+
+### Summary
+
+One expense claim an employee hands in.
+
+### Schema
+
+```schema
+id: string required unique key
+ownerId: ref(claims#Member.id) required owner
+amount: decimal required min(0) unit(EUR)
+lines: list(part(claims#ClaimLine)) required
+status: enum(Submitted, Approved, Returned, Paid) required default(Submitted)
+```
+
+### Constraints
+
+```check
+amount = sum(lines.amount)
+count(lines) >= 1
+```
+
+### Immutable
+
+- `ownerId`
+
+## State: ClaimStatus
+
+### Summary
+
+A claim is handed in, then approved or returned, and an approved claim is paid.
+
+### Of
+
+- `claims#Record:Claim.status`
+
+### States
+
+- Submitted — initial
+- Approved
+- Returned — final
+- Paid — final
+
+### Moves
+
+- Submitted → Approved — [claims#Operation:ApproveClaim]
+- Submitted → Returned — [claims#Operation:ApproveClaim]
+- Approved → Paid — [claims#Operation:PayClaim]
+
+## Operation: SubmitClaim
+
+### Summary
+
+An employee hands in a claim with its lines.
+
+### Input
+
+```schema
+amount: decimal required min(0) unit(EUR)
+lines: list(part(claims#ClaimLine)) required
+```
+
+### Ensures
+
+- The claim is kept as handed in, and its amount is the sum of its lines — [mutates](aim:claims#Record:Claim), [emits](aim:claims#Event:ClaimSubmitted), [satisfies](aim:claims#Requirements[ADDS-UP])
+
+## Operation: ApproveClaim
+
+### Summary
+
+An approver approves or returns another person's claim.
+
+### Input
+
+```schema
+claimId: ref(claims#Claim.id) required !owner
+complete: boolean required
+```
+
+### Authz
+
+- `claims#Persona:Approver` cross-owner(claims#Record:Claim) !owner
+
+### Ensures
+
+- The claim records the decision — [mutates](aim:claims#Record:Claim), [satisfies](aim:claims#Requirements[FAIR]), [satisfies](aim:claims#Requirements[RECEIPTS])
+
+### Decides
+
+- **Approved** — every line is supported by a receipt — [emits](aim:claims#Event:ClaimApproved)
+- **Returned** — a line lacks its receipt — [mutates](aim:claims#Record:Claim)
+
+### Criteria
+
+```criteria
+Approved when complete = true
+otherwise Returned
+```
+
+## Operation: PayClaim
+
+### Summary
+
+Finance pays an approved claim.
+
+### Input
+
+```schema
+claimId: ref(claims#Claim.id) required
+```
+
+### Ensures
+
+- The claim is paid in full — [mutates](aim:claims#Record:Claim), [emits](aim:claims#Event:ClaimPaid)
+
+## Operation: EscalateClaim
+
+### Summary
+
+Finance takes up a claim that nobody decided in time.
+
+### Input
+
+```schema
+claimId: ref(claims#Claim.id) required
+```
+
+### Ensures
+
+- The claim is brought to the head of the approvers — [reads](aim:claims#Record:Claim)
+
+## Process: ReimburseClaim
+
+### Summary
+
+From a claim handed in to the money paid.
+
+### Steps
+
+1. The employee hands in the claim — [invokes](aim:claims#Operation:SubmitClaim)
+2. The approver decides it — [invokes](aim:claims#Operation:ApproveClaim) — continues: Approved
+3. Finance pays it — [invokes](aim:claims#Operation:PayClaim)
+
+### On Error
+
+- A failed payment leaves the claim approved and is retried the next day.
+
+## Event: ClaimSubmitted
+
+### Summary
+
+An employee handed in a claim.
+
+### Payload
+
+```schema
+claimId: ref(claims#Claim.id) required
+```
+
+## Event: ClaimApproved
+
+### Summary
+
+An approver approved a claim.
+
+### Payload
+
+```schema
+claimId: ref(claims#Claim.id) required
+```
+
+## Event: ClaimPaid
+
+### Summary
+
+Finance paid a claim.
+
+### Payload
+
+```schema
+claimId: ref(claims#Claim.id) required
+```
+
+## Trigger: ApprovalDeadline
+
+### Summary
+
+A claim that waits five working days for a decision goes to finance.
+
+### Kind
+
+- deadline
+
+### Schedule
+
+- 5 business-days after [claims#Event:ClaimSubmitted] — unless [claims#Event:ClaimApproved]
+
+### Fires
+
+- [triggers](aim:claims#Operation:EscalateClaim), [satisfies](aim:claims#Requirements[FIVE-DAYS])
+
+## View: Claims
+
+### Summary
+
+The claims that wait for a decision.
+
+### Display
+
+- Each submitted claim with its lines and receipts — [reads](aim:claims#Record:Claim)
+
+### Actions
+
+- Approve or return — [exposes](aim:claims#Operation:ApproveClaim)
+
+### Layout
+
+- The oldest claim comes first.
