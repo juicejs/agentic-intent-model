@@ -1,0 +1,12 @@
+{
+  "name": "intentmodel-site",
+  "private": true,
+  "type": "module",
+  "description": "Builds intentmodel.org from the files of this repository.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "marked": "18.4.0"
+  }
+}

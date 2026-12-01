@@ -11,6 +11,7 @@ This repository is the **AIM language specification** and its reference material
 - `examples/` — conformance example `.aim` files
 - `agents/`, `brain/`, `PROMPT.md` — role personas and prompt templates
 - `AGENTS.md` — the reference project-bootstrap file
+- `site/` — builds <https://intentmodel.org> from the files above; it holds no text of the language
 
 ## Proposing spec changes
 

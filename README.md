@@ -225,6 +225,7 @@ GitHub will render `.aim` files as Markdown — frontmatter, headings, lists, an
 - **[.claude-plugin/](./.claude-plugin/)** + **[skills/amy/](./skills/amy/)** — Claude Code plugin **Amy**: one auto-invoked skill that reads the task and enters the right mode, plus the mode subagents from [agents/](./agents/).
 - **[GEMINI.md](./GEMINI.md)** + **[gemini-extension.json](./gemini-extension.json)** — Gemini CLI extension **Amy**: one assistant that reads the request and enters the right mode (Architect / Developer / Reviewer / Encoder).
 - **[codex/prompts/amy.md](./codex/prompts/amy.md)** — OpenAI Codex `/amy` prompt; Codex also reads [AGENTS.md](./AGENTS.md) automatically, so an AIM project self-bootstraps with no install.
+- **[site/](./site/)** — builds <https://intentmodel.org> from this repository: a page for every `.md` and `.aim` file, the examples as a gallery, and the specification at its canonical address. It holds no text of the language.
 
 ---
 

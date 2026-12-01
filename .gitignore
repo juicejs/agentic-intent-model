@@ -18,3 +18,7 @@ __pycache__/
 venv/
 env/
 ENV/
+
+# The built site (site/build.mjs writes it; GitHub Actions publishes it)
+_site/
+site/node_modules/
