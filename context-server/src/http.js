@@ -1,11 +1,11 @@
 // The server's addresses (README: "Addresses"):
 //
 //   POST /mcp                               the agents' surface, with Authorization: Bearer <token>
-//   GET  /files/<workspace>/<path>          one file's bytes, for a member or anyone in a public workspace
-//   PUT  /files/<workspace>/<path>          upload one file as it is; X-Based-On names the state
-//   GET  /public[?q=]                       the public workspaces, for anyone
-//   GET  /public/<workspace>                one public workspace with every file
-//   GET  /public/<workspace>/files/<path>   one file of a public workspace
+//   GET  /files/<context>/<path>          one file's bytes, for a member or anyone in a public context
+//   PUT  /files/<context>/<path>          upload one file as it is; X-Based-On names the state
+//   GET  /public[?q=]                       the public contexts, for anyone
+//   GET  /public/<context>                one public context with every file
+//   GET  /public/<context>/files/<path>   one file of a public context
 //   GET  /healthz                           "ok"
 //   GET  /                                  a page saying what this server is and how an agent connects
 

@@ -4,7 +4,7 @@
 
 AIM is an open, verifiable format for **shared context** between humans and AI agents (Claude, Codex, Gemini, and custom assistants). Plain Markdown (`CLAUDE.md`, PRDs, Notion docs) works on Day 1 and rots by Month 3 once multiple people and agents start shipping. AIM captures what a team knows, decides, and commits to in structured `.aim` files so every human and agent reads the same derived context, AI proposals stay clearly marked until confirmed, and cold review catches drift automatically.
 
-**This repository holds the slim AIM v8.0 Core Specification** (~12k tokens), on-demand normative modules in [`reference/`](./reference/), the static Package Registry in [`packages/`](./packages/), and browsable public example workspaces in [`examples/`](./examples/).
+**This repository holds the slim AIM v8.0 Core Specification** (~12k tokens), on-demand normative modules in [`reference/`](./reference/), the static Package Registry in [`packages/`](./packages/), and browsable public example contexts in [`examples/`](./examples/).
 
 ---
 
@@ -68,7 +68,7 @@ Counsel submits the signed reply brief to the court.
 
 Every `[verb](aim:<address>)` token is a typed edge (`Operation:FileReply → emits → Event:ReplyFiled`, `→ satisfies → Requirements[ON-TIME]`). Collect those tokens across files and you get the full relation graph, flowcharts, and coverage charts automatically.
 
-Public example workspaces ship with the spec:
+Public example contexts ship with the spec:
 - [examples/legal/](./examples/legal/) — a complete legal matter (`legal` package, zero software terms) with immutable exhibits, filings, and a statutory deadline.
 - [examples/nasa/](./examples/nasa/) — a 14-intent Artemis III mission tree (`aerospace` + `software` packages) with 8-step launch countdown, lifecycle gates, anomaly resolution, and mission control software.
 - [examples/claims/](./examples/claims/), [board/](./examples/board/), [scheduling/](./examples/scheduling/), [incidents/](./examples/incidents/), and [diary/](./examples/diary/) — five focused AIM 8.0 models checked by `python3 examples/check.py`.
@@ -102,10 +102,10 @@ GitHub renders `.aim` files as Markdown — frontmatter, headings, lists, and ty
 
 - **[specification.md](./specification.md)** — the slim, fast-load AIM v8.0 Core Specification (~12k tokens).
 - **[packages/](./packages/)** — static Package Registry: official extensions ([`systems.aim`](./packages/systems.aim), [`software.aim`](./packages/software.aim)), starter domain packages ([`legal.aim`](./packages/legal.aim), [`aerospace.aim`](./packages/aerospace.aim), [`work.aim`](./packages/work.aim), [`healthcare.aim`](./packages/healthcare.aim)), and compact machine index [`index.json`](./packages/index.json).
-- **[examples/](./examples/)** — browsable public AIM 8.0 workspaces ([legal](./examples/legal/), [nasa](./examples/nasa/), [claims](./examples/claims/), [board](./examples/board/), [scheduling](./examples/scheduling/), [incidents](./examples/incidents/), [diary](./examples/diary/)) with `check.py`.
+- **[examples/](./examples/)** — browsable public AIM 8.0 contexts ([legal](./examples/legal/), [nasa](./examples/nasa/), [claims](./examples/claims/), [board](./examples/board/), [scheduling](./examples/scheduling/), [incidents](./examples/incidents/), [diary](./examples/diary/)) with `check.py`.
 - **[reference/](./reference/)** — on-demand normative modules ([values-and-checks.md](./reference/values-and-checks.md), [process-semantics.md](./reference/process-semantics.md), [entries.md](./reference/entries.md), [review-and-evolution.md](./reference/review-and-evolution.md), [resolution-and-context.md](./reference/resolution-and-context.md)), plus [diagnostics.md](./reference/diagnostics.md), [diagnostic-codes.md](./reference/diagnostic-codes.md), and [versions.md](./reference/versions.md).
 - **[guides/](./guides/)** — [modelling.md](./guides/modelling.md) and [coding-agents.md](./guides/coding-agents.md).
-- **[context-server/](./context-server/)** — run your own context server: workspaces of AIM models that people and their agents read and write together, live, over MCP (Docker image `juiceservices/aim-context-server`), and [the protocol](./context-server/PROTOCOL.md) every context server keeps.
+- **[context-server/](./context-server/)** — run your own context server: shared contexts, each one an AIM model that people and their agents read and write together, live, over MCP (Docker image `juiceservices/aim-context-server`), and [the protocol](./context-server/PROTOCOL.md) every context server keeps.
 - **[AGENTS.md](./AGENTS.md)**, **[PROMPT.md](./PROMPT.md)**, **[GEMINI.md](./GEMINI.md)**, **[skills/amy/](./skills/amy/)**, **[agents/](./agents/)**, **[brain/](./brain/)** — agent onboarding and Amy integrations.
 
 *(The website <https://intentmodel.org> builds from this repository in a separate repository.)*

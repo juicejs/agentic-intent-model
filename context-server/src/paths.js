@@ -1,9 +1,9 @@
-// Where a file may stand in a workspace (protocol: "Layout").
+// Where a file may stand in a context (protocol: "Layout").
 //
-// One model per workspace, under the root directory `root/`. An .aim file's directories are the
+// One model per context, under the root directory `root/`. An .aim file's directories are the
 // namespace segments of the intent it belongs to (`root/sales/orders/root.sales.orders.aim`), so they
 // are lower-case AIM segments. Any other file (an upload: a PDF, an image, a spreadsheet) may stand in
-// any directory under `root/`, with a plain name. Nothing outside `root/` belongs to the workspace.
+// any directory under `root/`, with a plain name. Nothing outside `root/` belongs to the context.
 
 export const ROOT_DIR = 'root';
 export const ROOT_FILE = `${ROOT_DIR}/${ROOT_DIR}.aim`;
@@ -31,7 +31,7 @@ export function checkPath(value) {
   const segments = path.split('/');
   if (segments.length > MAX_DEPTH) throw new Refusal('bad_path', `${path} is deeper than ${MAX_DEPTH} levels.`);
   if (segments[0] !== ROOT_DIR || segments.length < 2) {
-    throw new Refusal('outside_root', `${path} is outside ${ROOT_DIR}/. A workspace holds one model, under its root; another model takes another workspace (start_workspace).`);
+    throw new Refusal('outside_root', `${path} is outside ${ROOT_DIR}/. A context holds one model, under its root; another model takes another context (start_context).`);
   }
   for (const segment of segments) {
     if (!SEGMENT.test(segment) || segment.endsWith(' ') || segment.endsWith('.') || segment.includes('..')) {

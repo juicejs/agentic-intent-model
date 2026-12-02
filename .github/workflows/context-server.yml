@@ -74,7 +74,7 @@ jobs:
           tags: ${{ steps.tags.outputs.list }}
           labels: |
             org.opencontainers.image.title=aim-context-server
-            org.opencontainers.image.description=Workspaces of AIM models that people and their agents read and write together, live, over MCP.
+            org.opencontainers.image.description=Shared contexts, each one an AIM model that people and their agents read and write together, live, over MCP.
             org.opencontainers.image.source=https://github.com/juicejs/agentic-intent-model/tree/master/context-server
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.licenses=MIT

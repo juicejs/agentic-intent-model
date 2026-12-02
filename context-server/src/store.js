@@ -1,12 +1,12 @@
 // The data folder. Plain files that anyone can read, and back up by copying the folder:
 //
 //   people.json                      who may connect: each person's name, the SHA-256 of their token,
-//                                    and the workspaces they reach. Written by the admin commands.
-//   workspaces/<id>/workspace.json   the workspace's name, its owner, and whether it is public.
-//   workspaces/<id>/changes.jsonl    every change, one line each, in order: its number, when, by whom,
+//                                    and the contexts they reach. Written by the admin commands.
+//   contexts/<id>/context.json   the context's name, its owner, and whether it is public.
+//   contexts/<id>/changes.jsonl    every change, one line each, in order: its number, when, by whom,
 //                                    and each file's path, what it became and what it was before.
-//   workspaces/<id>/objects/<hash>   every version of every file, named by its SHA-256, never changed.
-//   workspaces/<id>/files/…          the files as they stand now, byte for byte as written: a mirror to
+//   contexts/<id>/objects/<hash>   every version of every file, named by its SHA-256, never changed.
+//   contexts/<id>/files/…          the files as they stand now, byte for byte as written: a mirror to
 //                                    read, copy or put under git, rebuilt from the log when it differs.
 //
 // The log is the record. A change is in once its line is written whole, and the mirror follows it. One
@@ -70,8 +70,8 @@ export function isText(buffer) {
   }
 }
 
-const WORKSPACE_ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
-export const isWorkspaceId = (id) => typeof id === 'string' && WORKSPACE_ID.test(id);
+const CONTEXT_ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
+export const isContextId = (id) => typeof id === 'string' && CONTEXT_ID.test(id);
 export function slugOf(name) {
   const slug = String(name || '')
     .normalize('NFKD')
@@ -81,19 +81,19 @@ export function slugOf(name) {
     .replace(/^-+|-+$/g, '')
     .slice(0, 40)
     .replace(/-+$/, '');
-  return slug || 'workspace';
+  return slug || 'context';
 }
 
-// A state names how far a workspace's log reached: the number of its last change, "0" before any.
+// A state names how far a context's log reached: the number of its last change, "0" before any.
 export function checkState(value, latest, what = 'basedOn') {
   const text = typeof value === 'number' ? String(value) : typeof value === 'string' ? value.trim() : '';
   if (!/^\d{1,15}$/.test(text) || Number(text) > latest) {
-    throw new Refusal('bad_state', `${what} must be a state this workspace has had, as a read_model, read_changes or write_change answer names it; ${JSON.stringify(value ?? null)} is not one.`);
+    throw new Refusal('bad_state', `${what} must be a state this context has had, as a read_model, read_changes or write_change answer names it; ${JSON.stringify(value ?? null)} is not one.`);
   }
   return Number(text);
 }
 
-// One after the other: a workspace takes one change at a time.
+// One after the other: a context takes one change at a time.
 function serial() {
   let last = Promise.resolve();
   return (work) => {
@@ -103,11 +103,11 @@ function serial() {
   };
 }
 
-class Workspace {
+class Context {
   constructor(store, id) {
     this.store = store;
     this.id = id;
-    this.dir = path.join(store.workspacesDir, id);
+    this.dir = path.join(store.contextsDir, id);
     this.logFile = path.join(this.dir, 'changes.jsonl');
     this.entries = [];
     this.index = new Map(); // path -> { sha256, size, text }
@@ -121,7 +121,7 @@ class Workspace {
   }
 
   async freshMeta() {
-    const file = path.join(this.dir, 'workspace.json');
+    const file = path.join(this.dir, 'context.json');
     const at = await stamp(file);
     if (at !== this.metaStamp) {
       this.meta = await readJson(file, null);
@@ -221,7 +221,7 @@ class Workspace {
         if (other && other !== w.path) throw new Refusal('bad_path', `${w.path} differs from ${other} only in capitals; the two would be one file in a checkout. Write to ${other}.`);
         const current = this.index.get(w.path);
         if (w.remove) {
-          if (!current) throw new Refusal('no_such_file', `${w.path} is not in the workspace, so it cannot be deleted. Nothing was written.`);
+          if (!current) throw new Refusal('no_such_file', `${w.path} is not in the context, so it cannot be deleted. Nothing was written.`);
           files.push({ path: w.path, op: 'delete', before: current.sha256 });
           continue;
         }
@@ -241,15 +241,15 @@ class Workspace {
 export class Store {
   constructor(dataDir) {
     this.dir = path.resolve(dataDir);
-    this.workspacesDir = path.join(this.dir, 'workspaces');
+    this.contextsDir = path.join(this.dir, 'contexts');
     this.peopleFile = path.join(this.dir, 'people.json');
-    this.open = new Map(); // id -> Promise<Workspace>
+    this.open = new Map(); // id -> Promise<Context>
     this.peopleList = [];
     this.peopleStamp = null;
   }
 
   async init() {
-    await fsp.mkdir(this.workspacesDir, { recursive: true });
+    await fsp.mkdir(this.contextsDir, { recursive: true });
     return this;
   }
 
@@ -272,28 +272,28 @@ export class Store {
     return (await this.people()).find((p) => p.tokenHash === hash && !p.endedAt) || null;
   }
 
-  // ---- workspaces ----
-  async workspaceIds() {
-    const entries = await fsp.readdir(this.workspacesDir, { withFileTypes: true }).catch(() => []);
+  // ---- contexts ----
+  async contextIds() {
+    const entries = await fsp.readdir(this.contextsDir, { withFileTypes: true }).catch(() => []);
     const ids = [];
     for (const e of entries) {
-      if (e.isDirectory() && isWorkspaceId(e.name) && (await fsp.stat(path.join(this.workspacesDir, e.name, 'workspace.json')).catch(() => null))) ids.push(e.name);
+      if (e.isDirectory() && isContextId(e.name) && (await fsp.stat(path.join(this.contextsDir, e.name, 'context.json')).catch(() => null))) ids.push(e.name);
     }
     return ids.sort();
   }
 
   // Its name, owner and visibility, as the file says now.
   async meta(id) {
-    if (!isWorkspaceId(id)) return null;
-    return readJson(path.join(this.workspacesDir, id, 'workspace.json'), null);
+    if (!isContextId(id)) return null;
+    return readJson(path.join(this.contextsDir, id, 'context.json'), null);
   }
 
-  // The workspace with its log read and its mirror checked; null when there is none.
-  async workspace(id) {
-    if (!isWorkspaceId(id)) return null;
+  // The context with its log read and its mirror checked; null when there is none.
+  async context(id) {
+    if (!isContextId(id)) return null;
     if (!this.open.has(id)) {
       if (!(await this.meta(id))) return null;
-      const loading = new Workspace(this, id).load();
+      const loading = new Context(this, id).load();
       this.open.set(id, loading);
       loading.catch(() => this.open.delete(id));
     }
@@ -302,30 +302,30 @@ export class Store {
     return ws;
   }
 
-  async createWorkspace({ name, owner = null }) {
+  async createContext({ name, owner = null }) {
     const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 120);
-    if (!clean) throw new Refusal('bad_name', 'Give the workspace a name.');
+    if (!clean) throw new Refusal('bad_name', 'Give the context a name.');
     const base = slugOf(clean);
     for (let n = 1; n < 1000; n++) {
       const id = n === 1 ? base : `${base.slice(0, 54)}-${n}`;
       try {
-        await fsp.mkdir(path.join(this.workspacesDir, id));
+        await fsp.mkdir(path.join(this.contextsDir, id));
       } catch (err) {
         if (err.code === 'EEXIST') continue;
         throw err;
       }
-      await writeJson(path.join(this.workspacesDir, id, 'workspace.json'), { id, name: clean, owner, createdAt: now(), public: false, publicSince: null });
+      await writeJson(path.join(this.contextsDir, id, 'context.json'), { id, name: clean, owner, createdAt: now(), public: false, publicSince: null });
       return id;
     }
-    throw new Refusal('bad_name', 'Too many workspaces share that name.');
+    throw new Refusal('bad_name', 'Too many contexts share that name.');
   }
 
   async setPublic(id, on) {
     const meta = await this.meta(id);
-    if (!meta) throw new Refusal('not_found', `There is no workspace ${JSON.stringify(id)}.`);
+    if (!meta) throw new Refusal('not_found', `There is no context ${JSON.stringify(id)}.`);
     meta.public = !!on;
     meta.publicSince = on ? meta.publicSince || now() : null;
-    await writeJson(path.join(this.workspacesDir, id, 'workspace.json'), meta);
+    await writeJson(path.join(this.contextsDir, id, 'context.json'), meta);
     return meta;
   }
 }

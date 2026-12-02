@@ -38,8 +38,8 @@ export async function admin(dataDir, args) {
   return out.join('');
 }
 
-export async function token(server, name, ...workspaces) {
-  const printed = await server.cli('token', 'add', '--name', name, ...workspaces.flatMap((w) => ['--workspace', w]));
+export async function token(server, name, ...contexts) {
+  const printed = await server.cli('token', 'add', '--name', name, ...contexts.flatMap((w) => ['--context', w]));
   return printed.trim().split('\n').pop();
 }
 

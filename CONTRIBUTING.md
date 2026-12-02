@@ -1,6 +1,6 @@
 # Contributing
 
-This repository is the **AIM language specification**, its official & starter **packages**, its reference material, and the open-source **context server** that serves AIM workspaces to agents — nothing else. The website (<https://intentmodel.org>) and other tooling live in separate repositories.
+This repository is the **AIM language specification**, its official & starter **packages**, its reference material, and the open-source **context server** that serves shared AIM contexts to agents — nothing else. The website (<https://intentmodel.org>) and other tooling live in separate repositories.
 
 ## What lives here
 
@@ -9,7 +9,7 @@ This repository is the **AIM language specification**, its official & starter **
 - `reference/` — on-demand normative modules, diagnostics, and version history
 - `guides/` — advice on shaping a model and coding-agent role mapping; no rule of the language lives there
 - `proposals/` — design proposals
-- `examples/` — conformance example `.aim` workspaces
+- `examples/` — conformance example `.aim` contexts
 - `agents/`, `brain/`, `PROMPT.md`, `AGENTS.md`, `GEMINI.md` — agent onboarding and Amy integrations
 - `context-server/` — the context server (Node, Docker image `juiceservices/aim-context-server`) and its protocol, `context-server/PROTOCOL.md`; `npm test` in that folder checks the server against the protocol
 
