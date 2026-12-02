@@ -1,6 +1,6 @@
 # Shift scheduling
 
-One of the five whole models the specification shows in §2, beside the words it was made from.
+One rule of a roster app, with the reason for it written down beside it. A shift that starts Monday at 22:00 belongs to Monday, because that is what the night crew calls it. The notes that say so are entries in the model, linked to the requirement and the operation they explain, so whoever builds or reviews that operation gets them with it.
 
 ```bash
 python3 ../check.py ../scheduling
