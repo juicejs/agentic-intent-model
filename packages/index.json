@@ -1,0 +1,95 @@
+{
+  "aim_version": "8.0",
+  "packages": [
+    {
+      "aim": "systems",
+      "version": "1.0",
+      "tier": "extension",
+      "file": "systems.aim",
+      "includes": [],
+      "summary": "Connect any model to external systems and abstract capabilities (Service, Capability, kind: mapping).",
+      "facets": {
+        "Service": null,
+        "Capability": null
+      },
+      "verbs": []
+    },
+    {
+      "aim": "software",
+      "version": "1.0",
+      "tier": "extension",
+      "file": "software.aim",
+      "includes": ["systems"],
+      "summary": "Software applications, interactive UI views, and visual design tokens (Software, View, Style).",
+      "facets": {
+        "Software": null,
+        "View": null,
+        "Style": null
+      },
+      "verbs": ["exposes", "navigates", "accesses"]
+    },
+    {
+      "aim": "aerospace",
+      "version": "1.0",
+      "tier": "domain",
+      "file": "aerospace.aim",
+      "includes": [],
+      "summary": "Spaceflight and mission operations: missions, directives, telemetry streams, and flight procedures.",
+      "facets": {
+        "Mission": "Subject",
+        "Directive": "Knowledge",
+        "Telemetry": "Record",
+        "FlightProcedure": "Process"
+      },
+      "verbs": []
+    },
+    {
+      "aim": "healthcare",
+      "version": "1.0",
+      "tier": "domain",
+      "file": "healthcare.aim",
+      "includes": [],
+      "summary": "Clinical episodes, patient records, clinical guidelines, care pathways, and clinical reports.",
+      "facets": {
+        "CareCase": "Subject",
+        "PatientRecord": "Record",
+        "ClinicalGuideline": "Knowledge",
+        "CarePathway": "Process",
+        "ClinicalReport": "Result"
+      },
+      "verbs": []
+    },
+    {
+      "aim": "legal",
+      "version": "1.0",
+      "tier": "domain",
+      "file": "legal.aim",
+      "includes": [],
+      "summary": "Legal matters, immutable documentary evidence, statutes and regulations, court filings, and statutory deadlines.",
+      "facets": {
+        "Matter": "Subject",
+        "Evidence": "Record",
+        "Regulation": "Knowledge",
+        "Filing": "Result",
+        "CourtDeadline": "Trigger"
+      },
+      "verbs": []
+    },
+    {
+      "aim": "work",
+      "version": "1.0",
+      "tier": "domain",
+      "file": "work.aim",
+      "includes": [],
+      "summary": "Time-bound projects, meetings, decisions, tracked tasks, and deliverables.",
+      "facets": {
+        "Project": "Subject",
+        "Task": "Record",
+        "Meeting": "Record",
+        "Decision": "Record",
+        "Deliverable": "Result"
+      },
+      "verbs": []
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+---
+aim: legal
+kind: package
+version: 1.0
+tier: domain
+---
+
+# Legal Package
+
+Domain package for legal matters, documentary evidence, statutes and regulations, court filings, and statutory deadlines. Every facet specializes one AIM Core facet in a single flat step with guaranteed safe fallback.
+
+## Facet: Matter
+
+### Origin
+
+- `Subject`
+
+### Summary
+
+A legal case, dispute, transaction, or client matter holding parties, evidence, regulations, filings, operations, and deadlines.
+
+### Adds
+
+- `Jurisdiction` (optional, prose) — court, venue, and applicable legal framework.
+- `Docket` (optional, prose) — official court or authority case number.
+
+## Facet: Evidence
+
+### Origin
+
+- `Record`
+
+### Summary
+
+A document, recording, or physical item kept as proof and preserved unaltered once received.
+
+### Requires
+
+- sub-block `Immutable`
+- field of type `file` required
+- field of type `fingerprint(*)` required
+
+## Facet: Regulation
+
+### Origin
+
+- `Knowledge`
+
+### Summary
+
+A statute, procedural rule, treaty, or precedent consulted during legal work and cited by requirements.
+
+### Requires
+
+- sub-block `Source`
+
+## Facet: Filing
+
+### Origin
+
+- `Result`
+
+### Summary
+
+A formal written submission drafted and delivered to a court, regulator, or counterparty.
+
+### Requires
+
+- sub-block `Format`: `document`
+
+## Facet: CourtDeadline
+
+### Origin
+
+- `Trigger`
+
+### Summary
+
+A statutory or court-ordered time limit anchored on an event, such as service of a claim or notice.
+
+### Requires
+
+- sub-block `Kind`: `deadline`
+- sub-block `Schedule`

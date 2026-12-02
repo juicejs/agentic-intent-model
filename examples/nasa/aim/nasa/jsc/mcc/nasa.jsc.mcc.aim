@@ -58,7 +58,7 @@ The flight controller's console: the vehicle's telemetry, the planned burns, and
 
 ### Display
 
-- Every frame of the vehicle, by system, with its limits — [reads](aim:nasa.jsc.mcc.telemetry#Record:TelemetryFrame), [reads](aim:nasa.jsc.mcc.telemetry#Record:Limit)
+- Every frame of the vehicle, by system, with its limits — [reads](aim:nasa.jsc.mcc.telemetry#Telemetry:TelemetryFrame), [reads](aim:nasa.jsc.mcc.telemetry#Record:Limit)
 - The burns planned and executed — [reads](aim:nasa.jsc.mcc.trajectory#Record:Burn)
 
 ### Actions

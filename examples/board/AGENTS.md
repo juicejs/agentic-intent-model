@@ -1,7 +1,7 @@
 ---
-aim_version: 7.0
+aim_version: 8.0
 aim_root: ./aim/
-spec: https://raw.githubusercontent.com/juicejs/application-intent-model/master/specification.md
+spec: https://intentmodel.org/specification.md
 ---
 
 # Agents

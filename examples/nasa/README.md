@@ -1,8 +1,8 @@
-# Example: NASA — an Artemis mission from formulation to flight (AIM 6.3)
+# Example: NASA — an Artemis mission from formulation to flight (AIM 8.0)
 
-One organisation, real in its shape, written as one connected tree: NASA at the root, a directorate that decides, three centers that build and fly, a mission that is a project, three processes inside it, a piece of software with three parts, and a network described where it is built and used where it is needed. It exercises the four facets that `proposals/6.3-four-facets.md` adds — **Organisation, Project, Software, Service** — beside every facet 6.2 already has, in the situations the proposal's reviews called awkward.
+One organisation, real in its shape, written as one connected tree in **AIM v8.0** combining Core facets with the [`aerospace`](../../packages/aerospace.aim) domain package (`Mission`, `Directive`, `Telemetry`) and the official [`software`](../../packages/software.aim) extension package (including [`systems`](../../packages/systems.aim): `Software`, `View`, `Style`, `Service`, `Capability`, `kind: mapping`): NASA at the root, a directorate that decides, three centers that build and fly, Artemis III as a `Mission` holding three processes, mission control as `Software` with parts, and the Deep Space Network described at JPL and consumed by mission control as a `Service`.
 
-> A 6.2 reader rejects the four new headings as unknown facet types. Everything else is 6.2 as specified. `AGENTS.md` beside this file says so for agents.
+> Originally authored against AIM 6.3 (`proposals/6.3-four-facets.md`) and migrated to **AIM 8.0** to demonstrate multi-package modelling (`aerospace` + `software`) with safe fallback to Core via `origins:` in [`AGENTS.md`](./AGENTS.md).
 
 ## The story
 

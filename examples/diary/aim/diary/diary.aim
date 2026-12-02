@@ -1,6 +1,7 @@
 ---
 aim: diary
 kind: intent
+nature: subject
 ---
 
 # Diary

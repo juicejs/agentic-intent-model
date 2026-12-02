@@ -16,7 +16,7 @@ From formulation to flight readiness, the mission passes its gates in order: sys
 - **ORDER** — The gates are passed in the order of the steps below; none is skipped.
 - **ACTIONS** — A review with open actions is in rework; it is held again only after every action is closed — from [nasa#Requirements[GATES]]
 - **NINETY** — A review still open ninety business days after it was opened is escalated to the directorate — from: the directorate's review policy, 2024
-- **BY-THE-BOOK** — The board judges every review against NPR 7120.5 — from [nasa#Knowledge:NPR7120]
+- **BY-THE-BOOK** — The board judges every review against NPR 7120.5 — from [nasa#Directive:NPR7120]
 
 ## Steps
 
@@ -142,7 +142,7 @@ reviewId: string required ref(nasa.esdmd.artemis3.lifecycle#Review.id)
 
 ### Ensures
 
-- The decision and its date are on the review — [mutates](aim:nasa.esdmd.artemis3.lifecycle#Record:Review), [reads](aim:nasa.esdmd.artemis3.lifecycle#Record:Action), [consults](aim:nasa#Knowledge:NPR7120), [satisfies](aim:nasa.esdmd.artemis3.lifecycle#Requirements[BY-THE-BOOK])
+- The decision and its date are on the review — [mutates](aim:nasa.esdmd.artemis3.lifecycle#Record:Review), [reads](aim:nasa.esdmd.artemis3.lifecycle#Record:Action), [consults](aim:nasa#Directive:NPR7120), [satisfies](aim:nasa.esdmd.artemis3.lifecycle#Requirements[BY-THE-BOOK])
 - A passed flight readiness review clears the mission to launch — [mutates](aim:nasa.esdmd.artemis3#Record:Mission), [satisfies](aim:nasa#Requirements[SAFETY])
 
 ### Decides
@@ -199,7 +199,7 @@ missionId: string required ref(nasa.esdmd.artemis3#Mission.id)
 
 ### Ensures
 
-- The decision is recorded against the mission — [reads](aim:nasa.esdmd.artemis3.lifecycle#Record:Review), [consults](aim:nasa#Knowledge:NPR7120)
+- The decision is recorded against the mission — [reads](aim:nasa.esdmd.artemis3.lifecycle#Record:Review), [consults](aim:nasa#Directive:NPR7120)
 
 ### Decides
 

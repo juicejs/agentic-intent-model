@@ -106,7 +106,7 @@ anomalyId: string required ref(nasa.esdmd.artemis3.anomaly#Anomaly.id)
 
 ### Ensures
 
-- The rules for the system are consulted — [reads](aim:nasa.esdmd.artemis3.anomaly#Record:Anomaly), [consults](aim:nasa#Knowledge:FlightRules), [satisfies](aim:nasa.esdmd.artemis3.anomaly#Requirements[TRIAGE])
+- The rules for the system are consulted — [reads](aim:nasa.esdmd.artemis3.anomaly#Record:Anomaly), [consults](aim:nasa#Directive:FlightRules), [satisfies](aim:nasa.esdmd.artemis3.anomaly#Requirements[TRIAGE])
 
 ### Decides
 
@@ -136,7 +136,7 @@ resolution: string required min(1)
 
 ### Ensures
 
-- The proposal is on the anomaly — [mutates](aim:nasa.esdmd.artemis3.anomaly#Record:Anomaly), [consults](aim:nasa#Knowledge:FlightRules)
+- The proposal is on the anomaly — [mutates](aim:nasa.esdmd.artemis3.anomaly#Record:Anomaly), [consults](aim:nasa#Directive:FlightRules)
 
 ## Operation: DecideResolution
 

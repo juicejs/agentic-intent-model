@@ -1,151 +1,37 @@
-# Agentic Intent Model (AIM) v7.0
+# Agentic Intent Model (AIM) v8.0 — Shared Context for Teams & AI Agents
 
-AIM 7 widens the language from software and business processes to knowledge in general: what a person, a team or an organisation knows, records and commits to, written so that people and AI can both check it. A Record can state the rows its owner fixes. A collection such as a diary, the minutes of a meeting or an incident report is written in AIM as entries, and every line can say who put it there, so that an assistant's suggestion never passes for the author's word. What someone needs to read for a piece of work is derived from the links and the tree, and nobody writes context by hand. The text of the specification is re-ordered to follow that picture and shows five whole models. A model valid under 6.6 stays valid, apart from a short list of spellings that an upgrade preview shows.
+**Battle-tested in production since February 2026:** used by 30 people across two industries to build and manage 60+ applications every month.
 
-*Formerly "Application Intent Model" — renamed when the language generalized beyond software.*
+AIM is an open, verifiable format for **shared context** between humans and AI agents (Claude, Codex, Gemini, and custom assistants). Plain Markdown (`CLAUDE.md`, PRDs, Notion docs) works on Day 1 and rots by Month 3 once multiple people and agents start shipping. AIM captures what a team knows, decides, and commits to in structured `.aim` files so every human and agent reads the same derived context, AI proposals stay clearly marked until confirmed, and cold review catches drift automatically.
 
-AIM is a specification language for humans and AI agents. It captures the **intent** of a system — an application's behavior, a business process, an organization's commitments — in structured `.aim` files that agents read once, realize, review against, and repair over time — replacing the sprawl of PRDs, SOPs, design notes, and plan files that otherwise hold intent hostage in prose. Software was AIM's first domain and remains its most worked example; nothing in the language is specific to it.
-
-**This repository is the specification itself** — the language, its reference examples, and the role prompts. Tooling, the package catalog, and publishing live in separate repositories.
+**This repository holds the slim AIM v8.0 Core Specification** (~12k tokens), on-demand normative modules in [`reference/`](./reference/), the static Package Registry in [`packages/`](./packages/), and browsable public example workspaces in [`examples/`](./examples/).
 
 ---
 
-## What's new in 7.0
+## What's new in 8.0
 
-**Status.** 7.0 was written into the specification on 29 November 2026, before any of its pilots had run. A second review, kept at the end of [the proposal](./proposals/7.0-knowledge-and-context.md), advised running the pilots for fixed rows and for a writable diary first and held its approval of the combined draft. The constructs of 7.0 are therefore specified and not yet proven on a real model.
+**Slim Core Spec (~12k tokens).** `specification.md` is cut by nearly 80% so any human can read it in minutes and agents load it cheaply on every turn — keeping full Core facets, Business Process mapping, and Entries essentials in one file, while deep review, parser, and check-grammar details live on demand under [`reference/`](./reference/).
 
-**Rows the owner fixes.** A Record names its key in the Schema (`id: string required unique key`) and may state its rows in `### Rows`: the levels of a game, the tiers of a plan, the moods a diary offers. The set is closed, the running system only reads it, and a review compares it with what is realized (§4.1, §12).
+**Domain-neutral Core (11 facets, 13 edges).** Eleven universal facets (`Subject`, `Record`, `Operation`, `Process`, `Persona`, `Event`, `Trigger`, `State`, `Knowledge`, `Organisation`, `Result`) and thirteen domain-neutral edges — zero software bias in Core (§4, §5).
 
-**Knowledge is written.** A `kind: entries` file holds rows of a Record in AIM, as a list or as a document about one thing: a meeting with its decisions and actions. A text keeps its author's words. What is recorded about them is a line of its own, and every line can say where it comes from. A line that an assistant adds on its own ends in `— from: proposed by Claude, 2026-11-28` until it is confirmed, and a confirmed line keeps who proposed it (§6).
+**Static Package Registry (`kind: package`).** Load only the packages your field needs in `AGENTS.md`: official extensions [`systems`](./packages/systems.aim) and [`software`](./packages/software.aim), plus flat 1-step domain packages ([`legal`](./packages/legal.aim), [`aerospace`](./packages/aerospace.aim), [`work`](./packages/work.aim), [`healthcare`](./packages/healthcare.aim)) with safe fallback and a compact machine index at [`packages/index.json`](./packages/index.json) (§4.12).
 
-**Context is derived.** What to read for a piece of work follows from its links and from the Knowledge above it in the tree. Nothing called context is written, stored or handed over (§10).
+**Authoritative `nature:` & one origin.** Every intent is a promoted facet with a required `nature:` (§4.0, §16). Actors (`Persona`, `Organisation`) and stored data (`Record`) always stay separate facets.
 
-**Time, strength and everyday values.** What holds only for a while is a row with a period, and a newer row names the one it replaces. A date may be rough (`1650~`), a length of time is a value (`21 days`), a number says its unit (`unit(EUR)`), a place its position, a text its language. A requirement may be a `(should)` and may win `over` another "should"; a "must" never gives way. A check may calculate (`amount = sum(lines.amount)`, `born + 18 years <= today`). A list is open unless its owner says it is complete, and only then does an absence mean "no" (§3, §4.1, §4.2).
+**No coding lens.** Software-team job titles left the specification in favor of §11's three domain-neutral acts (**authoring intent**, **realizing intent**, **reviewing**). Software coding-agent conventions live in [`guides/coding-agents.md`](./guides/coding-agents.md).
 
-**Beyond one project and one text.** A link may point into another AIM model that the project names, at a file with its fingerprint, and inside a text at a named anchor (§6, §9, §16).
-
-**The text follows the picture.** The specification opens with the picture on one page, shows five whole models beside the words they were made from (`examples/diary`, `board`, `claims`, `scheduling`, `incidents`, checked by `examples/check.py`), and then says what is written, what is derived, how a model stays true, and files last. Every section has a new number. What a model does not need on every turn is kept beside the text: `reference/versions.md` holds the history and maps the numbers of 6.6, `reference/diagnostics.md` lists what a checker reports, and `reference/diagnostic-codes.md` gives those conditions stable codes. The specification holds no advice on how to shape a model: what used to be rules about decomposition, breadth and "monoliths" is now `guides/modelling.md`, a collection of habits that no checker enforces.
-
-## What's new in 6.6
-
-From reading six example models in full for commitments that only prose carried. One finding recurred in every one of them: a rule that compares two fields, or a field with the clock, could not be written in a form a tool can check. A model valid under 6.5 is valid 6.6; nothing is migrated. See [the 6.6 proposal](./proposals/6.6-comparisons.md).
-
-- **A wider comparison.** The right side of a comparison may be a field in brackets (`departure > [arrival]`), a field of the row a `ref` or `part` Input names (`now < [reservationId.cancellationDeadline]`), or the clock (`now`, `today`). A right side without brackets is a literal, as before.
-- **`check` in Expects and Constraints.** A precondition and a rule on a row may be written as comparison lines in a `check` fence. Those lines are checked, where prose is only judged; Expects and Constraints without a fence stay prose.
-
-## What's new in 6.5
-
-From five real cases — a customer's recipe skill, an invitation text that a valid model could never produce, a menu whose arrangement had nowhere to go, the correction of written exams, and a building crew waiting for concrete. In each, what the owner cared about was a noun: the thing the work hands over. A model valid under 6.4 is valid 6.5; nothing is migrated. See [the 6.5 proposal](./proposals/6.5-output-facet.md).
-
-- **Output.** A sixteenth facet for a result of work that is handed over — a text, a document, a file, data, or a thing in the world such as concrete on site. It states what one is made from (`### Input`), what it contains (`### Contains`, `### Constraints`), the form it comes in (`### Format`: `text`, `data`, `document`, `file` or `physical`), what holds for every one (`### Ensures`) and, for a document, its arrangement (`### Layout`). It never acts and is never kept.
-- **`produces` and `needs`.** Work, or an actor directly, `produces` an Output and answers for it; work that cannot be done without one `needs` it. A Persona can ask for a result without an Operation in between.
-- **Content apart from its form.** The content is checked before anything is rendered or handed over; the rendering carries the whole content and nothing more. Who or what makes it — a person, a supplier, code, a model call, an agent — stays open.
-
-## What's new in 6.4
-
-From the NASA example set beside BPMN 2 and DMN: three real processes — lifecycle gates, a launch countdown, anomaly resolution — each had a place where the language ran out. 6.4 fills them the AIM way: no new verb, every fill a property of a construct that exists, and one behaviour where two realizations could otherwise differ. A model valid under 6.3 is valid 6.4. See [the 6.4 proposal](./proposals/6.4-flow-constructs.md).
-
-- **What a case is.** One run of one process. A case keeps its Events in one order; a wait hears every Event of its case since it began, so an Event that came early is taken when the wait is reached. A child case ends with its parent.
-- **Races.** A step waiting on several Events takes whichever comes first; `— continues: OfferAccepted` says which go on.
-- **What ends a case.** `### Ends on` lists the Events that end the case wherever it is; a deadline with `### Ends` interrupts the case, runs its cleanup and ends it — and a cleanup that does not finish stays visible, never silent.
-- **A step over a collection.** `— for each [launch#Record:Countdown.stations] as station` runs the step once per item, together or `in order`; the next step is the join.
-- **Timed waits.** `— after: 10 business-days` or `— until [launch#Record:Countdown.resumeAt]` delays a step, in the case's time zone and working days.
-- **Criteria as rules.** `### Criteria` beside `### Decides` states the decision as first-hit rules over the operation's inputs, with a required `otherwise`.
-
-## What's new in 6.3
-
-From Amy's Studio, where an owner wrote "we have a shipping department" and got a process, and from writing a whole organisation (NASA) in the language. A model valid under 6.2 is valid 6.3; the renamed spellings are still read and are rewritten when a model is opened. See [the 6.3 proposal](./proposals/6.3-four-facets.md).
-
-- **Four facets, one meaning at any level.** `## Organisation:` (a group that acts as one), `## Project:` (a goal with an end; it never performs), `## Software:` (software described here) and `## Service:` (a system consumed through a connection). A department is an Organisation at the root or three levels down; nesting says where a thing is described, nothing more. Each stays a facet until it earns an intent of its own.
-- **Process and Operation.** `Flow` is renamed `Process` and `Contract` is renamed `Operation` — the words owners, BPMN and automations already use. The old spellings stay readable everywhere they are written.
-- **A Capability is a function.** Named by what it does (`DDEXGenerator`), never by a vendor; a Service, a Software or a library answers it.
-- **A process before its steps.** A Process with only a Summary is a named process, not yet worked out.
-- **Where a rule comes from.** A requirement may end with `— from [shop#Knowledge:AGB]` or `— from: customers complained, 2026-10`, so a changed source flags the rules drawn from it.
-
-## What's new in 6.2
-
-From a real owner's first session (a packaging manufacturer modelling its company) and a consistency review of 6.1. A model valid under 6.1 is valid 6.2; old spellings are still read and are rewritten in full when a model is opened. See [the 6.2 proposal](./proposals/6.2-labels-knowledge.md).
-
-- **Owners read their own words.** Names stay ASCII identities; a `### Label`, a field's `label("Länge in mm")` and enum value labels (`InPruefung "In Prüfung"`) carry the spelling people read.
-- **Knowledge.** A new facet for what the running work consults to decide — a handbook, a regulation, past correspondence — reached with the new verb `consults`. A Capability is now what the work calls; it may be named by the system the owner chose (`SAP`).
-- **One full address per thing.** Every reference names its intent, inside its own intent too. A promoted Record, Persona or process *is* its intent (`company.kunde`, `ref(company.kunde#id)`); promoting or moving rewrites every reference, and no alias keeps an old address alive. An intent is an edge endpoint by what it holds: a Schema makes it data, a Role an actor, Steps a process. Imports are gone.
-- **Clearer processes.** A State's `### Only in` says which operations run only in which states (replacing `→ unchanged`). A deciding step says which outcomes continue (`— continues: Machbar, Sonderzuschnitt`). A subscription inside Steps waits for that case's Event. A deadline belongs to its case and restarts when its anchor repeats.
-- **Moves never approve.** Moving unconfirmed intent into a confirmed one is a change that says it confirms it.
-- **Calendar and clock.** `timezone` and `calendar` on the root say which time zone and which working days every schedule and deadline counts.
-
-## What's new in 6.1
-
-**Parts.** A field can hold one structured value inside its holder — a build's result, a project's GitHub link — as `part(<Record>)`, and several as `list(part(<Record>))`. Before, AIM could only point at a row elsewhere (`ref(...)`), so such fields were written `object` and read as text. A part is checked against its Record's fields, refuses keys the Record does not name, and derives a `holds` edge. Values keyed by run-time text — a sha per file path, a price per currency — are `map(<type>)`; values keyed by rows — a quantity per product — are `map(ref(Product.id), integer)`, with each key a checked reference. Nothing existing changes meaning. See [the 6.1 proposal](./proposals/6.1-parts.md).
-
-## What's new in 6.0 — and why it matters
-
-**The whole language, said once.** An agent reads the specification before it writes or checks a model — in practice, on every turn. 5.13 had grown to 221 KB and 34,000 words: the history of every release, tutorials, before/after demonstrations, and the same rule stated in several places. 6.0 says the same language once, in thirteen sections, about 11,400 words and 74 KB. In Amy, the prompt an agent reads per decision shrank to well under half. Less to read is less to contradict, and every rule now has one home.
-
-**Nothing to migrate.** A model valid under 5.13 is valid 6.0, read as it is (§16). The 5.13 edge shorthand and binding sidecars are still read; they are simply no longer written.
-
-**Four things a model can now say that it could not before.**
-
-1. **A process keeps its own roles, filled by the organization's people.** The Submitter and the Approver of a claim are two roles with two lanes and two sets of permissions — and both are employees. Each local role now names the shared one it is filled by, without merging them and without a second "Employee" (§4):
-
-   ```markdown
-   ## Persona: Approver
-
-   ### Role
-
-   - Approves expense claims — [plays](aim:org#Persona:Employee)
-   ```
-
-2. **Privacy that reaches what it should, and no further.** `owner` marks whose row it is, and a row that references a private row is private too — the lines of a claim are as private as the claim. Two modifiers state the exceptions exactly: `cross-owner(...)` lets one role act on other people's rows of one record, for one operation or one screen; `!owner` forbids acting on one's own (§3). "Approvers approve other people's claims, never their own" is one line:
-
-   ```markdown
-   ### Authz
-
-   - `#Persona:Approver` cross-owner(#Record:Claim) !owner
-   ```
-
-3. **A record's lifecycle can protect the rest of the record.** A State already said how the status may move. Now it can also say when the other fields may change (§4):
-
-   ```markdown
-   ### Moves
-
-   - Draft → Submitted — [Contract:SubmitClaim]
-   - Draft → unchanged — [Contract:EditClaim]
-   ```
-
-   `EditClaim` may change the claim only while it is a draft.
-
-4. **Every write is held to the model.** However an operation is performed — code, an automation, an AI interpreter — each change it makes must satisfy the schema, the immutable fields, ownership and every State of its record before it commits (§4). The model is no longer advice the realization may skip; it is the check every write passes.
-
-**Types that mean what they say.** `integer`, `decimal`, `email`, `url` and `phone` join the scalar types, each with the values it admits, and every realization checks them before storing. A field that names another record is a reference — `owner: ref(Member.id)` — and that row must exist (§3).
-
-**Every facet reads as an extension.** Each of the ten facets — Record, Contract, Flow, Persona, View, Event, Trigger, Capability, Style, State — is one self-contained block with the same parts: Purpose, Form, Example, Edges, Rules, Diagnostics and Since (§4). A new facet arrives the same way, with its example and its diagnostics, so the language can grow without anyone rereading the rest.
-
-**Tools can trust each other's output.** A tool that reads a model and writes it back must keep every node, rule, edge, modifier, dependency, binding and authority field, and must not rewrite a file when anything would be lost (§3, *Preservation of meaning*). Models move between editors, agents and repositories without silently losing meaning.
-
-See [the 6.0 proposal](./proposals/6.0-language-revision.md) for the complete list of changes, the editorial decisions, where each 5.13 section went, and the questions still open.
+*(Earlier release history lives in [`reference/versions.md`](./reference/versions.md).)*
 
 ---
 
 ## Why AIM
 
-- **Ground agents in explicit, versioned intent** instead of loose chat context that evaporates between sessions.
-- **A reviewable contract between intent and reality.** `.aim` files are normally agent-authored from a human's narration, but a small model is something a human can read, correct, and diff — and a Reviewer can check reality against (code, configurations, execution logs) — far more cheaply than inspecting the realization itself.
-- **A relation graph, not just a tree.** AIM treats every `.aim` file as a projection of a node-and-edge graph: a View *exposes* a Contract, a Flow *mutates* a Record and *emits* an Event. That graph is derived, traversable, and checkable.
-- **Drift as graph-diff.** With optional intent↔realization bindings, review becomes a diff between the declared graph and the realized graph — recovered from code for software, from logs and configurations for processes.
+- **One shared context across people and agents** — Claude, Codex, Gemini, and human teammates read the same derived context from one source of truth instead of stale chat history or copy-pasted prompts (§10).
+- **AI proposals never silently overwrite decisions** — Every line an agent proposes carries `— from: proposed by <name>, <date>` until an owner confirms it (§6).
+- **A checkable graph, not just prose** — Typed edges (`[mutates](aim:claims#Record:Claim)`) derive flowcharts, impact sets, requirement coverage, and visual diagrams automatically (§5, §8).
+- **Cold read-only review catches drift** — Inline `### Bindings` map intent nodes to code, documents, or procedures so an independent review diffs reality against declared context (§11, §12).
 
-AIM pays off when reading the model is meaningfully easier than inspecting the realization. For trivially small or throwaway work, acting directly is the right call.
-
----
-
-## The graph foundation (the v4 break)
-
-v4 was the breaking change from v3.1 that founded the language on a graph; v5 generalized it beyond software and finished the naming; 6.0 says it all once (spec §8). The three shifts:
-
-1. **Graph-founded model.** The `.aim` Markdown file is a *projection* of an underlying node-and-edge graph. Every heading is an addressable node.
-2. **Typed edge taxonomy.** One CommonMark-native token — `[verb](aim:<address>)` — replaces v3.1's inconsistent prose cross-references. Dangling references, orphan nodes, and impact sets fall out for free, and the traceability chain becomes *computable* rather than aspirational.
-3. **Intent↔realization binding layer.** An inline `### Bindings` property on each node (with its own `provenance`; deprecated `kind: binding` sidecars still accepted) maps intent nodes to their realization sites — in code, in systems, in automations — turning drift detection into a graph-diff.
-
-Migrating from v3.1: see Section 13 of the [5.13 specification](https://github.com/juicejs/application-intent-model/blob/5e09691/specification.md) — 6.0 keeps release history in [proposals/](./proposals/) instead of the specification.
+Plain Markdown is fine for a throwaway script or a solo weekend project. AIM pays off the moment multiple people, multiple agents, or dozens of live applications need shared context that stays true.
 
 ---
 
@@ -153,48 +39,49 @@ Migrating from v3.1: see Section 13 of the [5.13 specification](https://github.c
 
 ```markdown
 ---
-aim: nemicko.demo.todo
+aim: matter_41
 kind: intent
+nature: matter
 ---
 
-# TaskManager
+# Lease Dispute — Müller vs. Berg AG
 
 ## Summary
 
-A personal task manager.
+Defending the tenant against an early lease termination notice.
 
 ## Requirements
 
-- Users can create and complete tasks.
+- **ON-TIME** — The reply brief is filed within 20 days of service — from [matter_41#Regulation:ZPO]
 
-## View: TodoDashboard
+## Operation: FileReply
 
 ### Summary
 
-The owner's task-list surface.
+Counsel submits the signed reply brief to the court.
 
-### Actions
+### Ensures
 
-- Submitting the "New Task" form — [exposes](aim:nemicko.demo.todo#Operation:CreateTodo)
+- The court receives the reply — [satisfies](aim:matter_41#Requirements[ON-TIME])
+- Filing is recorded — [emits](aim:matter_41#Event:ReplyFiled)
 ```
 
-The `[exposes](aim:nemicko.demo.todo#Operation:CreateTodo)` token is a typed edge: `View → exposes → Operation:CreateTodo`. Collect every such token across a project and you have the relation graph.
+Every `[verb](aim:<address>)` token is a typed edge (`Operation:FileReply → emits → Event:ReplyFiled`, `→ satisfies → Requirements[ON-TIME]`). Collect those tokens across files and you get the full relation graph, flowcharts, and coverage charts automatically.
 
-Worked examples ship with the spec:
-- [examples/diary/](./examples/diary/), [board/](./examples/board/), [claims/](./examples/claims/), [scheduling/](./examples/scheduling/) and [incidents/](./examples/incidents/) — the five whole models that specification §2 prints, against **7.0**: a diary with its people and journal as Entries files, a board meeting written as one document, an expense-claim process, a piece of software with the notes that explain it, and an incident with its observations, an exhibit and a proposed cause. `python3 examples/check.py` checks all five, and the diary has a small reader of its own (see its [README](./examples/diary/README.md)).
-- [examples/nemicko.demo.todo.aim](./examples/nemicko.demo.todo.aim) — a complete intent in a single file.
-- [examples/helpdesk/](./examples/helpdesk/) — a multi-file app (an intent tree, a mapping, and a binding file) whose graph spans files, exercising **every** facet and the closed verb set end to end. Start with its [README](./examples/helpdesk/README.md) for the rendered graph.
-- [examples/documents/](./examples/documents/) — document import (5.8); [examples/performers/](./examples/performers/) — who does the work and who may (5.10).
-- [examples/nasa/](./examples/nasa/) — an Artemis mission from formulation to flight, against **6.3**: an organisation at depth with a directorate that decides, a mission as a project holding three processes, mission control as software with parts, and the Deep Space Network described at JPL and consumed by mission control as a service. Its [README](./examples/nasa/README.md) lists what writing it found; `6.4/` beside its tree holds the countdown in 6.4 form with eleven acceptance scenarios.
-- [examples/club/](./examples/club/) — a sports club, against **6.3 and 6.4**: the smallest organisation everyone knows, half the size of NASA, reaching every construct of the two proposals — a member who is a Persona and a Record, a tournament as a project, the member app as software and as the service a department consumes, and three processes with a race, `Ends on`, deadlines that end the case, a child case per member, timed waits and criteria rules. Start with its [README](./examples/club/README.md).
+Public example workspaces ship with the spec:
+- [examples/legal/](./examples/legal/) — a complete legal matter (`legal` package, zero software terms) with immutable exhibits, filings, and a statutory deadline.
+- [examples/nasa/](./examples/nasa/) — a 14-intent Artemis III mission tree (`aerospace` + `software` packages) with 8-step launch countdown, lifecycle gates, anomaly resolution, and mission control software.
+- [examples/claims/](./examples/claims/), [board/](./examples/board/), [scheduling/](./examples/scheduling/), [incidents/](./examples/incidents/), and [diary/](./examples/diary/) — five focused AIM 8.0 models checked by `python3 examples/check.py`.
 
 ---
 
 ## The roles
 
-1. **Architect** designs the intent graph from a human's narration and serializes it as `.aim` files.
-2. **Realizer** makes reality match the model — a development team, an automation, an agent performing a process — and keeps bindings current. (In software this role is the **Developer**, and the shipped prompt templates use that name.)
-3. **Reviewer** diffs reality against the declared graph and reports drift — explicitly routed to a realization fix (Realizer) or an intent revision (Architect).
+AIM separates three acts by what each may write (§11; software-agent mapping in [`guides/coding-agents.md`](./guides/coding-agents.md)):
+
+1. **Authoring intent** designs the shared model and typed edges in `.aim` files *(called Architect — or Encoder in reverse — in coding-agent workflows)*.
+2. **Realizing intent** makes reality match the model — a team, a procedure, an automation, or software — and keeps bindings current *(called Realizer or Developer in coding-agent workflows)*.
+3. **Reviewing** diffs reality against the declared graph, cold and read-only, and reports drift — routed explicitly to a realization fix or a model update *(called Reviewer)*.
 
 ---
 
@@ -207,48 +94,42 @@ Drop a `.gitattributes` file at your repo root:
 *.aim linguist-detectable=true
 ```
 
-GitHub will render `.aim` files as Markdown — frontmatter, headings, lists, and the edge tokens as clickable links.
+GitHub renders `.aim` files as Markdown — frontmatter, headings, lists, and typed edges as clickable links.
 
 ---
 
 ## Repository contents
 
-- **[specification.md](./specification.md)** — the authoritative AIM v7.0 language spec.
-- **[AGENTS.md](./AGENTS.md)** — the reference project-bootstrap file (cold-start entry point for any AI coding agent).
-- **[PROMPT.md](./PROMPT.md)** — role-based prompts for any AI assistant.
-- **[agents/](./agents/)** — Architect, Developer, Reviewer, and Encoder persona files.
-- **[brain/](./brain/)** — the shared and per-role operating-brain instructions.
-- **[reference/](./reference/)** — kept beside the specification and not needed to write or read a model: [versions.md](./reference/versions.md) (what each version added, and the section numbers of 6.6), [diagnostics.md](./reference/diagnostics.md) (what a checking tool reports) and [diagnostic-codes.md](./reference/diagnostic-codes.md) (the stable codes for it).
-- **[guides/modelling.md](./guides/modelling.md)** — habits for shaping a model that have worked. Advice, not rules: no checker enforces it.
-- **[proposals/](./proposals/)** — the proposal behind each version, with its decisions and reviews. They cite the section numbers of their own version.
-- **[examples/](./examples/)** — conformance examples: the five whole models of specification §2 ([diary](./examples/diary/), [board](./examples/board/), [claims](./examples/claims/), [scheduling](./examples/scheduling/), [incidents](./examples/incidents/)) with their checker `check.py`; a single-file intent, the multi-file [helpdesk](./examples/helpdesk/) app, [documents](./examples/documents/) and [performers](./examples/performers/); and the two organisation-scale examples against 6.3 and 6.4, [nasa](./examples/nasa/) and [club](./examples/club/). The older examples are kept as written for the version each names, and cite that version's section numbers.
-- **[.claude-plugin/](./.claude-plugin/)** + **[skills/amy/](./skills/amy/)** — Claude Code plugin **Amy**: one auto-invoked skill that reads the task and enters the right mode, plus the mode subagents from [agents/](./agents/).
-- **[GEMINI.md](./GEMINI.md)** + **[gemini-extension.json](./gemini-extension.json)** — Gemini CLI extension **Amy**: one assistant that reads the request and enters the right mode (Architect / Developer / Reviewer / Encoder).
-- **[codex/prompts/amy.md](./codex/prompts/amy.md)** — OpenAI Codex `/amy` prompt; Codex also reads [AGENTS.md](./AGENTS.md) automatically, so an AIM project self-bootstraps with no install.
-- **[site/](./site/)** — builds <https://intentmodel.org> from this repository: a page for every `.md` and `.aim` file, the examples as a gallery, and the specification at its canonical address. It holds no text of the language.
+- **[specification.md](./specification.md)** — the slim, fast-load AIM v8.0 Core Specification (~12k tokens).
+- **[packages/](./packages/)** — static Package Registry: official extensions ([`systems.aim`](./packages/systems.aim), [`software.aim`](./packages/software.aim)), starter domain packages ([`legal.aim`](./packages/legal.aim), [`aerospace.aim`](./packages/aerospace.aim), [`work.aim`](./packages/work.aim), [`healthcare.aim`](./packages/healthcare.aim)), and compact machine index [`index.json`](./packages/index.json).
+- **[examples/](./examples/)** — browsable public AIM 8.0 workspaces ([legal](./examples/legal/), [nasa](./examples/nasa/), [claims](./examples/claims/), [board](./examples/board/), [scheduling](./examples/scheduling/), [incidents](./examples/incidents/), [diary](./examples/diary/)) with `check.py`.
+- **[reference/](./reference/)** — on-demand normative modules ([values-and-checks.md](./reference/values-and-checks.md), [process-semantics.md](./reference/process-semantics.md), [entries.md](./reference/entries.md), [review-and-evolution.md](./reference/review-and-evolution.md), [resolution-and-context.md](./reference/resolution-and-context.md)), plus [diagnostics.md](./reference/diagnostics.md), [diagnostic-codes.md](./reference/diagnostic-codes.md), and [versions.md](./reference/versions.md).
+- **[guides/](./guides/)** — [modelling.md](./guides/modelling.md) and [coding-agents.md](./guides/coding-agents.md).
+- **[AGENTS.md](./AGENTS.md)**, **[PROMPT.md](./PROMPT.md)**, **[GEMINI.md](./GEMINI.md)**, **[skills/amy/](./skills/amy/)**, **[agents/](./agents/)**, **[brain/](./brain/)** — agent onboarding and Amy integrations.
+
+*(The website <https://intentmodel.org> builds from this repository in a separate repository.)*
 
 ---
 
 ## Meet Amy
 
-**AIM is the language; Amy is the assistant who speaks it.** You don't pick a role from a menu — you talk to Amy and she enters the right mode herself: design the intent, build code from it, review code against it, or reverse-engineer an existing codebase into an intent model.
+**AIM is the open format; Amy is the assistant who speaks it.** You don't pick a role from a menu — you talk to Amy in plain language and she models processes, updates shared context, builds from the model, or runs cold reviews automatically.
 
 - **Claude Code** — add this repo as a plugin marketplace, then install Amy:
   ```
   /plugin marketplace add juicejs/application-intent-model
   /plugin install amy@intentmodel
   ```
-  Amy auto-invokes whenever you work with `.aim` files or ask to model, build, review, or capture a system.
 - **Gemini CLI** — install the extension from this repo:
   ```
   gemini extensions install https://github.com/juicejs/application-intent-model
   ```
-- **OpenAI Codex** — drop [codex/prompts/amy.md](./codex/prompts/amy.md) into `~/.codex/prompts/` for a `/amy` command. In any project with an `AGENTS.md` (AIM ships one), Codex picks up the model automatically even without it.
+- **OpenAI Codex** — drop [codex/prompts/amy.md](./codex/prompts/amy.md) into `~/.codex/prompts/` for `/amy`, or let Codex read [AGENTS.md](./AGENTS.md) directly.
 
-Any other agent: point it at [AGENTS.md](./AGENTS.md) and the spec at <https://intentmodel.org/specification.md>.
+Any other agent: point it at [AGENTS.md](./AGENTS.md) and <https://intentmodel.org/specification.md>.
 
 ---
 
-Current spec: **AIM v7.0**
+Current spec: **AIM v8.0**
 
 Built by **[Juice d.o.o.](https://juice.com.hr)** · MIT License

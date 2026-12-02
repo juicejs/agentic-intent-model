@@ -1,17 +1,16 @@
 # Contributing
 
-This repository is the **AIM language specification** and its reference material — nothing else. Tooling, the package catalog, and publishing live in separate repositories.
+This repository is the **AIM language specification**, its official & starter **packages**, and its reference material — nothing else. The website (<https://intentmodel.org>), servers, and tooling live in separate repositories.
 
 ## What lives here
 
-- `specification.md` — the authoritative AIM language spec
-- `reference/` — kept beside the spec: the version history, the list of diagnostics and their stable codes
-- `guides/` — advice on shaping a model; no rule of the language lives there
-- `proposals/` — the proposal behind each version, citing the section numbers of its own version
-- `examples/` — conformance example `.aim` files
-- `agents/`, `brain/`, `PROMPT.md` — role personas and prompt templates
-- `AGENTS.md` — the reference project-bootstrap file
-- `site/` — builds <https://intentmodel.org> from the files above; it holds no text of the language
+- `specification.md` — the authoritative AIM Core specification
+- `packages/` — official extensions (`systems`, `software`), starter domain packages (`legal`, `aerospace`, `work`, `healthcare`), and `index.json`
+- `reference/` — on-demand normative modules, diagnostics, and version history
+- `guides/` — advice on shaping a model and coding-agent role mapping; no rule of the language lives there
+- `proposals/` — design proposals
+- `examples/` — conformance example `.aim` workspaces
+- `agents/`, `brain/`, `PROMPT.md`, `AGENTS.md`, `GEMINI.md` — agent onboarding and Amy integrations
 
 ## Proposing spec changes
 

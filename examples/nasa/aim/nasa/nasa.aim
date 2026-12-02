@@ -15,9 +15,9 @@ The National Aeronautics and Space Administration: the agency that formulates, d
 ## Requirements
 
 - **SAFETY** — No mission flies without a flight readiness review passed by its standing review board.
-- **GATES** — Every mission passes the same lifecycle gates, in order, and a gate is not passed while a review action stays open — from [nasa#Knowledge:NPR7120]
+- **GATES** — Every mission passes the same lifecycle gates, in order, and a gate is not passed while a review action stays open — from [nasa#Directive:NPR7120]
 - **RANGE** — No vehicle leaves a NASA pad without the range's clearance.
-- **RULES** — A flight director decides every real anomaly on the flight rules, never on judgement alone — from [nasa#Knowledge:FlightRules]
+- **RULES** — A flight director decides every real anomaly on the flight rules, never on judgement alone — from [nasa#Directive:FlightRules]
 
 ## Children
 
@@ -78,7 +78,7 @@ The National Aeronautics and Space Administration: the agency that formulates, d
 
 - Sees the crew's health — [accesses](aim:nasa.jsc.mcc.crew#View:CrewHealth)
 
-## Knowledge: NPR7120
+## Directive: NPR7120
 
 ### Label
 
@@ -92,7 +92,7 @@ NASA's program and project management requirements: which lifecycle reviews a mi
 
 The NASA Procedural Requirements document, in the agency's directives library.
 
-## Knowledge: FlightRules
+## Directive: FlightRules
 
 ### Summary
 

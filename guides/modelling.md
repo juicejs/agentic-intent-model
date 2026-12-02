@@ -2,7 +2,7 @@
 
 Habits that have worked for people who write AIM models. They are not part of the language. A model that follows none of them is exactly as valid as one that follows all, and no conforming checker reports a model for its shape. A tool may offer some of them as advice, may offer others, and may offer different ones for different kinds of model.
 
-Until 7.0 these passages stood in the specification, some of them as conditions a tool had to report. They are kept here in their wording. Section numbers are those of the AIM 7.0 specification.
+Until 7.0 these passages stood in the specification, some of them as conditions a tool had to report. Section numbers are those of the AIM 8.0 specification.
 
 ## Where things live
 
@@ -16,9 +16,9 @@ Shared background belongs at the lowest common ancestor of the intents that use 
 
 ## When a facet becomes an intent
 
-**A facet until earned:** a thing stays a facet on the level that shares it until it earns an intent — the Architect's test is whether it has its own intent to do something, a purpose, requirements, entry points or several facets of its own. This is a judgement, not a diagnostic: either reading leaves a valid model, and a later promotion or merge adjusts it (§14).
+**A facet until earned:** a thing stays a facet on the level that shares it until it earns an intent — the test is whether it has its own intent to do something, a purpose, requirements, entry points or several facets of its own. This is a judgement, not a diagnostic: either reading leaves a valid model, and a later promotion or merge adjusts it (§14).
 
-An Output stays a facet on the level that shares it.
+A Result stays a facet on the level that shares it until it earns an intent of its own.
 
 ## How wide and how deep a tree is
 
@@ -34,7 +34,7 @@ From the Entries chapter of the specification (§6).
 
 ## Processes
 
-From the Process block of the specification (§4.3).
+From the Process block of the specification (§4.4).
 
 **Phases.** A large process splits into phases, each a run of consecutive steps producing one artifact; a phase with its own Record and operations becomes a process-natured child. The root keeps the shared roles, the entry Trigger, cross-cutting requirements, the Children index and an orchestrating sequence that invokes the phases; each phase keeps its steps, operations, Events and Record. A step is declared at its owning level only. References cross phases freely.
 
@@ -58,24 +58,29 @@ Targeting an intent without Steps is a modeling smell.
 
 ## What a good one looks like
 
-One sentence per facet, written for AIM 7.0.
+One sentence per facet, written for AIM 8.0.
 
+**Core facets (§4.1–§4.11):**
+
+- **Subject.** Names the topic, case, area, or container cleanly in one sentence and holds its facets and children without performing work itself.
 - **Record.** Reads as one kind of thing with the fields someone would look for. It names its key, states as `check` lines what can be compared, keeps what holds only for a while as rows with a period, and states the rows the owner fixes.
 - **Operation.** States one outcome a caller could confirm from outside: what goes in, who may, and what holds before and after. Its Ensures can be checked without knowing how the work was done.
 - **Process.** Reads like the work as someone would tell it, one step per line, with every fork carried by a decision and every wait by an Event or a time.
-- **Persona.** Names a human or a role people recognise, and shows what that person reaches and does.
-- **View.** Says what someone sees and can do there, in the words they use, and leaves the arrangement free except where the owner stated it.
+- **Persona.** Names a human or a role people recognise, and shows what that person does and answers for — kept separate from any stored Record about them.
 - **Event.** Is named in the past tense for a fact someone waits for, and carries the references a listener needs to find its case.
 - **Trigger.** Says in one line when it fires and what it starts, and a deadline names the Event that disarms it.
-- **Capability.** Is named by what it does and lists only the functions the work relies on.
-- **Style.** States the identity in the owner's words, with exact values where the owner has them, and nothing a stylesheet would hold.
 - **State.** Lists every value once and every move with the operation that makes it, so the life of the record can be read from it.
 - **Knowledge.** Is named by what it holds and says what it is the reference for, so that someone can tell whether to look there. A rule drawn from it is written as a requirement that cites it.
 - **Organisation.** Is a group people would name, with what it does in one sentence.
-- **Project.** Says the goal and its end so that anyone can tell when it is done.
-- **Software.** Says what the software is for and holds beneath it what it stores, does and shows.
-- **Service.** Is named as the organisation names the system, says what it is used for, and is bound to its connection.
-- **Output.** Says what one is and what a good one is: its content, the form it is handed over in and what holds for every one, without saying how it is made.
+- **Result.** Says what one is and what a good one is: its content, the form it is handed over in and what holds for every one, without saying how it is made.
+
+**Official extension facets (`packages/systems.aim`, `packages/software.aim`):**
+
+- **Service (`systems`).** Is named as the organisation names the system, says what it is used for, and is bound to its connection.
+- **Capability (`systems`).** Is named by what it does and lists only the functions the work relies on.
+- **Software (`software`).** Says what the software is for and holds beneath it what it stores, does and shows.
+- **View (`software`).** Says what someone sees and can do there, in the words they use, and leaves the arrangement free except where the owner stated it.
+- **Style (`software`).** States the identity in the owner's words, with exact values where the owner has them, and nothing a stylesheet would hold.
 
 ## Names and tests
 

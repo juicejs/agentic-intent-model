@@ -1,0 +1,83 @@
+---
+aim: work
+kind: package
+version: 1.0
+tier: domain
+---
+
+# Work Package
+
+Domain package for projects, meetings, decisions, action items, and milestones across teams, clubs, boards, and organisations. Every facet specializes one AIM Core facet in a single flat step with guaranteed safe fallback.
+
+## Facet: Project
+
+### Origin
+
+- `Subject`
+
+### Summary
+
+A time-bound endeavour with a goal and an end, holding the work, records, and commitments that pursue it. Performs nothing itself.
+
+### Adds
+
+- `Goal` (optional, prose) — what success looks like when the project finishes.
+- `TargetDate` (optional, prose) — planned finish or delivery date.
+
+## Facet: Task
+
+### Origin
+
+- `Record`
+
+### Summary
+
+A tracked piece of work or action item assigned to a person or role with a due date and status.
+
+### Requires
+
+- field `assignee`: `string | ref(*)` required
+- field `due`: `date` required
+- field `status`: `enum(*)` required
+
+## Facet: Meeting
+
+### Origin
+
+- `Record`
+
+### Summary
+
+A recorded gathering with date, attendees, and linked decisions or tasks.
+
+### Requires
+
+- field `date`: `date` required
+
+## Facet: Decision
+
+### Origin
+
+- `Record`
+
+### Summary
+
+A formal choice taken by a group or owner, recorded with its date and rationale so later work can cite it.
+
+### Requires
+
+- field `decidedOn`: `date` required
+
+## Facet: Deliverable
+
+### Origin
+
+- `Result`
+
+### Summary
+
+A concrete output produced by a project or team and handed over to its recipient.
+
+### Requires
+
+- sub-block `Format`

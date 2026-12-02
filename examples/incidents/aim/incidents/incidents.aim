@@ -1,6 +1,7 @@
 ---
 aim: incidents
 kind: intent
+nature: subject
 timezone: Europe/Zurich
 ---
 

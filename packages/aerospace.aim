@@ -1,0 +1,69 @@
+---
+aim: aerospace
+kind: package
+version: 1.0
+tier: domain
+---
+
+# Aerospace Package
+
+Domain package for spaceflight and mission operations — verified against the NASA Artemis III model. Every facet specializes one AIM Core facet in a single flat step with guaranteed safe fallback.
+
+## Facet: Mission
+
+### Origin
+
+- `Subject`
+
+### Summary
+
+A time-bound flight or exploration mission with a defined objective, lifecycle gates, countdowns, and flight operations. Performs nothing itself.
+
+### Adds
+
+- `Objective` (optional, prose) — primary mission goal and success criteria.
+- `LaunchWindow` (optional, prose) — target launch period or epoch.
+
+## Facet: Directive
+
+### Origin
+
+- `Knowledge`
+
+### Summary
+
+An agency procedural requirement, flight rule book, or engineering standard consulted during reviews and flight operations and cited by requirements.
+
+### Requires
+
+- sub-block `Source`
+
+## Facet: Telemetry
+
+### Origin
+
+- `Record`
+
+### Summary
+
+A timestamped measurement stream downlinked from a vehicle or ground asset.
+
+### Requires
+
+- field `vehicle`: `string` required
+- field `receivedAt`: `datetime` required
+
+## Facet: FlightProcedure
+
+### Origin
+
+- `Process`
+
+### Summary
+
+An ordered operational sequence for a mission phase — such as lifecycle gate reviews, launch countdown, or in-flight anomaly resolution — with explicit recovery rules.
+
+### Requires
+
+- sub-block `Steps`
+- sub-block `On Error`

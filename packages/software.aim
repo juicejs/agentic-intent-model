@@ -1,0 +1,155 @@
+---
+aim: software
+kind: package
+version: 1.0
+tier: extension
+includes:
+  - systems
+---
+
+# Software Package
+
+Official AIM extension package for software applications, interactive UI views, and visual design tokens. Automatically includes `systems` (`Service`, `Capability`, `kind: mapping`, `### Requires`).
+
+## Verb: exposes
+
+### Summary
+
+A View offers an Operation or Process as a user-initiated interactive action.
+
+### From
+
+- `View`
+
+### To
+
+- `Operation | Process`
+
+### Inverse
+
+- `exposed-by`
+
+## Verb: navigates
+
+### Summary
+
+A View transitions or links to another View.
+
+### From
+
+- `View`
+
+### To
+
+- `View`
+
+### Inverse
+
+- `navigated-from`
+
+## Verb: accesses
+
+### Summary
+
+An actor reaches a View, or an intent holding Views (covering every View in its subtree).
+
+### From
+
+- `Persona | Organisation`
+
+### To
+
+- `View | Subject | Software`
+
+### Inverse
+
+- `accessed-by`
+
+## Core Extensions
+
+- `Persona` — declares `accesses` → `View` (or an intent holding Views), optionally qualified by `cross-owner(<Record>)`.
+- `Organisation` — declares `accesses` → `View` (or an intent holding Views).
+- `Result` (when `Format` is `document`) — inherits visual tokens from the nearest enclosing `Style` down the intent tree; a `document` Result's own `### Layout` wins over the Style's `### Layout` for that document.
+
+## Facet: Software
+
+### Summary
+
+Software whose structure and behaviour are described here: a website, an app, a system, or a module of one, with its Records, Operations, Views and Processes beneath it. It acts when it performs a step on its own ("the webshop sends the confirmation"). A system consumed only through a connection is a `Service` (`systems`); the same system may be a `Software` where it is described and a `Service` wherever it is consumed.
+
+### Promotion
+
+- `standard` — lifts `Role` and `Access` when present; commonly stands as a `nature: software` container with no lifted sections. A Software described inside another Software is a part of that description, nothing more. The root of a project may be a Software.
+
+### Adds
+
+- `Role` (optional, prose) — one bullet describing it as an actor.
+- `Access` (optional, refs) — operations it `invokes` when acting on its own and Results it `produces`.
+
+### Edges
+
+- declares: `invokes` → `Operation | Process`, `produces` → `Result`
+- receives: none
+
+### Rules
+
+- **A Software that acts or produces.** Performer and accountable-producer rules of §4.5 (`Persona`) and §4.11 (`Result`) apply to it.
+- **Build decisions are explicit.** Whether a Software is built, deployed or listed on its own is a fact of its realization (a build target, a Binding in §12) — never derived from `nature`, parent, or depth.
+
+## Facet: View
+
+### Summary
+
+A surface people use: what it shows, which records it reads, and the actions it offers. It commits to the existence of copy and the names of actions, not to the words of the copy or the pixels of the layout.
+
+### Promotion
+
+- `standard` — a single promoted View lifts `Display`, `Actions`, and `Layout` with `nature: view` and MUST NOT add a same-named View restating itself. A screen or route grouping multiple `## View:` facets uses `nature: subject` (or `nature: software`).
+
+### Adds
+
+- `Display` (optional, refs) — what the surface shows, one bullet each, with the `reads` / `consults` / `needs` of each.
+- `Actions` (optional, refs) — each action's label and the operation it `exposes` or `invokes`, or the View it `navigates` to.
+- `Layout` (optional, prose) — arrangements the owner stated (relative position, order, grouping, prominence), one bullet each, in their words.
+
+### Edges
+
+- declares: `reads` → `Record`, `consults` → `Knowledge`, `needs` → `Result`, `exposes` → `Operation | Process`, `invokes` → `Operation | Process`, `navigates` → `View`, `satisfies` → `Requirements`
+- receives: `accesses` ← `Persona | Organisation`, `navigates` ← `View`
+
+### Rules
+
+- **Copy and labels.** `### Display` declares that copy exists, not its words (supplied material, §7). Action labels are intent because they name commitments.
+- **Ownership.** A View reading owned rows shows only the caller's own by default, whatever the caller's Persona or `plays` link. Only a `cross-owner(...)` grant on that Persona's `accesses` edge to this View widens its reads, and only for the named Record. Authz on an exposed operation does not widen the View; access to the View widens no operation.
+- **Layout.** States only what the owner specified, naming subjects through Display terms, Action labels, or read Records. Layout declares no edges; pixels, grids and stylesheets are realization; unstated arrangement is realization's freedom and MUST NOT be written back into Layout unasked.
+- **Fluid granularity.** A static piece of a screen is a `### Display` bullet, not a node. A piece that acquires its own data, operations or surface promotes to a sibling View or child intent. Inline visual composition has no edge.
+
+## Facet: Style
+
+### Summary
+
+How what people see should look, at the grain the owner states it: visual identity tokens, never stylesheet mechanics.
+
+### Promotion
+
+- `scoped` — authored inside an intent (at most one per intent). Because `Style` applies by tree placement to every `View` and every `document` `Result` of its intent and descendants (nearest Style wins), promoting it into a child intent narrows its reach to that child's subtree.
+
+### Adds
+
+- `Palette` (optional, list) — `<token>: <value>` color tokens (owner's words, exact value, or both).
+- `Type` (optional, list) — `<token>: <value>` typography tokens.
+- `Shape` (optional, list) — `<token>: <value>` corner, border, and surface tokens.
+- `Mark` (optional, list) — brand mark and iconography descriptions (image assets live as supplied material under `content/assets/`, never inside `.aim` files).
+- `Layout` (optional, list) — `<token>: <value>` spacing and screen/document layout conventions (a View's or `document` Result's own `### Layout` wins locally).
+
+### Edges
+
+- declares: none
+- receives: none (a Style is never an orphan and is outside behavioral traceability)
+
+### Rules
+
+- **Tokens and grain.** Tooling MUST accept any single lowercase token name. Exact values are used verbatim; descriptive words are elaborated consistently and recorded. A Style with only a Summary is valid.
+- **No Style in reach.** A View or `document` Result with no Style in reach is complete; realization chooses a clean neutral look and records it.
+- **Recovered look.** A recovered look carries provenance and needs the owner's confirmation.
+- **Impact set.** Changing a Style places every View and `document` Result wearing it (in its intent and descendants up to a nearer Style) in the impact set (§12).

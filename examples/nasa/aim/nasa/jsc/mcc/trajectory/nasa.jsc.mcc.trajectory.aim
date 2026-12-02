@@ -85,7 +85,7 @@ targetAt: datetime required
 
 ### Ensures
 
-- The vehicle's state is taken from its latest frames — [reads](aim:nasa.jsc.mcc.telemetry#Record:TelemetryFrame)
+- The vehicle's state is taken from its latest frames — [reads](aim:nasa.jsc.mcc.telemetry#Telemetry:TelemetryFrame)
 - The bodies' states are taken from the ephemeris — [invokes](aim:nasa.jsc.mcc.trajectory#Capability:Ephemeris), [satisfies](aim:nasa.jsc.mcc.trajectory#Requirements[EPHEMERIS])
 - The burn is planned — [mutates](aim:nasa.jsc.mcc.trajectory#Record:Burn)
 

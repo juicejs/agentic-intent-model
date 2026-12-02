@@ -1,6 +1,7 @@
 ---
 aim: claims
 kind: intent
+nature: subject
 timezone: Europe/Berlin
 calendar: DE
 ---

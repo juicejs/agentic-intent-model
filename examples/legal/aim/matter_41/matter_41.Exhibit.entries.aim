@@ -1,0 +1,28 @@
+---
+aim: matter_41
+kind: entries
+record: matter_41#Evidence:Exhibit
+---
+
+# Exhibits — Matter 41
+
+## Exhibit: ex-01
+
+- document: files/lease-agreement-2023.pdf
+- sha: sha256:4a8f2c1b9e70d3a5f6c8e1b2d4a7c9f0e2b5a8d1c3f6e9a0b2d5c8f1a4e7b0d3
+- receivedOn: 2026-11-12
+- summary: Original residential lease signed by Anna Müller and Berg AG on 1 March 2023. — from: tenant intake, 2026-11-12
+
+## Exhibit: ex-02
+
+- document: files/termination-notice-2026-11-10.pdf
+- sha: sha256:9f2c7e4a1b83d6f0c5e9a2b4d7f1c3e8a0b6d9f2c4e7a1b3d5f8c0e2a4b7d9f1
+- receivedOn: 2026-11-15
+- summary: Landlord's early termination notice dated 10 November 2026 citing alleged renovation need. — from: registered mail scan, 2026-11-15
+
+## Exhibit: ex-03 — from: proposed by Amy, 2026-11-16
+
+- document: files/correspondence-october-2026.pdf
+- sha: sha256:1d7e9b3c5a2f8d4e6b0c1a3f5d7e9b2c4a6f8d0e1b3c5a7f9d2e4b6c8a0f1d3e
+- receivedOn: 2026-11-16
+- summary: Email exchange showing Berg AG confirmed no renovation was scheduled for 2027.

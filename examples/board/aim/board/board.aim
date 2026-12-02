@@ -1,6 +1,7 @@
 ---
 aim: board
 kind: intent
+nature: subject
 ---
 
 # Board

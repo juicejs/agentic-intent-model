@@ -2,7 +2,7 @@
 aim: nasa.esdmd.artemis3
 kind: intent
 parent: nasa.esdmd
-nature: project
+nature: mission
 ---
 
 # Artemis III

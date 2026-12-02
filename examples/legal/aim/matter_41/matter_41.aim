@@ -1,0 +1,169 @@
+---
+aim: matter_41
+kind: intent
+nature: matter
+timezone: Europe/Zurich
+calendar: CH-ZH
+---
+
+# Lease Dispute — Müller vs. Berg AG
+
+## Summary
+
+Defending tenant Anna Müller against an early lease termination notice issued by landlord Berg AG. Holds the parties, applicable Swiss procedural rules, immutable documentary exhibits, the reply brief, and the statutory twenty-day filing deadline.
+
+## Jurisdiction
+
+- District Court of Zurich — Swiss Code of Obligations (OR) and Civil Procedure Code (ZPO).
+
+## Docket
+
+- CG260141-L
+
+## Requirements
+
+- **ON-TIME** — The reply brief is filed with the court within 20 days of service — from [matter_41#Regulation:ZPO]
+- **UNALTERED** — Every exhibit is preserved exactly as received, with its cryptographic fingerprint.
+- **PROPORTIONATE** — The reply contests the termination with documentary proof cited by exhibit ID.
+
+## Persona: Counsel
+
+### Role
+
+- Represents tenant Anna Müller, drafts the reply brief, and signs court filings.
+
+### Access
+
+- Files the reply brief — [invokes](aim:matter_41#Operation:FileReply)
+- Escalates an overdue filing — [invokes](aim:matter_41#Operation:EscalateOverdue)
+- Answers for the reply brief — [produces](aim:matter_41#Filing:ReplyBrief)
+
+## Organisation: DistrictCourt
+
+### Label
+
+District Court of Zurich
+
+### Summary
+
+The court hearing the lease dispute: serves the landlord's claim and receives the tenant's formal reply.
+
+## Regulation: ZPO
+
+### Label
+
+Swiss Civil Procedure Code (ZPO)
+
+### Summary
+
+Procedural rules governing service of claims, twenty-day response windows, and formal requirements for signed written submissions.
+
+### Source
+
+Federal Statute SR 272 (Zivilprozessordnung).
+
+## Evidence: Exhibit
+
+### Summary
+
+One piece of documentary evidence kept in this matter, unaltered once received.
+
+### Schema
+
+```schema
+id: string required unique key
+document: file required
+sha: fingerprint(document) required
+receivedOn: date required
+summary: string required
+```
+
+### Immutable
+
+- `document`
+- `sha`
+- `receivedOn`
+
+## Filing: ReplyBrief
+
+### Label
+
+Reply Brief
+
+### Summary
+
+Written reply contesting Berg AG's early lease termination notice.
+
+### Format
+
+- document — PDF/A signed by counsel
+
+### Ensures
+
+- Cites the relevant exhibits — [reads](aim:matter_41#Evidence:Exhibit), [satisfies](aim:matter_41#Requirements[PROPORTIONATE])
+- Follows ZPO formal rules — [consults](aim:matter_41#Regulation:ZPO)
+- Meets the court's response obligation — [satisfies](aim:matter_41#Requirements[ON-TIME])
+
+## Event: ClaimServed
+
+### Summary
+
+The court served the landlord's claim on counsel, starting the statutory response window.
+
+## Event: ReplyFiled
+
+### Summary
+
+The signed reply brief was formally submitted to the court.
+
+## Operation: FileReply
+
+### Summary
+
+Counsel submits the completed reply brief to the District Court.
+
+### Authz
+
+- `matter_41#Persona:Counsel`
+
+### Expects
+
+- The reply brief is ready and signed — [needs](aim:matter_41#Filing:ReplyBrief)
+
+### Ensures
+
+- The court receives the reply before the deadline — [satisfies](aim:matter_41#Requirements[ON-TIME])
+- Filing is recorded — [emits](aim:matter_41#Event:ReplyFiled)
+
+## Operation: EscalateOverdue
+
+### Summary
+
+Alerts the managing partner when the statutory response window expires without a filed reply.
+
+### Authz
+
+- `matter_41#Persona:Counsel`
+
+### Ensures
+
+- The managing partner is notified immediately to seek an extension or emergency remedy — [consults](aim:matter_41#Regulation:ZPO)
+
+## CourtDeadline: ReplyWindow
+
+### Summary
+
+Escalates if the reply brief has not been filed within 20 days of service of the claim.
+
+### Kind
+
+- deadline
+
+### Schedule
+
+- 20 days after [matter_41#Event:ClaimServed] — unless [matter_41#Event:ReplyFiled]
+
+### Fires
+
+- [triggers](aim:matter_41#Operation:EscalateOverdue)
+- Enforces the statutory response window — [satisfies](aim:matter_41#Requirements[ON-TIME])

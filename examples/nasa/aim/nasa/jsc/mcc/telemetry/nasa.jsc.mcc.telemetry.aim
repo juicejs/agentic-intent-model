@@ -17,7 +17,7 @@ The part of mission control that receives the vehicle's frames on every tracking
 - **FLAG** — A frame outside its measurement's limits raises an anomaly at once; the software never decides what it means.
 - **ACK** — A command is sent again until the vehicle acknowledges it — from [nasa.jsc.mcc#Requirements[SAFE-COMMAND]]
 
-## Record: TelemetryFrame
+## Telemetry: TelemetryFrame
 
 ### Summary
 
@@ -65,7 +65,7 @@ passId: string required
 ### Ensures
 
 - The pass's frames are received — [invokes](aim:nasa.jsc.mcc#Capability:SpaceLink)
-- Every frame is stored — [mutates](aim:nasa.jsc.mcc.telemetry#Record:TelemetryFrame), [satisfies](aim:nasa.jsc.mcc.telemetry#Requirements[EVERY-FRAME])
+- Every frame is stored — [mutates](aim:nasa.jsc.mcc.telemetry#Telemetry:TelemetryFrame), [satisfies](aim:nasa.jsc.mcc.telemetry#Requirements[EVERY-FRAME])
 - Every frame is checked — [invokes](aim:nasa.jsc.mcc.telemetry#Operation:DetectLimitViolation)
 - The crew's vital signs are flagged — [invokes](aim:nasa.jsc.mcc.crew#Operation:FlagVitalSign)
 
@@ -87,7 +87,7 @@ frameId: string required ref(nasa.jsc.mcc.telemetry#TelemetryFrame.id)
 
 ### Ensures
 
-- The limit for the measurement is read — [reads](aim:nasa.jsc.mcc.telemetry#Record:TelemetryFrame), [reads](aim:nasa.jsc.mcc.telemetry#Record:Limit)
+- The limit for the measurement is read — [reads](aim:nasa.jsc.mcc.telemetry#Telemetry:TelemetryFrame), [reads](aim:nasa.jsc.mcc.telemetry#Record:Limit)
 
 ### Decides
 

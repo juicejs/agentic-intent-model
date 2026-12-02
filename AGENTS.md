@@ -1,18 +1,20 @@
 ---
-aim_version: 7.0
+aim_version: 8.0
 aim_root: ./aim/
 spec: https://intentmodel.org/specification.md
 ---
 
 # Agents
 
-This project uses the **Agentic Intent Model (AIM) v7.0** to specify its intent. Read this file before doing any work — it is the cold-start entry point for every AI agent that enters the project.
+This project uses the **Agentic Intent Model (AIM) v8.0** to specify its intent. Read this file before doing any work — it is the cold-start entry point for every AI agent that enters the project.
 
 ## How to read this project
 
 - **Behavioral truth lives in `.aim` files** under `/aim/`. These are the only files that define what the system is supposed to do.
-- **Each `.aim` file is a projection of a node-and-edge graph.** Headings are nodes (`## Contract: CreateTask`); cross-references are typed edges written as `[verb](aim:<address>)` — a View `exposes` a Contract, a Flow `emits` an Event, and so on. Non-actor entry points (cron, webhooks, external systems) are `## Trigger:` nodes that `triggers` a flow/contract. Tooling derives the graph by collecting these edges; nothing maintains a separate graph file.
-- **The AIM specification** is the authoritative grammar reference. Read it before parsing or writing any `.aim` file:
+- **Each `.aim` file is a projection of a node-and-edge graph.** Headings are nodes (`## Operation: CreateTask`); cross-references are typed edges written as `[verb](aim:<address>)` — a Process `mutates` a Record and `emits` an Event, an actor `produces` a Result, and so on. Non-actor entry points (cron, deadlines, webhooks, external systems) are `## Trigger:` nodes that `triggers` an Operation or Process. Tooling derives the graph by collecting these edges; nothing maintains a separate graph file.
+- **Domain-neutral Core + packages.** AIM 8 Core defines **11 domain-neutral facets** (`Subject`, `Record`, `Operation`, `Process`, `Persona`, `Event`, `Trigger`, `State`, `Knowledge`, `Organisation`, `Result`) and **13 domain-neutral edge verbs**. Projects load domain packages (`legal`, `aerospace`, `work`, `healthcare`) and official extension packages (`systems` for `Service`/`Capability`/`kind: mapping`; `software` for `Software`/`View`/`Style`, automatically including `systems`) by declaring `packages:` in `AGENTS.md` frontmatter and caching them under `/aim/specs/packages/`.
+- **Every intent declares `nature:` and one origin.** Every `kind: intent` file requires `nature:` (for example `nature: subject`, `nature: organisation`, `nature: matter`). Actors (`Persona`/`Organisation`) and stored data (`Record`) always stay separate facets.
+- **The AIM specification** is the slim, fast-load Core grammar reference (~11k tokens). Read it before parsing or writing any `.aim` file (and load on-demand normative modules from `reference/values-and-checks.md`, `reference/process-semantics.md`, `reference/entries.md`, or `reference/review-and-evolution.md` only when your task uses those features):
   1. Try the local cache first: `/aim/specs/spec.md`
   2. Fall back to the canonical URL: <https://intentmodel.org/specification.md>
   3. If neither resolves, refuse to proceed — operating against an unknown specification is unsafe.
@@ -22,26 +24,28 @@ This project uses the **Agentic Intent Model (AIM) v7.0** to specify its intent.
 
 ```
 .
-├── AGENTS.md              # this file — agent onboarding
+├── AGENTS.md              # this file — agent onboarding & package declarations
 ├── aim/
-│   ├── specs/spec.md      # cached AIM specification (reference)
-│   └── <intent>/       # one directory per intent
+│   ├── specs/
+│   │   ├── spec.md        # cached AIM specification (reference)
+│   │   └── packages/      # cached kind: package files (systems, software, legal, ...)
+│   └── <intent>/          # one directory per intent
 │       ├── <intent>.aim
-│       ├── <intent>.mapping.aim   # capability-to-provider bindings (kind: mapping)
+│       ├── <intent>.mapping.aim   # capability-to-provider bindings (kind: mapping, in systems)
 │       ├── <intent>.<Record>.entries.aim   # rows of a Record written in AIM (kind: entries)
-│       └── <intent>.binding.aim   # deprecated binding sidecar — bindings are inline `### Bindings` since v5.1
-└── ...                    # your application code
+│       └── <intent>.binding.aim   # deprecated binding sidecar — bindings are inline `### Bindings`
+└── ...                    # your realization
 ```
 
-Reserved directory name under `/aim/`: `specs/`. Everything else is an intent namespace. Mapping and binding facets co-locate with their intent — they are not separate top-level directories.
+Reserved directory name under `/aim/`: `specs/`. Everything else is an intent namespace. Mapping and sibling facet files co-locate with their intent — they are not separate top-level directories.
 
 ## Operating modes
 
-AIM is operated through **capabilities**, not a menu of agents a human picks. You are one assistant: read the request and enter the right mode yourself — never ask which role to use. The modes differ only in what each may write (spec §11):
+AIM separates three acts by what each may write (spec §11; software-agent mapping in [`guides/coding-agents.md`](./guides/coding-agents.md)). You are one assistant: read the request and enter the right mode yourself — never ask which role to use:
 
-- **Architect** (writes intent) — designs the graph of facets + typed edges and serializes it as `.aim` files. Runs *forward* from requirements, or *reverse* to recover intent from a system that already exists (the **Encoder**, §15, whose output is marked `provenance: inferred` and awaits human confirmation). Owns the specification; revises intent when drift is caused by changed requirements.
-- **Realizer / Developer** (writes code) — makes reality match the model: generates code and tests, wires automations, performs the process. Fixes the realization when drift is its fault.
-- **Reviewer** (writes nothing) — compares reality against intent and reports drift, routing each finding to the Realizer or the Architect. **Runs cold and read-only** — an agent that could also fix what it judges rubber-stamps its own work; review and repair never share a turn.
+- **Authoring intent** *(Architect / Encoder in coding agents)* — designs the graph of facets + typed edges and serializes it as `.aim` files. Runs *forward* from requirements, or *reverse* to recover intent from what already exists (§15, marked `provenance: inferred` until confirmed). Revises intent when drift is caused by changed requirements.
+- **Realizing intent** *(Realizer / Developer in coding agents)* — makes reality match the model: produces artifacts, code, tests, automations, or procedures, and keeps bindings current. Fixes reality when drift is realization's fault.
+- **Reviewing** *(Reviewer)* — compares reality against intent and reports drift, routing each finding to realization or intent. **Runs cold and read-only** — verification and repair never share a turn.
 
 Repair is a verb, not a mode — drift is resolved explicitly by the Realizer (realization fix) or the Architect (intent revision), never silently normalized. When the task is ambiguous, ask one short clarifying question, then proceed — never make the human name a role.
 

@@ -1,0 +1,81 @@
+---
+aim: healthcare
+kind: package
+version: 1.0
+tier: domain
+---
+
+# Healthcare Package
+
+Domain package for clinical care, patient records, clinical guidelines, care plans, and clinical orders. Keeps actors (`Persona`, such as Patient or Clinician) strictly separate from stored clinical data (`PatientRecord`, `Origin: Record`). Every facet specializes one AIM Core facet in a single flat step with guaranteed safe fallback.
+
+## Facet: CareCase
+
+### Origin
+
+- `Subject`
+
+### Summary
+
+A patient's episode of care or clinical case holding care pathways, observations, orders, and clinical guidelines.
+
+### Adds
+
+- `Department` (optional, prose) — clinical unit or specialty responsible for the episode.
+
+## Facet: PatientRecord
+
+### Origin
+
+- `Record`
+
+### Summary
+
+Structured clinical or demographic data kept about a patient. Separate from `## Persona: Patient`, which models the patient as an actor.
+
+### Requires
+
+- field `patientId`: `string | ref(*)` required
+
+## Facet: ClinicalGuideline
+
+### Origin
+
+- `Knowledge`
+
+### Summary
+
+A medical protocol, standard of care, or clinical reference consulted during triage, diagnosis, and treatment.
+
+### Requires
+
+- sub-block `Source`
+
+## Facet: CarePathway
+
+### Origin
+
+- `Process`
+
+### Summary
+
+An ordered clinical workflow — such as intake, triage, treatment, or discharge — with explicit escalation and error handling.
+
+### Requires
+
+- sub-block `Steps`
+- sub-block `On Error`
+
+## Facet: ClinicalReport
+
+### Origin
+
+- `Result`
+
+### Summary
+
+A formal clinical document handed over to a patient, clinician, or external facility (such as a discharge summary or lab report).
+
+### Requires
+
+- sub-block `Format`: `document`
