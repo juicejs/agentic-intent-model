@@ -1,6 +1,6 @@
 # The AIM context server protocol, version 2
 
-A context server keeps shared contexts, each one an [AIM](https://intentmodel.org/specification.md) model, and serves them to people's agents over [MCP](https://modelcontextprotocol.io), so that several people and their agents read and write one model together, live. This document says what every context server does, so that an agent written against one works against any. Amy (intentmodel.org) hosts version 1 of it; the server beside this document ([README.md](README.md)) is the reference implementation, open source.
+A context server keeps shared contexts, each one an [AIM](https://intentmodel.org/specification.md) model, and serves them to people's agents over [MCP](https://modelcontextprotocol.io), so that several people and their agents read and write one model together, live. This document says what every context server does, so that an agent written against one works against any. intentmodel.org hosts it at `https://intentmodel.org/mcp`, with Amy keeping the contexts behind it; the server beside this document ([README.md](README.md)) is the reference implementation, open source.
 
 The words MUST, MUST NOT and MAY are used as in RFC 2119.
 
@@ -91,4 +91,4 @@ Files go out as data, never as pages: text as `text/plain`, everything else unde
 This is version 2. A server says its version in `list_contexts` (`protocol`). A later version adds; anything it would change or remove takes a new number.
 
 - **Version 2** calls what a server keeps a *context*: `list_contexts`, `list_public_contexts`, `start_context`, and the argument `context`.
-- **Version 1** called it a *workspace*, with the same rules: `list_workspaces`, `list_public_workspaces`, `start_workspace`, and the argument `workspace`. Amy still answers version 1.
+- **Version 1** called it a *workspace*, with the same rules: `list_workspaces`, `list_public_workspaces`, `start_workspace`, and the argument `workspace`. Amy's own agent address, behind intentmodel.org, still answers in those words.
