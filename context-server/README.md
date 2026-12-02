@@ -1,6 +1,6 @@
 # The AIM context server
 
-Run your own: workspaces of AIM models that you, the people you work with and your agents read and write together, live, over MCP. [PROTOCOL.md](PROTOCOL.md) is the protocol every context server keeps, so an agent written against one works against any; this server is its reference implementation.
+Run your own: workspaces of AIM models that you, the people you work with and your agents read and write together, live, over MCP. [The protocol](PROTOCOL.md) is what every context server keeps, so an agent written against one works against any; this server is its reference implementation.
 
 A context server keeps files and serves them, and nothing more. It records who wrote each change and what each file held before, and it refuses a write that would overwrite someone else's newer change. It never checks, corrects or interprets what is written, and it calls no AI model: the AIM work is done by the agents.
 
@@ -12,12 +12,12 @@ With Docker, from the published image:
 docker run -d --name aim-context-server -p 8080:8080 -v aim-context-data:/app/data juiceservices/aim-context-server
 ```
 
-The data lives in the volume at `/app/data`; keep it. To build the image yourself instead, run `docker build -t aim-context-server .` in this folder.
+The data lives in the volume at `/app/data`; keep it. To build the image yourself instead, clone the repository and run `docker build -t aim-context-server context-server`.
 
-Or with Node 22 or later, in this folder:
+Or with Node 22 or later, from a clone of the repository:
 
 ```bash
-npm ci && npm start
+cd context-server && npm ci && npm start
 ```
 
 ## Let people in
@@ -32,7 +32,7 @@ docker exec aim-context-server aim-context-server workspace add "Launch plan"
 docker exec aim-context-server aim-context-server token add --name Anna --workspace launch-plan
 ```
 
-The token is shown once. Without Docker, run the same commands as `node src/cli.js …` in this folder, with `INTENTMODEL_DATA` pointing at the data folder. The commands below are written without that prefix.
+The token is shown once. Without Docker, run the same commands as `node src/cli.js …` in `context-server/`, with `INTENTMODEL_DATA` pointing at the data folder. The commands below are written without that prefix.
 
 | Command | What it does |
 |---|---|
@@ -110,14 +110,14 @@ The log (`changes.jsonl`) is the record. `files/` is a mirror of it, kept for yo
 ## Tests
 
 ```bash
-npm test
+cd context-server && npm test
 ```
 
 The tests run the protocol against a real server, as an agent sees it.
 
 ## The image
 
-The workflow `.github/workflows/context-server.yml` runs the tests and builds the image on every pull request that touches this folder, and on every push to `master` publishes `juiceservices/aim-context-server` on Docker Hub, as `latest` and `sha-<commit>`, for `linux/amd64` and `linux/arm64`. The image runs `node src/server.js` as the `node` user (1000:1000), with the server in `/app`, its page in `/app/web` and its data in `/app/data`.
+The workflow `.github/workflows/context-server.yml` runs the tests and builds the image on every pull request that touches `context-server/`, and on every push to `master` publishes `juiceservices/aim-context-server` on Docker Hub, as `latest` and `sha-<commit>`, for `linux/amd64` and `linux/arm64`. The image runs `node src/server.js` as the `node` user (1000:1000), with the server in `/app`, its page in `/app/web` and its data in `/app/data`.
 
 ## License
 
