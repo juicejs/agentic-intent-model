@@ -118,12 +118,12 @@ GitHub renders `.aim` files as Markdown — frontmatter, headings, lists, and ty
 
 - **Claude Code** — add this repo as a plugin marketplace, then install Amy:
   ```
-  /plugin marketplace add juicejs/application-intent-model
+  /plugin marketplace add juicejs/agentic-intent-model
   /plugin install amy@intentmodel
   ```
 - **Gemini CLI** — install the extension from this repo:
   ```
-  gemini extensions install https://github.com/juicejs/application-intent-model
+  gemini extensions install https://github.com/juicejs/agentic-intent-model
   ```
 - **OpenAI Codex** — drop [codex/prompts/amy.md](./codex/prompts/amy.md) into `~/.codex/prompts/` for `/amy`, or let Codex read [AGENTS.md](./AGENTS.md) directly.
 
