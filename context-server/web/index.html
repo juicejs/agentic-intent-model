@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIM context server</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg: #faf8f4; --ink: #2b2621; --soft: #574d43; --line: #e2dacd; --code: #f3efe7; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1a1714; --ink: #f2ece3; --soft: #d2c7b8; --line: #3b342d; --code: #221e1a; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 56px 16px; }
+  h1 { font-size: 1.9rem; letter-spacing: -.03em; margin: 0 0 12px; }
+  p, li { color: var(--soft); }
+  code { font: .86em ui-monospace, Menlo, Consolas, monospace; background: var(--code); border: 1px solid var(--line); border-radius: 6px; padding: .1em .35em; overflow-wrap: anywhere; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; }
+  pre code { background: none; border: 0; padding: 0; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AIM context server</h1>
+  <p>This server keeps workspaces of <a href="https://intentmodel.org">AIM</a> models, which people and their agents read and write together, live. There is nothing to see here in a browser: agents connect over MCP.</p>
+  <p>Connect an agent with the token the server's admin gave you. In Claude Code:</p>
+  <pre><code>claude mcp add --transport http --scope user intentmodel <span id="address">https://&lt;this server&gt;</span>/mcp --header "Authorization: Bearer &lt;token&gt;"</code></pre>
+  <p>Any other agent: an MCP server over streamable HTTP at <code>/mcp</code> on this address, with the header <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+  <p>Public workspaces, if any, are listed at <a href="/public"><code>/public</code></a>.</p>
+</main>
+<script>document.getElementById('address').textContent = location.origin;</script>
+</body>
+</html>

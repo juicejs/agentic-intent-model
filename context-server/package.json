@@ -1,0 +1,26 @@
+{
+  "name": "aim-context-server",
+  "version": "0.1.0",
+  "description": "A self-hosted context server: workspaces of AIM models that people and their agents read and write together, live, over MCP.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "aim-context-server": "src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/juicejs/agentic-intent-model.git",
+    "directory": "context-server"
+  }
+}

@@ -1,0 +1,82 @@
+# The AIM context server (context-server/): its tests on every change to it, and its image,
+# juiceservices/aim-context-server on Docker Hub, published from master as `latest` and `sha-<commit>`.
+#
+# Publishing needs one repository secret, DOCKER_SECRET: a Docker Hub access token of the juiceservices
+# organisation that may push juiceservices/aim-context-server. Pull requests build the image but never log
+# in or push, and GitHub gives no secret to a pull request from a fork.
+name: context-server
+
+on:
+  push:
+    branches: [master]
+    paths: ['context-server/**', '.github/workflows/context-server.yml']
+  pull_request:
+    paths: ['context-server/**', '.github/workflows/context-server.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: context-server-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: context-server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: context-server/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: juiceservices/aim-context-server
+      PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Log in to Docker Hub
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: juiceservices
+          password: ${{ secrets.DOCKER_SECRET }}
+      - name: Tags
+        id: tags
+        run: |
+          {
+            echo 'list<<EOF'
+            echo "$IMAGE:latest"
+            echo "$IMAGE:sha-${GITHUB_SHA::7}"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: context-server
+          platforms: linux/amd64,linux/arm64
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: ${{ steps.tags.outputs.list }}
+          labels: |
+            org.opencontainers.image.title=aim-context-server
+            org.opencontainers.image.description=Workspaces of AIM models that people and their agents read and write together, live, over MCP.
+            org.opencontainers.image.source=https://github.com/juicejs/agentic-intent-model/tree/master/context-server
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=MIT
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
