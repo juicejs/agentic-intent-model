@@ -1,6 +1,6 @@
 {
   "name": "aim-context-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A self-hosted context server: shared contexts, each one an AIM model that people and their agents read and write together, live, over MCP.",
   "license": "MIT",
   "private": true,

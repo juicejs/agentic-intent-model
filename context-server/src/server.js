@@ -3,11 +3,13 @@
 import { Store } from './store.js';
 import { createSurface } from './surface.js';
 import { createHttpServer } from './http.js';
+import { createLibrary } from './library.js';
 import { config, VERSION } from './config.js';
 
 export async function startServer(settings = config()) {
   const store = await new Store(settings.dataDir).init();
-  const surface = createSurface({ store, maxFileBytes: settings.maxFileBytes, specUrl: settings.specUrl });
+  const library = createLibrary({ specUrl: settings.specUrl, specDir: settings.specDir, dataDir: settings.dataDir });
+  const surface = createSurface({ store, maxFileBytes: settings.maxFileBytes, specUrl: settings.specUrl, library });
   const server = createHttpServer({ store, surface, specUrl: settings.specUrl, maxFileBytes: settings.maxFileBytes, version: VERSION, webDir: settings.webDir });
   await new Promise((resolve) => server.listen(settings.port, settings.host, resolve));
   return { server, store, surface, port: server.address().port };

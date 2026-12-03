@@ -1,0 +1,34 @@
+{
+  "name": "aim-context",
+  "displayName": "AIM Context",
+  "version": "0.2.0",
+  "description": "Connects your agent to your team's AIM Contexts and tells it, while it works, what other people changed in them.",
+  "author": { "name": "Juice d.o.o.", "url": "https://juice.com.hr" },
+  "homepage": "https://intentmodel.org/context-server/",
+  "repository": "https://github.com/juicejs/agentic-intent-model",
+  "license": "MIT",
+  "keywords": ["aim", "context", "mcp", "shared", "live"],
+  "userConfig": {
+    "context_server": {
+      "type": "string",
+      "title": "Context server address",
+      "description": "The MCP address of the context server your team works on, such as https://intentmodel.org/mcp or http://localhost:8080/mcp.",
+      "default": "https://intentmodel.org/mcp",
+      "required": true
+    },
+    "context_token": {
+      "type": "string",
+      "title": "Your token",
+      "description": "The token that server gave you when your agent was connected. It is kept in your system's credential store.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "mcpServers": {
+    "context": {
+      "type": "http",
+      "url": "${user_config.context_server}",
+      "headers": { "Authorization": "Bearer ${user_config.context_token}" }
+    }
+  }
+}

@@ -1,12 +1,20 @@
 {
   "name": "intentmodel",
-  "owner": { "name": "Juice d.o.o.", "url": "https://juice.com.hr" },
-  "description": "Amy — the assistant who speaks AIM — plus the Architect / Developer / Reviewer / Encoder modes.",
+  "owner": {
+    "name": "Juice d.o.o.",
+    "url": "https://juice.com.hr"
+  },
+  "description": "Amy — the assistant who speaks AIM — plus the Architect / Developer / Reviewer / Encoder modes; and aim-context, which connects an agent to your AIM Contexts on a context server.",
   "plugins": [
     {
       "name": "amy",
       "source": "./",
       "description": "One assistant for intent-driven development: describe what you want and Amy designs the intent, builds code from it, reviews code against it, or reverse-engineers a codebase into it — grounded in versioned .aim files so drift is a graph-diff, not a hallucination."
+    },
+    {
+      "name": "aim-context",
+      "source": "./context-server/plugin",
+      "description": "Connects your agent to your team's AIM context server and tells it, while it works, what other people changed in the contexts it has read."
     }
   ]
 }

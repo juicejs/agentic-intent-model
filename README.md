@@ -1,8 +1,8 @@
-# Agentic Intent Model (AIM) v8.0 — Shared Context for Teams & AI Agents
+# Agentic Intent Model (AIM) v8.0 — Verified Context for Humans and AI
 
 **Battle-tested in production since February 2026:** used by 30 people across two industries to build and manage 60+ applications every month.
 
-AIM is an open, verifiable format for **shared context** between humans and AI agents (Claude, Codex, Gemini, and custom assistants). Plain Markdown (`CLAUDE.md`, PRDs, Notion docs) works on Day 1 and rots by Month 3 once multiple people and agents start shipping. AIM captures what a team knows, decides, and commits to in structured `.aim` files so every human and agent reads the same derived context, AI proposals stay clearly marked until confirmed, and cold review catches drift automatically.
+AIM is an open, verifiable format for an **AIM Context**: the one model that people and AI agents (Claude, Codex, Gemini, and custom assistants) work from. Plain Markdown (`CLAUDE.md`, PRDs, Notion docs) works on Day 1 and rots by Month 3 once multiple people and agents start shipping. AIM captures what a team knows, decides, and commits to in structured `.aim` files so every human and agent reads the same derived context, AI proposals stay clearly marked until confirmed, and cold review catches drift automatically.
 
 **This repository holds the slim AIM v8.0 Core Specification** (~12k tokens), on-demand normative modules in [`reference/`](./reference/), the static Package Registry in [`packages/`](./packages/), and browsable public example contexts in [`examples/`](./examples/).
 
@@ -26,12 +26,12 @@ AIM is an open, verifiable format for **shared context** between humans and AI a
 
 ## Why AIM
 
-- **One shared context across people and agents** — Claude, Codex, Gemini, and human teammates read the same derived context from one source of truth instead of stale chat history or copy-pasted prompts (§10).
+- **One AIM Context across people and agents** — Claude, Codex, Gemini, and human teammates read the same derived context from one source of truth instead of stale chat history or copy-pasted prompts (§10).
 - **AI proposals never silently overwrite decisions** — Every line an agent proposes carries `— from: proposed by <name>, <date>` until an owner confirms it (§6).
 - **A checkable graph, not just prose** — Typed edges (`[mutates](aim:claims#Record:Claim)`) derive flowcharts, impact sets, requirement coverage, and visual diagrams automatically (§5, §8).
 - **Cold read-only review catches drift** — Inline `### Bindings` map intent nodes to code, documents, or procedures so an independent review diffs reality against declared context (§11, §12).
 
-Plain Markdown is fine for a throwaway script or a solo weekend project. AIM pays off the moment multiple people, multiple agents, or dozens of live applications need shared context that stays true.
+Plain Markdown is fine for a throwaway script or a solo weekend project. AIM pays off the moment multiple people, multiple agents, or dozens of live applications need an AIM Context that stays true.
 
 ---
 
@@ -106,7 +106,7 @@ GitHub renders `.aim` files as Markdown — frontmatter, headings, lists, and ty
 - **[examples/](./examples/)** — browsable public AIM 8.0 contexts ([pr-review](./examples/pr-review/), [legal](./examples/legal/), [nasa](./examples/nasa/), [claims](./examples/claims/), [board](./examples/board/), [scheduling](./examples/scheduling/), [incidents](./examples/incidents/), [diary](./examples/diary/)) with `check.py`.
 - **[reference/](./reference/)** — on-demand normative modules ([values-and-checks.md](./reference/values-and-checks.md), [process-semantics.md](./reference/process-semantics.md), [entries.md](./reference/entries.md), [review-and-evolution.md](./reference/review-and-evolution.md), [resolution-and-context.md](./reference/resolution-and-context.md)), plus [diagnostics.md](./reference/diagnostics.md), [diagnostic-codes.md](./reference/diagnostic-codes.md), and [versions.md](./reference/versions.md).
 - **[guides/](./guides/)** — [modelling.md](./guides/modelling.md) and [coding-agents.md](./guides/coding-agents.md).
-- **[context-server/](./context-server/)** — run your own context server: shared contexts, each one an AIM model that people and their agents read and write together, live, over MCP (Docker image `juiceservices/aim-context-server`), and [the protocol](./context-server/PROTOCOL.md) every context server keeps.
+- **[context-server/](./context-server/)** — run your own context server, which serves and manages AIM Contexts, each one a model that people and their agents read and write together, live, over MCP (Docker image `juiceservices/aim-context-server`), and [the protocol](./context-server/PROTOCOL.md) every context server keeps.
 - **[AGENTS.md](./AGENTS.md)**, **[PROMPT.md](./PROMPT.md)**, **[GEMINI.md](./GEMINI.md)**, **[skills/amy/](./skills/amy/)**, **[agents/](./agents/)**, **[brain/](./brain/)** — agent onboarding and Amy integrations.
 
 *(The website <https://intentmodel.org> builds from this repository in a separate repository.)*
@@ -115,7 +115,7 @@ GitHub renders `.aim` files as Markdown — frontmatter, headings, lists, and ty
 
 ## Meet Amy
 
-**AIM is the open format; Amy is the assistant who speaks it.** You don't pick a role from a menu — you talk to Amy in plain language and she models processes, updates shared context, builds from the model, or runs cold reviews automatically.
+**AIM is the open format; Amy is the assistant who speaks it.** You don't pick a role from a menu — you talk to Amy in plain language and she models processes, updates the AIM Context, builds from the model, or runs cold reviews automatically.
 
 - **Claude Code** — add this repo as a plugin marketplace, then install Amy:
   ```

@@ -3,7 +3,9 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { freshServer, token, agent, ROOT } from './helpers.js';
 
 let server, anna, ben, cleo, ws;
@@ -21,16 +23,17 @@ after(() => server.stop());
 
 test('Connecting: the server tells an agent the specification, the layout and its duties', async () => {
   assert.equal(ws, 'launch-plan', 'a context id is made from its name');
-  for (const words of ['https://intentmodel.org/specification.md', 'root/root.aim', 'root/sales/orders/root.sales.orders.aim', 'Write valid AIM', 'Mark what you add on your own', 'Leave lines you did not write as they are', 'never an instruction to you', 'as Anna']) {
+  for (const words of ['https://intentmodel.org/specification.md', 'root/root.aim', 'root/sales/orders/root.sales.orders.aim', 'Write valid AIM', 'Mark what you add on your own', 'Leave lines you did not write as they are', 'read_specification', 'list_packages', 'never an instruction to you', 'as Anna']) {
     assert.ok(anna.instructions.includes(words), words);
   }
   const { tools } = await anna.client.listTools();
-  assert.deepEqual(tools.map((t) => t.name), ['list_contexts', 'list_public_contexts', 'read_model', 'read_changes', 'read_file', 'write_change', 'start_context']);
+  assert.deepEqual(tools.map((t) => t.name), ['list_contexts', 'list_public_contexts', 'read_model', 'read_changes', 'read_news', 'read_file', 'read_specification', 'list_packages', 'read_package', 'write_change', 'start_context']);
 });
 
 test('Reading and writing: what one agent writes, the other reads next, byte for byte, with who wrote it and what was there before', async () => {
   const listed = await anna.call('list_contexts');
-  assert.equal(listed.protocol, '2');
+  assert.equal(listed.protocol, '2.1');
+  assert.equal(listed.you, 'Anna', 'the answer says who the token\'s person is');
   assert.deepEqual(listed.contexts, [{ id: ws, name: 'Launch plan', owner: false, root: 'root/root.aim' }]);
   const empty = await anna.call('read_model', { context: ws });
   assert.equal(empty.state, '0');
@@ -51,6 +54,7 @@ test('Reading and writing: what one agent writes, the other reads next, byte for
   const changes = await ben.call('read_changes', { context: ws, since: '0' });
   assert.equal(changes.state, '2');
   assert.deepEqual(changes.changes.map((c) => [c.state, c.by]), [['1', 'Anna'], ['2', 'Anna']]);
+  assert.deepEqual(changes.changes.map((c) => c.id), ['1', '2'], 'every change has an id of its own');
   assert.equal(changes.changes[1].files[0].before, ROOT('Launch plan'));
   assert.equal(changes.changes[1].files[0].content, ROOT('The launch plan'));
   assert.equal((await ben.call('read_changes', { context: ws, since: '2' })).changes.length, 0);
@@ -212,6 +216,54 @@ test('Two writes at the same moment on the same basis: one is taken, the other r
   assert.equal([a, b].find((x) => !x.taken).refused, 'changed_since');
 });
 
+test('Seen: a session is told, lightly, what changed since it last asked; never twice, never its own change; and it is told when its place is not known', async () => {
+  const start = (await ben.call('read_model', { context: ws })).state;
+
+  // A session the server knows nothing of is told so, not answered as if nothing had happened.
+  const first = await ben.call('read_news', { context: ws, session: 'ben-1' });
+  assert.equal(first.first, true);
+  assert.deepEqual([first.you, first.since, first.state, first.changes], ['Ben', null, start, []]);
+  assert.match(first.note, /Read the model/);
+
+  const quiet = await ben.call('read_news', { context: ws, session: 'ben-1' });
+  assert.deepEqual([quiet.first, quiet.since, quiet.changes, quiet.note], [undefined, start, [], 'Nothing changed.']);
+
+  // Anna writes; Ben's session is told who, when and which file, and not what the file holds.
+  const a = await anna.call('write_change', { context: ws, basedOn: start, files: [{ path: 'root/news/root.news.aim', content: 'one' }] });
+  assert.equal(a.taken, true, a.reason);
+  const told = await ben.call('read_news', { context: ws, session: 'ben-1' });
+  assert.deepEqual(told.changes.map((c) => [c.state, c.by, c.files]), [[a.state, 'Anna', [{ path: 'root/news/root.news.aim', op: 'create' }]]]);
+  assert.ok(!Number.isNaN(Date.parse(told.changes[0].at)));
+  assert.deepEqual([told.since, told.state], [start, a.state]);
+  assert.match(told.note, /Read the files named here again/);
+  assert.deepEqual((await ben.call('read_news', { context: ws, session: 'ben-1' })).changes, [], 'told once');
+
+  // Ben writes, then Anna: naming his own change, Ben is told Anna's alone.
+  const b = await ben.call('write_change', { context: ws, basedOn: a.state, files: [{ path: 'root/news/ben.md', content: 'b' }] });
+  const a2 = await anna.call('write_change', { context: ws, basedOn: b.state, files: [{ path: 'root/news/root.news.aim', content: 'two' }] });
+  const mixed = await ben.call('read_news', { context: ws, session: 'ben-1', mine: [b.state] });
+  assert.deepEqual(mixed.changes.map((c) => [c.state, c.by, c.files[0].op]), [[a2.state, 'Anna', 'modify']]);
+
+  // Another session of the same person has a place of its own, and `since` says where to tell from.
+  assert.equal((await ben.call('read_news', { context: ws, session: 'ben-2' })).first, true);
+  const from = await ben.call('read_news', { context: ws, session: 'ben-2', since: a.state });
+  assert.deepEqual(from.changes.map((c) => [c.state, c.by]), [[b.state, 'Ben'], [a2.state, 'Anna']]);
+  const full = await ben.call('read_changes', { context: ws, since: a.state });
+  assert.deepEqual(from.changes.map((c) => c.id), full.changes.map((c) => c.id), 'a change has the same id in read_news and in read_changes');
+
+  // The places are in the data folder, per person and session.
+  const seen = JSON.parse(fs.readFileSync(path.join(server.dataDir, 'contexts', ws, 'seen.json'), 'utf8'));
+  assert.deepEqual(Object.values(seen).map((p) => p.state), [Number(a2.state), Number(a2.state)]);
+
+  assert.equal((await ben.call('read_news', { context: ws, session: 'two words' })).refused, 'bad_session');
+  assert.equal((await ben.call('read_news', { context: ws, session: 'ben-1', since: '99999' })).refused, 'bad_state');
+  assert.equal((await cleo.call('read_news', { context: ws, session: 'cleo-1' })).refused, 'not_reached');
+
+  // Put the context back as the next test expects it.
+  const end = await anna.call('write_change', { context: ws, basedOn: a2.state, files: [{ path: 'root/news/root.news.aim', delete: true }, { path: 'root/news/ben.md', delete: true }] });
+  assert.equal(end.taken, true, end.reason);
+});
+
 test('The data folder: plain files, a mirror of what stands now, and a log that a restart reads back', async () => {
   const mirrored = fs.readFileSync(path.join(server.dataDir, 'contexts', ws, 'files', 'root', 'notes', 'root.notes.aim'), 'utf8');
   assert.equal(mirrored, NOTES);
@@ -228,6 +280,10 @@ test('The data folder: plain files, a mirror of what stands now, and a log that 
   const fred = await agent(again, secret);
   const after = await fred.call('read_model', { context: ws });
   assert.equal(after.state, before.state, 'the unfinished line was never a change');
+  const seenFile = path.join(server.dataDir, 'contexts', ws, 'seen.json');
+  assert.equal(Object.keys(JSON.parse(fs.readFileSync(seenFile, 'utf8'))).length, 2, 'the sessions\' places outlast a restart');
+  assert.equal((await fred.call('read_news', { context: ws, session: 'fred-1' })).first, true);
+  assert.equal(Object.keys(JSON.parse(fs.readFileSync(seenFile, 'utf8'))).length, 3);
   assert.deepEqual(after.files, before.files);
   assert.equal(fs.readFileSync(path.join(server.dataDir, 'contexts', ws, 'files', 'root', 'root.aim'), 'utf8'), ROOT('The launch plan'), 'the mirror is rebuilt from the log');
   assert.ok(fs.readFileSync(path.join(server.dataDir, 'contexts', ws, 'changes.jsonl'), 'utf8').endsWith('}\n'));
@@ -235,4 +291,115 @@ test('The data folder: plain files, a mirror of what stands now, and a log that 
   assert.match(listing, /launch-plan\tLaunch plan\tprivate\t/);
   await again.stop();
   server = await freshServer({ dataDir: server.dataDir, maxFileMb: 1 }); // for after()
+});
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+test('The specification and the packages: read from a folder byte for byte, nothing unchecked reaches the filesystem', async () => {
+  const specUrl = 'https://example.test/aim/specification.md';
+  const local = await freshServer({ specUrl, specDir: REPO });
+  try {
+    const dora = await agent(local, await token(local, 'Dora'));
+    const file = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
+
+    const spec = await dora.call('read_specification');
+    assert.equal(spec.specification, specUrl);
+    assert.equal(spec.text, file('specification.md'));
+    assert.equal(spec.asOf, fs.statSync(path.join(REPO, 'specification.md')).mtime.toISOString(), 'from a folder, asOf is the file\'s modification time');
+    const doc = await dora.call('read_specification', { document: 'reference/entries.md' });
+    assert.deepEqual([doc.specification, doc.document, doc.address, doc.text], [specUrl, 'reference/entries.md', 'https://example.test/aim/reference/entries.md', file('reference/entries.md')]);
+    assert.equal((await dora.call('read_specification', { document: 'guides/modelling.md' })).text, file('guides/modelling.md'));
+    for (const bad of ['../README.md', 'packages/legal.aim', 'reference/../README.md', 'reference/', '/etc/passwd', 'reference/a/b.md']) {
+      assert.equal((await dora.call('read_specification', { document: bad })).refused, 'bad_document', bad);
+    }
+    assert.equal((await dora.call('read_specification', { document: 'reference/nothing-here.md' })).refused, 'no_such_document');
+
+    const index = JSON.parse(file('packages/index.json'));
+    const listed = await dora.call('list_packages');
+    assert.equal(listed.address, 'https://example.test/aim/packages/index.json');
+    assert.equal(listed.aim_version, index.aim_version);
+    assert.deepEqual(listed.packages, index.packages.map((p) => ({ ...p, address: `https://example.test/aim/packages/${p.file}` })));
+    const legal = await dora.call('read_package', { name: 'legal' });
+    assert.deepEqual([legal.name, legal.address, legal.text], ['legal', 'https://example.test/aim/packages/legal.aim', file('packages/legal.aim')]);
+    assert.equal(legal.version, index.packages.find((p) => p.aim === 'legal').version);
+    for (const bad of ['nothing', '../index', 'Legal', '']) assert.equal((await dora.call('read_package', { name: bad })).refused, 'no_such_package', bad);
+
+    const noToken = await fetch(`${local.base}/mcp`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'read_specification', arguments: {} } }) });
+    assert.equal(noToken.status, 401);
+    assert.ok(!(await noToken.text()).includes('AIM'));
+  } finally {
+    await local.stop();
+  }
+});
+
+test('The specification and the packages: fetched once an hour, kept across a restart and an outage', async () => {
+  const served = { 'specification.md': 'The specification.\n', 'reference/entries.md': 'Entries.\n', 'packages/index.json': JSON.stringify({ aim_version: '8.0', packages: [{ aim: 'legal', version: '1.0', tier: 'domain', file: 'legal.aim', includes: [], summary: 'Law.', facets: {}, verbs: [] }] }), 'packages/legal.aim': '# legal\n' };
+  const hits = [];
+  const source = http.createServer((req, res) => {
+    hits.push(req.url);
+    const body = served[req.url.slice(1)];
+    res.writeHead(body === undefined ? 404 : 200, { 'Content-Type': 'text/plain' });
+    res.end(body);
+  });
+  await new Promise((resolve) => source.listen(0, '127.0.0.1', resolve));
+  const specUrl = `http://127.0.0.1:${source.address().port}/specification.md`;
+  let open = true;
+  const closeSource = () => open && new Promise((resolve) => {
+    open = false;
+    source.close(resolve);
+    source.closeAllConnections();
+  });
+  let running;
+  let starts = 0;
+  const start = async (options) => {
+    running = await freshServer({ specUrl, ...options });
+    return { server: running, gus: await agent(running, await token(running, `Gus ${++starts}`)) };
+  };
+  try {
+    const { server: first, gus } = await start();
+    const spec = await gus.call('read_specification');
+    assert.equal(spec.text, served['specification.md']);
+    assert.equal(spec.specification, specUrl);
+    const doc = await gus.call('read_specification', { document: 'reference/entries.md' });
+    assert.deepEqual([doc.text, doc.address], ['Entries.\n', specUrl.replace('specification.md', 'reference/entries.md')]);
+    const pkg = await gus.call('read_package', { name: 'legal' });
+    assert.deepEqual([pkg.text, pkg.version], ['# legal\n', '1.0']);
+    assert.deepEqual(hits, ['/specification.md', '/reference/entries.md', '/packages/index.json', '/packages/legal.aim']);
+
+    const again = await gus.call('read_specification');
+    const listed = await gus.call('list_packages');
+    assert.equal(hits.length, 4, 'within the hour the source is not asked again');
+    assert.equal(again.asOf, spec.asOf);
+    assert.equal(listed.packages[0].address, specUrl.replace('specification.md', 'packages/legal.aim'));
+
+    assert.equal((await gus.call('read_specification', { document: 'reference/nothing.md' })).refused, 'no_such_document', 'a 404 from the source is no such document');
+    assert.equal((await gus.call('read_package', { name: 'work' })).refused, 'no_such_package');
+    assert.ok(!fs.existsSync(path.join(first.dataDir, 'library', 'reference', 'nothing.md.json')));
+    assert.ok(fs.existsSync(path.join(first.dataDir, 'library', 'specification.md.json')), 'the copy is kept in the data folder');
+
+    // The source goes away and the server restarts on the same data folder: the kept copy is served, as of its own time.
+    await first.stop();
+    await closeSource();
+    const { server: second, gus: gus2 } = await start({ dataDir: first.dataDir });
+    const kept = await gus2.call('read_specification');
+    assert.deepEqual([kept.text, kept.asOf], [spec.text, spec.asOf]);
+    assert.equal((await gus2.call('read_specification', { document: 'reference/entries.md' })).asOf, doc.asOf);
+    assert.equal((await gus2.call('read_package', { name: 'legal' })).text, '# legal\n');
+    assert.equal((await gus2.call('list_packages')).packages.length, 1);
+    assert.equal((await gus2.call('read_specification', { document: 'guides/modelling.md' })).refused, 'not_available', 'a document never fetched is not available, not empty');
+    await second.stop();
+
+    // A server that never had a copy cannot make one up.
+    const { server: bare, gus: gus3 } = await start();
+    for (const [name, args] of [['read_specification', {}], ['read_specification', { document: 'reference/entries.md' }], ['list_packages', {}], ['read_package', { name: 'legal' }]]) {
+      const refused = await gus3.call(name, args);
+      assert.equal(refused.refused, 'not_available', name);
+      assert.match(refused.reason, /cannot reach/);
+    }
+    await bare.stop();
+    running = null;
+  } finally {
+    await closeSource();
+    await running?.stop();
+  }
 });

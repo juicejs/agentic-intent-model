@@ -8,6 +8,9 @@
 //   contexts/<id>/objects/<hash>   every version of every file, named by its SHA-256, never changed.
 //   contexts/<id>/files/…          the files as they stand now, byte for byte as written: a mirror to
 //                                    read, copy or put under git, rebuilt from the log when it differs.
+//   contexts/<id>/seen.json        how far each person's agent session has been told of the changes
+//                                    (read_news). Losing it loses no change: a session is then told that
+//                                    its place is not known, and reads the model again.
 //
 // The log is the record. A change is in once its line is written whole, and the mirror follows it. One
 // server process owns a data folder; the admin commands may run beside it.
@@ -70,6 +73,9 @@ export function isText(buffer) {
   }
 }
 
+// How many sessions' places a context keeps; beyond it the ones longest silent are forgotten.
+const MAX_SESSIONS = 2000;
+
 const CONTEXT_ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
 export const isContextId = (id) => typeof id === 'string' && CONTEXT_ID.test(id);
 export function slugOf(name) {
@@ -114,6 +120,8 @@ class Context {
     this.meta = null;
     this.metaStamp = null;
     this.queue = serial();
+    this.seenFile = path.join(this.dir, 'seen.json');
+    this.seen = new Map(); // "<person id> <session>" -> { state, at }
   }
 
   get seq() {
@@ -155,7 +163,30 @@ class Context {
     }
     for (const line of text.split('\n')) if (line.trim()) this.apply(JSON.parse(line));
     await this.mirror(null);
+    // A place beyond the log (a log restored from an older copy) is no place: that session starts anew.
+    for (const [key, place] of Object.entries(await readJson(this.seenFile, {}).catch(() => ({})))) {
+      if (Number.isInteger(place?.state) && place.state <= this.seq) this.seen.set(key, place);
+    }
     return this;
+  }
+
+  // What a session has not been told yet: the changes after the state it was last told up to, or after
+  // `since` when it names one, without those it wrote itself (`mine`). Its place then moves to now.
+  // A session with no place and no `since` is answered `first`: nothing is known of what it has seen.
+  news({ key, since, mine = [] }) {
+    return this.queue(async () => {
+      const place = this.seen.get(key);
+      const base = since !== undefined && since !== null ? checkState(since, this.seq, 'since') : place ? place.state : null;
+      const own = new Set(mine.map((m) => checkState(m, this.seq, 'mine')));
+      const changes = base === null ? [] : this.entries.filter((e) => e.seq > base && !own.has(e.seq));
+      this.seen.set(key, { state: this.seq, at: now() });
+      if (this.seen.size > MAX_SESSIONS) {
+        const oldest = [...this.seen.entries()].sort(([, a], [, b]) => (a.at < b.at ? -1 : 1)).slice(0, this.seen.size - MAX_SESSIONS);
+        for (const [k] of oldest) this.seen.delete(k);
+      }
+      await writeJson(this.seenFile, Object.fromEntries(this.seen));
+      return { base, changes };
+    });
   }
 
   objectFile(hash) {

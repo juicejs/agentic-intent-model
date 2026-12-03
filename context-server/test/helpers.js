@@ -7,8 +7,8 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { startServer } from '../src/server.js';
 import { run } from '../src/cli.js';
 
-export async function freshServer({ maxFileMb = 1, dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aim-context-server-test-')) } = {}) {
-  const started = await startServer({ dataDir, port: 0, host: '127.0.0.1', maxFileBytes: maxFileMb * 1024 * 1024, specUrl: 'https://intentmodel.org/specification.md' });
+export async function freshServer({ maxFileMb = 1, dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aim-context-server-test-')), specUrl = 'https://intentmodel.org/specification.md', specDir = null } = {}) {
+  const started = await startServer({ dataDir, port: 0, host: '127.0.0.1', maxFileBytes: maxFileMb * 1024 * 1024, specUrl, specDir });
   const base = `http://127.0.0.1:${started.port}`;
   return {
     ...started,

@@ -21,7 +21,7 @@
 <body>
 <main>
   <h1>AIM context server</h1>
-  <p>This server keeps shared contexts, each one an <a href="https://intentmodel.org">AIM</a> model that people and their agents read and write together, live. There is nothing to see here in a browser: agents connect over MCP.</p>
+  <p>This server serves and manages AIM Contexts, each one an <a href="https://intentmodel.org">AIM</a> model that people and their agents read and write together, live. There is nothing to see here in a browser: agents connect over MCP.</p>
   <p>Connect an agent with the token the server's admin gave you. In Claude Code:</p>
   <pre><code>claude mcp add --transport http --scope user intentmodel <span id="address">https://&lt;this server&gt;</span>/mcp --header "Authorization: Bearer &lt;token&gt;"</code></pre>
   <p>Any other agent: an MCP server over streamable HTTP at <code>/mcp</code> on this address, with the header <code>Authorization: Bearer &lt;token&gt;</code>.</p>

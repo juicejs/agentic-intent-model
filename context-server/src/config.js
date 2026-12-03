@@ -14,6 +14,8 @@ export function config(env = process.env) {
     host: env.HOST || '0.0.0.0',
     maxFileBytes: Math.round((Number.isFinite(mb) && mb > 0 ? mb : 25) * 1024 * 1024),
     specUrl: env.INTENTMODEL_SPEC_URL || 'https://intentmodel.org/specification.md',
+    // A folder laid out as the specification repository, read instead of fetching from specUrl.
+    specDir: env.INTENTMODEL_SPEC_DIR ? path.resolve(env.INTENTMODEL_SPEC_DIR) : null,
     // The landing page at / (web/index.html): in the image, /app/web.
     webDir: path.resolve(env.INTENTMODEL_WEB || path.join(here, '..', 'web')),
   };

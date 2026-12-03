@@ -1,0 +1,29 @@
+{
+  "description": "After each tool call, asks your context server what other people changed in the AIM Contexts this session has read or written, and tells the agent when something did. It sends the session's id, the context ids and your token to that server and nowhere else. It approves nothing and changes no tool's input. At the start of a session it also tells the agent which AIM Contexts you have, so it can ask which to work in. Without Node on the machine it does nothing.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/hooks/aim-session-start.mjs\" || true",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/hooks/aim-live-hook.mjs\" || true",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
