@@ -69,6 +69,7 @@ Counsel submits the signed reply brief to the court.
 Every `[verb](aim:<address>)` token is a typed edge (`Operation:FileReply → emits → Event:ReplyFiled`, `→ satisfies → Requirements[ON-TIME]`). Collect those tokens across files and you get the full relation graph, flowcharts, and coverage charts automatically.
 
 Public example contexts ship with the spec:
+- [examples/pr-review/](./examples/pr-review/) — a **Pull Request Review agent skill** written in pure AIM Core (why structured intent beats a 180-line prose `SKILL.md`).
 - [examples/legal/](./examples/legal/) — a complete legal matter (`legal` package, zero software terms) with immutable exhibits, filings, and a statutory deadline.
 - [examples/nasa/](./examples/nasa/) — a 14-intent Artemis III mission tree (`aerospace` + `software` packages) with 8-step launch countdown, lifecycle gates, anomaly resolution, and mission control software.
 - [examples/claims/](./examples/claims/), [board/](./examples/board/), [scheduling/](./examples/scheduling/), [incidents/](./examples/incidents/), and [diary/](./examples/diary/) — five focused AIM 8.0 models checked by `python3 examples/check.py`.
@@ -102,7 +103,7 @@ GitHub renders `.aim` files as Markdown — frontmatter, headings, lists, and ty
 
 - **[specification.md](./specification.md)** — the slim, fast-load AIM v8.0 Core Specification (~12k tokens).
 - **[packages/](./packages/)** — static Package Registry: official extensions ([`systems.aim`](./packages/systems.aim), [`software.aim`](./packages/software.aim)), starter domain packages ([`legal.aim`](./packages/legal.aim), [`aerospace.aim`](./packages/aerospace.aim), [`work.aim`](./packages/work.aim), [`healthcare.aim`](./packages/healthcare.aim)), and compact machine index [`index.json`](./packages/index.json).
-- **[examples/](./examples/)** — browsable public AIM 8.0 contexts ([legal](./examples/legal/), [nasa](./examples/nasa/), [claims](./examples/claims/), [board](./examples/board/), [scheduling](./examples/scheduling/), [incidents](./examples/incidents/), [diary](./examples/diary/)) with `check.py`.
+- **[examples/](./examples/)** — browsable public AIM 8.0 contexts ([pr-review](./examples/pr-review/), [legal](./examples/legal/), [nasa](./examples/nasa/), [claims](./examples/claims/), [board](./examples/board/), [scheduling](./examples/scheduling/), [incidents](./examples/incidents/), [diary](./examples/diary/)) with `check.py`.
 - **[reference/](./reference/)** — on-demand normative modules ([values-and-checks.md](./reference/values-and-checks.md), [process-semantics.md](./reference/process-semantics.md), [entries.md](./reference/entries.md), [review-and-evolution.md](./reference/review-and-evolution.md), [resolution-and-context.md](./reference/resolution-and-context.md)), plus [diagnostics.md](./reference/diagnostics.md), [diagnostic-codes.md](./reference/diagnostic-codes.md), and [versions.md](./reference/versions.md).
 - **[guides/](./guides/)** — [modelling.md](./guides/modelling.md) and [coding-agents.md](./guides/coding-agents.md).
 - **[context-server/](./context-server/)** — run your own context server: shared contexts, each one an AIM model that people and their agents read and write together, live, over MCP (Docker image `juiceservices/aim-context-server`), and [the protocol](./context-server/PROTOCOL.md) every context server keeps.

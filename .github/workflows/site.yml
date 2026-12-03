@@ -1,0 +1,84 @@
+# intentmodel.org shows this repository: the site (github.com/juicejs/intentmodel, on DigitalOcean App
+# Platform) clones `master` here each time it is built. A push here changes nothing there by itself, so
+# this workflow asks the host to build the site again, and waits to see that the build went live. A spec
+# change the site cannot build (a link that leads nowhere, a copy that differs) fails this run.
+#
+# It needs two settings on this repository:
+#   secret    SITE_DEPLOY_TOKEN   a DigitalOcean API token that may read and deploy the site's app
+#   variable  SITE_APP_ID         that app's id (`doctl apps list`)
+#
+# Nothing of the site lives here: no build, no page. The context server's code is not on the site, only
+# its README.md and PROTOCOL.md, so a change to the code alone does not build it again.
+name: site
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '**'
+      - '!.github/**'
+      - '!context-server/**'
+      - 'context-server/*.md'
+  workflow_dispatch:
+
+permissions: {}
+
+# A newer push takes over: the host drops the older build for the newer one, and so does this.
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  rebuild:
+    # A fork has neither setting, and no site to build.
+    if: github.repository == 'juicejs/agentic-intent-model'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DO_TOKEN: ${{ secrets.SITE_DEPLOY_TOKEN }}
+      APP_ID: ${{ vars.SITE_APP_ID }}
+      DO_API: https://api.digitalocean.com/v2
+    steps:
+      - name: Build intentmodel.org again
+        run: |
+          set -euo pipefail
+          if [ -z "$DO_TOKEN" ] || [ -z "$APP_ID" ]; then
+            echo "::error::Set the secret SITE_DEPLOY_TOKEN and the variable SITE_APP_ID on this repository (see the top of .github/workflows/site.yml). The site was not built again."
+            exit 1
+          fi
+          deployments="$DO_API/apps/$APP_ID/deployments"
+          call() {
+            curl --silent --show-error --fail-with-body --max-time 30 --retry 3 \
+              -H "Authorization: Bearer $DO_TOKEN" -H 'Content-Type: application/json' "$@"
+          }
+
+          # force_build: the site's own repository has not changed, so the host would reuse its last build.
+          if ! started=$(call -X POST -d '{"force_build":true}' "$deployments"); then
+            echo "::error::The host refused to start a build: $started"
+            exit 1
+          fi
+          id=$(jq -er '.deployment.id' <<<"$started")
+          echo "Build $id started for commit $GITHUB_SHA."
+
+          # About 25 minutes; a build of the site takes a few.
+          phase=UNKNOWN
+          for _ in $(seq 1 150); do
+            sleep "${POLL_SECONDS:-10}"
+            now=$(call "$deployments/$id") || continue
+            next=$(jq -r '.deployment.phase // "UNKNOWN"' <<<"$now")
+            [ "$next" = "$phase" ] || echo "$next"
+            phase=$next
+            case "$phase" in
+              ACTIVE)
+                echo "intentmodel.org is built from $GITHUB_SHA."
+                exit 0 ;;
+              SUPERSEDED)
+                echo "::notice::A newer build took over from this one."
+                exit 0 ;;
+              ERROR|CANCELED)
+                echo "::error::The site's build ended as $phase. See the app's deployment $id on the host."
+                exit 1 ;;
+            esac
+          done
+          echo "::error::The site's build was still $phase when this run stopped waiting. See the app's deployment $id on the host."
+          exit 1
