@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="picture picture-process" viewBox="0 0 732 92" width="732" height="92">
+<title>ReimburseClaim: 3-step workflow</title>
+<style>
+.picture marker path { fill: #a3988a; }
+.pe { fill: none; stroke: #a3988a; stroke-width: 1.15; }
+.pvb { fill: #221e1a; }
+.pv { font: 600 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #93b9da; }
+.pn rect { fill: #1a1714; stroke: #3b342d; stroke-width: 1; }
+.pn .pb { fill: none; stroke: #a3988a; stroke-width: 3; stroke-linecap: round; }
+.pn-trigger .pb { stroke: #e79aa6; }
+.pn-work .pb { stroke: #f2ece3; }
+.pt { font: 600 9px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; letter-spacing: .06em; fill: #a3988a; }
+.pname { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #f2ece3; }
+.pr { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #d2c7b8; }
+.picture-process .pe-edge { stroke-dasharray: 6 6; animation: aim-flow 1.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .picture-process .pe-edge { animation: none !important; }
+}
+@keyframes aim-flow { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+</style>
+<rect x="0.5" y="0.5" width="731" height="91" rx="12" ry="12" fill="#221e1a" stroke="#3b342d" stroke-width="1"/>
+<defs><marker id="pm4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1.5 9 5 1 8.500Z"/></marker></defs><path class="pe pe-edge" d="M218 46 L264 46" marker-end="url(#pm4)"/><path class="pe pe-edge" d="M468 46 L514 46" marker-end="url(#pm4)"/><rect class="pvb" x="460.2" y="28" width="61.6" height="15" rx="7.5"/><text class="pv pv-edge" x="491" y="39" text-anchor="middle">Approved</text><g class="pn pn-work"><title>Step 1: The employee hands in the claim</title><rect x="14" y="14" width="204" height="64" rx="10"/><path class="pb" d="M18 24v44"/><text class="pt" x="29" y="32">STEP 1 · STEP</text><text class="pname" x="29" y="50">The employee hands in th…</text><text class="pr" x="29" y="66">SubmitClaim</text></g><g class="pn pn-trigger"><title>Step 2: The approver decides it</title><rect x="264" y="14" width="204" height="64" rx="10"/><path class="pb" d="M268 24v44"/><text class="pt" x="279" y="32">STEP 2 · DECIDES</text><text class="pname" x="279" y="50">The approver decides it</text><text class="pr" x="279" y="66">ApproveClaim</text></g><g class="pn pn-work"><title>Step 3: Finance pays it</title><rect x="514" y="14" width="204" height="64" rx="10"/><path class="pb" d="M518 24v44"/><text class="pt" x="529" y="32">STEP 3 · STEP</text><text class="pname" x="529" y="50">Finance pays it</text><text class="pr" x="529" y="66">PayClaim</text></g>
+</svg>

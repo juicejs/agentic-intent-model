@@ -8,6 +8,61 @@ AIM is an open, verifiable format for an **AIM Context**: the one model that peo
 
 ---
 
+## Examples, drawn from their own words
+
+Every AIM model draws itself: these pictures come straight from the `.aim` files in [`examples/`](examples/), nothing drawn by hand.
+
+### An agent skill: pull request review
+
+> Review opened pull requests only after CI is green. Audit the diff against our shared team standards, cite exact files and lines, wait for a maintainer on auth, billing, or migration changes, and post a structured summary without silently merging.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/pr-review-dark.svg">
+  <img src="docs/pictures/pr-review-light.svg" alt="Relation graph of the pull request review skill: its operations, decisions, knowledge and requirements.">
+</picture>
+
+[The model](examples/pr-review/) · [Explore it on intentmodel.org](https://intentmodel.org/registry/reference/pr-review/)
+
+### A legal matter: a lease dispute
+
+> We are defending a tenant against an early lease termination. Keep every exhibit unaltered with its file fingerprint, cite Swiss civil procedure rules, draft the reply brief, and alert the partner if 20 days pass after service without a filing.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/legal-dark.svg">
+  <img src="docs/pictures/legal-light.svg" alt="Relation graph of the lease dispute matter: exhibits, rules, the reply brief and the deadline alert.">
+</picture>
+
+[The model](examples/legal/) · [Explore it on intentmodel.org](https://intentmodel.org/registry/reference/legal/)
+
+### A business process: expense claims
+
+> An employee submits an expense claim with lines and receipts. An approver approves other people’s claims — never their own — within five business days, and finance pays approved claims.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/claims-workflow-dark.svg">
+  <img src="docs/pictures/claims-workflow-light.svg" alt="Workflow of the expense claims model: the employee submits, the approver decides, finance pays.">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/claims-lifecycle-dark.svg">
+  <img src="docs/pictures/claims-lifecycle-light.svg" alt="Lifecycle of an expense claim: its four states and the operation behind each move.">
+</picture>
+
+[The model](examples/claims/) · [Explore it on intentmodel.org](https://intentmodel.org/registry/reference/claims/)
+
+### A team building one AIM Context
+
+Three people's agents each add a piece to one shared AIM Context, and the others are told each time.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/team-dark.svg">
+  <img src="docs/pictures/team-light.svg" alt="Animation: three agents each add a piece to one shared AIM Context and the other two are told.">
+</picture>
+
+[How sharing works](context-server/README.md#tell-a-running-agent)
+
+---
+
 ## What's new in 8.0
 
 **Slim Core Spec (~12k tokens).** `specification.md` is cut by nearly 80% so any human can read it in minutes and agents load it cheaply on every turn — keeping full Core facets, Business Process mapping, and Entries essentials in one file, while deep review, parser, and check-grammar details live on demand under [`reference/`](./reference/).

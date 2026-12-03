@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="picture picture-state" viewBox="0 0 595 107" width="595" height="107">
+<title>ClaimStatus: 4 states and 3 moves</title>
+<style>
+.picture marker path { fill: #756d63; }
+.pe { fill: none; stroke: #756d63; stroke-width: 1.15; }
+.pvb { fill: #fffdf9; }
+.pv { font: 600 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #3c6283; }
+.pn rect { fill: #faf8f4; stroke: #e2dacd; stroke-width: 1; }
+.pname { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #2b2621; }
+.ps .ps-ring { fill: none; stroke: #e2dacd; }
+.ps-dot { fill: #b97b4a; }
+</style>
+<rect x="0.5" y="0.5" width="594" height="106" rx="12" ry="12" fill="#fffdf9" stroke="#e2dacd" stroke-width="1"/>
+<defs><marker id="pm3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1.5 9 5 1 8.500Z"/></marker></defs><path class="pe pe-edge" d="M121.3 47.3 C141.3 27 151.3 27 165 27 C178.7 27 196.1 27 217.8 27 C239.6 27 265.7 27 285.7 27" marker-end="url(#pm3)"/><path class="pe pe-edge" d="M121.3 58.7 C141.3 79 151.3 79 165 79 C178.7 79 196.1 79 217.8 79 C239.6 79 265.7 79 285.7 79" marker-end="url(#pm3)"/><path class="pe pe-edge" d="M377.3 27 C397.3 27 422.2 27 447.1 27 C472 27 496.9 27 516.9 27" marker-end="url(#pm3)"/><rect class="pvb" x="161.3" y="8" width="84.4" height="15" rx="7.500"/><text class="pv pv-edge" x="203.5" y="19" text-anchor="middle">ApproveClaim</text><rect class="pvb" x="161.3" y="83" width="84.4" height="15" rx="7.500"/><text class="pv pv-edge" x="203.5" y="94" text-anchor="middle">ApproveClaim</text><rect class="pvb" x="417.3" y="31" width="59.6" height="15" rx="7.500"/><text class="pv pv-edge" x="447.1" y="42" text-anchor="middle">PayClaim</text><g class="pn ps"><title>Submitted (initial)</title><rect x="8" y="36" width="113.3" height="34" rx="17"/><circle class="ps-dot" cx="23" cy="53" r="4"/><text class="pname" x="34" y="58">Submitted</text></g><g class="pn ps"><title>Approved</title><rect x="285.7" y="10" width="91.6" height="34" rx="17"/><text class="pname" x="300.7" y="32">Approved</text></g><g class="pn ps ps-final"><title>Returned (final)</title><rect x="285.7" y="62" width="91.6" height="34" rx="17"/><rect class="ps-ring" x="288.7" y="65" width="85.6" height="28" rx="14"/><text class="pname" x="300.7" y="84">Returned</text></g><g class="pn ps ps-final"><title>Paid (final)</title><rect x="516.9" y="10" width="70" height="34" rx="17"/><rect class="ps-ring" x="519.9" y="13" width="64" height="28" rx="14"/><text class="pname" x="531.9" y="32">Paid</text></g>
+</svg>

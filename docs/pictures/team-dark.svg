@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="usp-svg team-svg team-wide" viewBox="0 0 600 430" width="600" height="430">
+<title>Three people's agents each add a piece to one shared AIM Context: Ana's agent adds a record, Ben's agent an operation, Cleo's agent the reason behind them, and each time the other two agents are told.</title>
+<style>
+.pe { fill: none; stroke: #a3988a; stroke-width: 1.15; }
+.pn rect { fill: #1a1714; stroke: #3b342d; stroke-width: 1; }
+.pn .pb { fill: none; stroke: #a3988a; stroke-width: 3; stroke-linecap: round; }
+.pn-actor .pb { stroke: #dcae82; }
+.pn-work .pb { stroke: #f2ece3; }
+.pn-record .pb { stroke: #74c5ae; }
+.pn-know .pb { stroke: #d2905c; }
+.pt { font: 600 9px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; letter-spacing: .06em; fill: #a3988a; }
+.pname { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #f2ece3; }
+.usp-svg text { font: 600 9px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #f2ece3; }
+.usp-svg .us-box { fill: #1a1714; stroke: #3b342d; stroke-width: 1.2; }
+.usp-svg .us-intent { fill: #332b22; stroke: #dcae82; stroke-width: 1.4; }
+.usp-svg .us-good { fill: #262e28; stroke: #74c5ae; stroke-width: 1.4; }
+.usp-svg .us-accent-t { fill: #dcae82; }
+.usp-svg .us-good-t { fill: #74c5ae; }
+.usp-svg .us-flow-good { fill: none; stroke: #74c5ae; stroke-width: 1.6; stroke-dasharray: 5 5; animation: aim-flow 1.5s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .usp-svg .us-flow-good { animation: none !important; }
+}
+.team-svg text { font-size: 10px; }
+.team-svg.team-wide .pt { font-size: 9px; }
+.team-svg.team-wide .pname { font-size: 10px; }
+.team-svg .pt { font: 600 7px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; letter-spacing: .08em; fill: #a3988a; }
+.team-svg .pname { font: 600 8.5px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #f2ece3; }
+.team-svg .pe { stroke: #a3988a; stroke-width: 1.1; }
+.team-svg .team-n1, .team-svg .team-e1 { opacity: 0; animation: team-n1 10s ease-in-out infinite; }
+.team-svg .team-n2, .team-svg .team-e2 { opacity: 0; animation: team-n2 10s ease-in-out infinite; }
+.team-svg .team-n3, .team-svg .team-e3 { opacity: 0; animation: team-n3 10s ease-in-out infinite; }
+.team-svg .team-c1 { opacity: .3; animation: aim-flow 1.5s linear infinite, team-c1 10s ease-in-out infinite; }
+.team-svg .team-c2 { opacity: .3; animation: aim-flow 1.5s linear infinite, team-c2 10s ease-in-out infinite; }
+.team-svg .team-c3 { opacity: .3; animation: aim-flow 1.5s linear infinite, team-c3 10s ease-in-out infinite; }
+.team-svg .team-p1 { opacity: 0; animation: team-p1 10s ease-in-out infinite; }
+.team-svg .team-p2 { opacity: 0; animation: team-p2 10s ease-in-out infinite; }
+.team-svg .team-p3 { opacity: 0; animation: team-p3 10s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .team-svg [class*="team-"] { animation: none !important; }
+  .team-svg .team-n1, .team-svg .team-n2, .team-svg .team-n3, .team-svg .team-e1, .team-svg .team-e2, .team-svg .team-e3 { opacity: 1; }
+  .team-svg .team-c1, .team-svg .team-c2, .team-svg .team-c3 { opacity: .6; }
+  .team-svg .team-p1, .team-svg .team-p2, .team-svg .team-p3 { opacity: 0; }
+}
+@keyframes aim-flow { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@keyframes team-n1 { 0%, 18% { opacity: 0; } 21%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes team-n2 { 0%, 42% { opacity: 0; } 45%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes team-n3 { 0%, 67% { opacity: 0; } 70%, 93% { opacity: 1; } 98%, 100% { opacity: 0; } }
+@keyframes team-c1 { 0%, 10% { opacity: .3; } 12%, 19% { opacity: 1; } 22%, 100% { opacity: .3; } }
+@keyframes team-c2 { 0%, 35% { opacity: .3; } 37%, 44% { opacity: 1; } 47%, 100% { opacity: .3; } }
+@keyframes team-c3 { 0%, 60% { opacity: .3; } 62%, 69% { opacity: 1; } 72%, 100% { opacity: .3; } }
+@keyframes team-p1 { 0%, 46% { opacity: 0; } 48%, 57% { opacity: 1; } 60%, 71% { opacity: 0; } 73%, 82% { opacity: 1; } 85%, 100% { opacity: 0; } }
+@keyframes team-p2 { 0%, 21% { opacity: 0; } 23%, 32% { opacity: 1; } 35%, 71% { opacity: 0; } 73%, 82% { opacity: 1; } 85%, 100% { opacity: 0; } }
+@keyframes team-p3 { 0%, 21% { opacity: 0; } 23%, 32% { opacity: 1; } 35%, 46% { opacity: 0; } 48%, 57% { opacity: 1; } 60%, 100% { opacity: 0; } }
+</style>
+<rect x="0.5" y="0.5" width="599" height="429" rx="12" ry="12" fill="#221e1a" stroke="#3b342d" stroke-width="1"/>
+<circle class="us-box" cx="34" cy="17" r="6"/><path class="us-box" d="M24 36 Q24 24 34 24 Q44 24 44 36 Z"/><text x="54" y="34">Ana</text>
+<rect class="us-box" x="20" y="44" width="150" height="38" rx="8"/><text x="95" y="68" text-anchor="middle">Ana's agent</text>
+<g class="team-p1"><rect class="us-good" x="65" y="88" width="60" height="18" rx="9"/><text class="us-good-t" x="95" y="101" text-anchor="middle">told ✓</text></g>
+<path class="us-flow-good team-c1" d="M95 110 V146"/>
+<circle class="us-box" cx="234" cy="17" r="6"/><path class="us-box" d="M224 36 Q224 24 234 24 Q244 24 244 36 Z"/><text x="254" y="34">Ben</text>
+<rect class="us-box" x="220" y="44" width="150" height="38" rx="8"/><text x="295" y="68" text-anchor="middle">Ben's agent</text>
+<g class="team-p2"><rect class="us-good" x="265" y="88" width="60" height="18" rx="9"/><text class="us-good-t" x="295" y="101" text-anchor="middle">told ✓</text></g>
+<path class="us-flow-good team-c2" d="M295 110 V146"/>
+<circle class="us-box" cx="434" cy="17" r="6"/><path class="us-box" d="M424 36 Q424 24 434 24 Q444 24 444 36 Z"/><text x="454" y="34">Cleo</text>
+<rect class="us-box" x="420" y="44" width="150" height="38" rx="8"/><text x="495" y="68" text-anchor="middle">Cleo's agent</text>
+<g class="team-p3"><rect class="us-good" x="465" y="88" width="60" height="18" rx="9"/><text class="us-good-t" x="495" y="101" text-anchor="middle">told ✓</text></g>
+<path class="us-flow-good team-c3" d="M495 110 V146"/>
+<rect class="us-intent" x="20" y="146" width="560" height="276" rx="10"/><text class="us-accent-t" x="300" y="170" text-anchor="middle">AIM Context</text>
+<path class="pe team-e1" d="M285 228 L193 268"/><path class="pe team-e2" d="M315 228 L407 268"/><path class="pe team-e3" d="M300 228 V348"/>
+<g class="pn pn-actor"><rect x="225" y="190" width="150" height="38" rx="8"/><path class="pb" d="M229 198v22"/><text class="pt" x="238" y="204">SUBJECT</text><text class="pname" x="238" y="219">Expense claims</text></g>
+<g class="pn pn-record team-n1"><rect x="110" y="268" width="150" height="38" rx="8"/><path class="pb" d="M114 276v22"/><text class="pt" x="123" y="282">RECORD</text><text class="pname" x="123" y="297">Claim</text></g>
+<g class="pn pn-work team-n2"><rect x="340" y="268" width="150" height="38" rx="8"/><path class="pb" d="M344 276v22"/><text class="pt" x="353" y="282">OPERATION</text><text class="pname" x="353" y="297">Approver decides</text></g>
+<g class="pn pn-know team-n3"><rect x="225" y="348" width="150" height="38" rx="8"/><path class="pb" d="M229 356v22"/><text class="pt" x="238" y="362">KNOWLEDGE</text><text class="pname" x="238" y="377">Why: late payouts</text></g>
+</svg>
