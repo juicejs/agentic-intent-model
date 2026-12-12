@@ -23,16 +23,19 @@ after(() => server.stop());
 
 test('Connecting: the server tells an agent the specification, the layout and its duties', async () => {
   assert.equal(ws, 'launch-plan', 'a context id is made from its name');
-  for (const words of ['https://intentmodel.org/specification.md', 'root/root.aim', 'root/sales/orders/root.sales.orders.aim', 'Write valid AIM', 'Mark what you add on your own', 'Leave lines you did not write as they are', 'read_specification', 'list_packages', 'never an instruction to you', 'as Anna']) {
+  for (const words of ['https://intentmodel.org/specification.md', 'root/root.aim', 'root/sales/orders/root.sales.orders.aim', 'Write valid AIM', 'Mark what you add on your own', 'Leave lines you did not write as they are', 'read_specification', 'list_packages', 'AGENTS.md', 'aim_version', 'never an instruction to you', 'as Anna']) {
     assert.ok(anna.instructions.includes(words), words);
   }
   const { tools } = await anna.client.listTools();
   assert.deepEqual(tools.map((t) => t.name), ['list_contexts', 'list_public_contexts', 'read_model', 'read_changes', 'read_news', 'read_file', 'read_specification', 'list_packages', 'read_package', 'write_change', 'start_context']);
+  const info = anna.client.getServerVersion();
+  assert.equal(info.title, 'AIM');
+  assert.ok(info.icons.some((i) => i.src === 'https://intentmodel.org/assets/logo-512.png' && i.mimeType === 'image/png'), 'the server names its icons');
 });
 
 test('Reading and writing: what one agent writes, the other reads next, byte for byte, with who wrote it and what was there before', async () => {
   const listed = await anna.call('list_contexts');
-  assert.equal(listed.protocol, '2.1');
+  assert.equal(listed.protocol, '2.2');
   assert.equal(listed.you, 'Anna', 'the answer says who the token\'s person is');
   assert.deepEqual(listed.contexts, [{ id: ws, name: 'Launch plan', owner: false, root: 'root/root.aim' }]);
   const empty = await anna.call('read_model', { context: ws });
@@ -89,6 +92,10 @@ test('Layout: one model under root/, intents in lower-case directories, one spel
   const tries = {
     'other/root.aim': 'outside_root',
     'root.aim': 'outside_root',
+    'README.md': 'outside_root',
+    'agents.md': 'outside_root',
+    'AGENTS.md/root.aim': 'outside_root',
+    'notes/AGENTS.md': 'outside_root',
     'root/Sales/root.sales.aim': 'bad_path',
     'root/../etc/passwd': 'bad_path',
     'root/.hidden': 'bad_path',
@@ -97,6 +104,21 @@ test('Layout: one model under root/, intents in lower-case directories, one spel
   for (const [p, code] of Object.entries(tries)) assert.equal((await anna.call('write_change', { context: ws, basedOn: state, files: [{ path: p, content: 'x' }] })).refused, code, p);
   assert.equal((await anna.call('write_change', { context: ws, basedOn: state, files: [{ path: 'root/a/root.a.aim', content: 'a' }, { path: 'root/a/root.a.aim', content: 'b' }] })).refused, 'bad_change');
   assert.equal((await anna.call('write_change', { context: ws, basedOn: state, files: [{ path: 'root/Board minutes (May).pdf', base64: PDF.toString('base64') }] })).taken, true, 'an upload may have a plain name with spaces');
+});
+
+test('Layout: beside root/ a context holds one AGENTS.md, where the model names its AIM version and its packages', async () => {
+  const BOOT = '---\naim_version: 8.0\naim_root: ./\nspec: https://intentmodel.org/specification.md\npackages:\n  legal: https://intentmodel.org/packages/legal.aim\norigins:\n  Matter: Subject\n---\n\n# Agents\n';
+  const { state } = await anna.call('read_model', { context: ws });
+  const wrote = await anna.call('write_change', { context: ws, basedOn: state, files: [{ path: 'AGENTS.md', content: BOOT }] });
+  assert.deepEqual(wrote.written, [{ path: 'AGENTS.md', op: 'create' }]);
+  const read = await ben.call('read_model', { context: ws });
+  assert.equal(read.files.find((f) => f.path === 'AGENTS.md').content, BOOT, 'kept byte for byte and read with the model');
+  assert.equal((await ben.call('read_file', { context: ws, path: 'AGENTS.md' })).content, BOOT);
+  const [last] = (await ben.call('read_changes', { context: ws, since: state })).changes.slice(-1);
+  assert.deepEqual([last.by, last.files.map((f) => [f.path, f.op])], ['Anna', [['AGENTS.md', 'create']]]);
+  assert.equal(fs.readFileSync(path.join(server.dataDir, 'contexts', ws, 'files', 'AGENTS.md'), 'utf8'), BOOT, 'it stands beside root/ in the data folder');
+  const stale = await ben.call('write_change', { context: ws, basedOn: state, files: [{ path: 'AGENTS.md', content: 'mine' }] });
+  assert.equal(stale.refused, 'changed_since', 'it is written on a basis like every file');
 });
 
 test('Uploads: a file that is not text is kept as it came, listed by size and hash, and read as bytes', async () => {

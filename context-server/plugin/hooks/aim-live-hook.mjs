@@ -23,7 +23,10 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 const env = process.env;
-const URL_ = env.AIM_URL || env.CLAUDE_PLUGIN_OPTION_CONTEXT_SERVER || env.CLAUDE_PLUGIN_OPTION_CONTEXTSERVER || '';
+// Claude Code exports only the options a user actually set, never an option's default, so a person who set just
+// the token gives the hooks no server address. This is the default plugin.json declares for context_server.
+const DEFAULT_SERVER = 'https://intentmodel.org/mcp';
+const URL_ = env.AIM_URL || env.CLAUDE_PLUGIN_OPTION_CONTEXT_SERVER || env.CLAUDE_PLUGIN_OPTION_CONTEXTSERVER || DEFAULT_SERVER;
 const TOKEN = env.AIM_TOKEN || env.CLAUDE_PLUGIN_OPTION_CONTEXT_TOKEN || env.CLAUDE_PLUGIN_OPTION_CONTEXTTOKEN || '';
 const OWN_CALL = /(?:^|__)(read_model|read_changes|read_file|read_news|write_change)$/;
 const MAX_CONTEXTS = 5;

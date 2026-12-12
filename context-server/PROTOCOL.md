@@ -1,4 +1,4 @@
-# The AIM context server protocol, version 2.1
+# The AIM context server protocol, version 2.2
 
 A context server serves and manages AIM Contexts, each one an [AIM](https://intentmodel.org/specification.md) model, to people's agents over [MCP](https://modelcontextprotocol.io), so that several people and their agents read and write one model together, live. This document says what every context server does, so that an agent written against one works against any. intentmodel.org hosts version 2 of it at `https://intentmodel.org/mcp`, with Amy keeping the contexts behind it; the server beside this document ([README.md](README.md)) is the reference implementation, open source.
 
@@ -24,12 +24,13 @@ How people are let in, and how tokens are made, is the host's own (an admin comm
 
 A context's model stands under one root directory, `root/`. Its root intent is `root/root.aim`. Each intent under it has a directory of its own, named by the namespace segment it adds: `root.sales` is `root/sales/root.sales.aim`, and its child `root.sales.orders` is `root/sales/orders/root.sales.orders.aim`. An intent's facet and entries files stand beside its file.
 
-- A path is relative, with forward slashes, and its first segment is `root`. A file outside `root/` is refused (`outside_root`).
+- A path is relative, with forward slashes, and its first segment is `root`. A file outside `root/` is refused (`outside_root`), but for the one below.
+- Beside `root/` a context MAY hold one file, `AGENTS.md`, spelled so: the model's bootstrap as the specification has it (§16 there). Its frontmatter names the AIM version the model is written in (`aim_version`), the root of the model (`aim_root: ./`), and the packages the model uses (`packages:`, with `origins:`, `aliases:` and `models:` where the specification calls for them). So a model says the same about itself in a context as in a repository. A server keeps this file as it keeps every other, and reads nothing from it.
 - An `.aim` file's directories are lower-case namespace segments (`a-z`, `0-9`, `_`).
 - Files that are not AIM (uploads: a PDF, an image, a spreadsheet the model refers to) MAY stand in any directory under `root/`.
 - No two files differ only in capitals.
 
-A new context MAY be empty. Its first writer writes `root/root.aim`.
+A new context MAY be empty. Its first writer writes `root/root.aim`, and `AGENTS.md` once the model uses a package.
 
 ## 4. State
 
@@ -41,7 +42,7 @@ A server offers these MCP tools over streamable HTTP. Each answer is one JSON ob
 
 | Tool | Arguments | Answer |
 |---|---|---|
-| `list_contexts` | none | `protocol` ("2.1"), `you` (the name of the token's person), `contexts`: `[{ id, name, owner, public?, root }]`, `specification` |
+| `list_contexts` | none | `protocol` ("2.2"), `you` (the name of the token's person), `contexts`: `[{ id, name, owner, public?, root }]`, `specification` |
 | `list_public_contexts` | `query?` | `contexts`: `[{ id, name, publicSince, changedAt, root }]`, where `root` is the text of `root/root.aim` or null. `query` keeps those whose name or root file holds it, in any case. |
 | `read_model` | `context` | `about`, `context` `{ id, name, public? }`, `specification`, `state`, `files`: `[{ path, size, sha256, text, content? }]`. A text file's `content` is its text byte for byte; a file that is not text, or is very large, has no `content` and a `note`. |
 | `read_changes` | `context`, `since` | `since`, `state`, `changes`: `[{ id, state, at, by, files: [{ path, op, content?, before? }] }]`, in order. `op` is `create`, `modify` or `delete`; `before` is what the file held before the change (text files). |
@@ -80,7 +81,7 @@ How the news reaches an agent in the middle of its work is its client's part: a 
 
 ### 5.2 The specification and the packages
 
-An agent that writes to a context must follow the specification, and a model may declare packages. A server hands over both, so that an agent has them through the same connection, and so that a team's server can keep the version its contexts are written in.
+An agent that writes to a context must follow the specification, and a model may declare packages, in its `AGENTS.md` (§3). A server hands over both, so that an agent has them through the same connection, and so that a team's server can keep the version its contexts are written in.
 
 - `read_specification` gives the core specification. With `document` it gives a further document the specification names, by its relative path; a path that does not match the pattern above is refused `bad_document`, and one the source does not have, `no_such_document`.
 - `list_packages` gives the package index, and `read_package` one package's file, found through the index entry whose `aim` is the `name`. An unknown name is refused `no_such_package`.
@@ -122,7 +123,9 @@ Files go out as data, never as pages: text as `text/plain`, everything else unde
 
 ## 8. Versions
 
-This is version 2.1. A server says its version in `list_contexts` (`protocol`). A later version adds, under the same first number; anything it would change or remove takes a new first number. An agent written against version 2 works against 2.1 unchanged.
+This is version 2.2. A server says its version in `list_contexts` (`protocol`). A later version adds, under the same first number; anything it would change or remove takes a new first number. An agent written against version 2 works against 2.2 unchanged.
+
+- **Version 2.2** lets a context hold one `AGENTS.md` beside `root/` (§3), where the model names its AIM version and its packages.
 
 - **Version 2.1** adds `read_news` and the sessions' places (§5.1), `you` in `list_contexts`, an `id` on every change, and `read_specification`, `list_packages` and `read_package` (§5.2), with the refusals `bad_document`, `no_such_document`, `no_such_package` and `not_available`.
 - **Version 2** calls what a server keeps a *context*: `list_contexts`, `list_public_contexts`, `start_context`, and the argument `context`.

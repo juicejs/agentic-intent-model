@@ -1,7 +1,8 @@
 {
   "name": "aim-context",
   "displayName": "AIM Context",
-  "version": "0.2.0",
+  "icon": "./logo.png",
+  "version": "0.2.2",
   "description": "Connects your agent to your team's AIM Contexts and tells it, while it works, what other people changed in them.",
   "author": { "name": "Juice d.o.o.", "url": "https://juice.com.hr" },
   "homepage": "https://intentmodel.org/context-server/",
@@ -25,7 +26,7 @@
     }
   },
   "mcpServers": {
-    "context": {
+    "AIM": {
       "type": "http",
       "url": "${user_config.context_server}",
       "headers": { "Authorization": "Bearer ${user_config.context_token}" }

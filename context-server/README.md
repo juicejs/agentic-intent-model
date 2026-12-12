@@ -58,6 +58,8 @@ Any other agent: an MCP server over streamable HTTP at `http(s)://<host>/mcp`, s
 
 An agent gets the specification and the packages from the server too, with no web access of its own: `read_specification` (and, with `document`, the `reference/` and `guides/` documents it names), `list_packages` and `read_package`. Each answer says when the server got its copy (`asOf`). The server fetches them from the base of `INTENTMODEL_SPEC_URL`, keeps each for an hour, and keeps the last copy in `library/` in the data folder, which it serves when the source cannot be reached. With `INTENTMODEL_SPEC_DIR` it serves a folder of your own instead.
 
+A model says which AIM version it is written in and which packages it uses in one file beside `root/`, `AGENTS.md`, as it would in a repository (`aim_version`, `aim_root: ./`, `packages:`). An agent reads it with the model and writes it when the model first uses a package. The server keeps it like any other file and reads nothing from it.
+
 ## Tell a running agent
 
 A change is in the context at once, but an agent works from what it read, and nobody tells it that someone else has written since. The `aim-context` plugin does. After each tool call of the agent it asks the server what changed since that session was last told (`read_news`), and when someone else changed something, hands the agent a note in the middle of its work:

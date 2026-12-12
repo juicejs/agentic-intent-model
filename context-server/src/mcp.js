@@ -3,7 +3,7 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { Refusal, ROOT_DIR, ROOT_FILE } from './paths.js';
+import { Refusal, ROOT_DIR, ROOT_FILE, AGENTS_FILE } from './paths.js';
 import { MAX_FILES, PROTOCOL } from './surface.js';
 
 export function instructions({ person, specUrl, maxFileBytes }) {
@@ -13,13 +13,15 @@ export function instructions({ person, specUrl, maxFileBytes }) {
 It keeps the files, serves them to everyone who reaches the context, records whose agent wrote each change and what each file held before, and refuses a write that would silently overwrite someone else's newer change. Nothing else: it does not check, correct or interpret what is written, and calls no model.
 
 ## The AIM work is yours
-- read_specification gives you the specification (${specUrl}) here: read it before your first write. The further documents it names come the same way, with \`document\`. A model that declares packages needs them: list_packages names them and read_package gives each.
+- read_specification gives you the specification (${specUrl}) here: read it before your first write. The further documents it names come the same way, with \`document\`. A model declares its packages in the context's ${AGENTS_FILE} (below) and needs them: list_packages names them and read_package gives each.
 - Write valid AIM. Nothing checks it for you: a file that is not valid AIM is kept as you wrote it.
 - Mark what you add on your own, as the specification says, so a person can confirm it.
 - Leave lines you did not write as they are.
 
 ## How a context is laid out
-One model per context, under the root intent \`${ROOT_DIR}\`, whose file is \`${ROOT_FILE}\`. Each intent under it has a directory of its own, named by the segment its namespace adds: \`${ROOT_DIR}.sales\` is \`${ROOT_DIR}/sales/${ROOT_DIR}.sales.aim\`, its facet and entries files stand beside it, and its child \`${ROOT_DIR}.sales.orders\` is \`${ROOT_DIR}/sales/orders/${ROOT_DIR}.sales.orders.aim\`. A file outside \`${ROOT_DIR}/\` belongs to no context and is refused: another model takes another context (start_context). A new context is empty; write its root file first.
+One model per context, under the root intent \`${ROOT_DIR}\`, whose file is \`${ROOT_FILE}\`. Each intent under it has a directory of its own, named by the segment its namespace adds: \`${ROOT_DIR}.sales\` is \`${ROOT_DIR}/sales/${ROOT_DIR}.sales.aim\`, its facet and entries files stand beside it, and its child \`${ROOT_DIR}.sales.orders\` is \`${ROOT_DIR}/sales/orders/${ROOT_DIR}.sales.orders.aim\`. A new context is empty; write its root file first.
+
+Beside \`${ROOT_DIR}/\` a context may hold one more file, \`${AGENTS_FILE}\`: the model's bootstrap as the specification has it, whose frontmatter names the AIM version the model is written in (\`aim_version\`), with \`aim_root: ./\`, and the packages it uses (\`packages:\`, with \`origins:\` where a package may be out of reach). Read it before you read the model, and write it when the model first uses a package. Any other file outside \`${ROOT_DIR}/\` belongs to no context and is refused: another model takes another context (start_context).
 
 Files that are not AIM (a PDF, an image, a spreadsheet the model refers to) may stand beside it, up to ${maxFileBytes} bytes each. read_model lists them by size and hash; read_file gives their bytes in base64, and write_change takes them as base64.
 
@@ -95,7 +97,7 @@ export const TOOLS = [
   },
   {
     name: 'write_change',
-    description: `Write one change to a context: one or more files created, replaced or removed, taken whole or not at all and kept exactly as written. Name the state you based it on; if a file you touch changed since, the whole write is refused and says what changed — nothing is merged. Paths stand under ${ROOT_DIR}/. At most ${MAX_FILES} files.`,
+    description: `Write one change to a context: one or more files created, replaced or removed, taken whole or not at all and kept exactly as written. Name the state you based it on; if a file you touch changed since, the whole write is refused and says what changed — nothing is merged. Paths stand under ${ROOT_DIR}/, but for the context's ${AGENTS_FILE}. At most ${MAX_FILES} files.`,
     inputSchema: {
       type: 'object',
       properties: {
@@ -161,9 +163,16 @@ export async function dispatch(surface, person, name, args = {}) {
 
 const answer = (data, isError = false) => ({ content: [{ type: 'text', text: JSON.stringify(data, null, 2) }], ...(isError ? { isError: true } : {}) });
 
+// The mark of AIM Context, served by intentmodel.org (the same product), for clients that show a server's icon.
+const ICONS = [
+  { src: 'https://intentmodel.org/assets/logo-512.png', mimeType: 'image/png', sizes: ['512x512'] },
+  { src: 'https://intentmodel.org/assets/logo-64.png', mimeType: 'image/png', sizes: ['64x64'] },
+  { src: 'https://intentmodel.org/assets/favicon.svg', mimeType: 'image/svg+xml', sizes: ['any'] },
+];
+
 // Answer one MCP request (already authenticated, body already read).
 export async function handleMcp(req, res, body, { surface, person, specUrl, maxFileBytes, version }) {
-  const server = new Server({ name: 'aim-context-server', version }, { capabilities: { tools: {} }, instructions: instructions({ person, specUrl, maxFileBytes }) });
+  const server = new Server({ name: 'aim-context-server', title: 'AIM', icons: ICONS, version }, { capabilities: { tools: {} }, instructions: instructions({ person, specUrl, maxFileBytes }) });
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     try {
