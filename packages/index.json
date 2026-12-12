@@ -1,13 +1,22 @@
 {
-  "aim_version": "8.0",
+  "aim_version": "8.1",
   "packages": [
     {
       "aim": "systems",
-      "version": "1.0",
-      "tier": "extension",
+      "version": "1.1",
       "file": "systems.aim",
       "includes": [],
-      "summary": "Connect any model to external systems and abstract capabilities (Service, Capability, kind: mapping).",
+      "summary": "Connect any model to external systems and abstract capabilities (Service, Capability, kind: mapping, Routing on Event).",
+      "names": {
+        "facets": {}
+      },
+      "extensions": {
+        "facets": [
+          "Service",
+          "Capability"
+        ],
+        "verbs": []
+      },
       "facets": {
         "Service": null,
         "Capability": null
@@ -17,24 +26,55 @@
     {
       "aim": "software",
       "version": "1.0",
-      "tier": "extension",
       "file": "software.aim",
-      "includes": ["systems"],
+      "includes": [
+        "systems"
+      ],
       "summary": "Software applications, interactive UI views, and visual design tokens (Software, View, Style).",
+      "names": {
+        "facets": {}
+      },
+      "extensions": {
+        "facets": [
+          "Software",
+          "View",
+          "Style"
+        ],
+        "verbs": [
+          "exposes",
+          "navigates",
+          "accesses"
+        ]
+      },
       "facets": {
         "Software": null,
         "View": null,
         "Style": null
       },
-      "verbs": ["exposes", "navigates", "accesses"]
+      "verbs": [
+        "exposes",
+        "navigates",
+        "accesses"
+      ]
     },
     {
       "aim": "aerospace",
       "version": "1.0",
-      "tier": "domain",
       "file": "aerospace.aim",
       "includes": [],
       "summary": "Spaceflight and mission operations: missions, directives, telemetry streams, and flight procedures.",
+      "names": {
+        "facets": {
+          "Mission": "Subject",
+          "Directive": "Knowledge",
+          "Telemetry": "Record",
+          "FlightProcedure": "Process"
+        }
+      },
+      "extensions": {
+        "facets": [],
+        "verbs": []
+      },
       "facets": {
         "Mission": "Subject",
         "Directive": "Knowledge",
@@ -46,10 +86,22 @@
     {
       "aim": "healthcare",
       "version": "1.0",
-      "tier": "domain",
       "file": "healthcare.aim",
       "includes": [],
       "summary": "Clinical episodes, patient records, clinical guidelines, care pathways, and clinical reports.",
+      "names": {
+        "facets": {
+          "CareCase": "Subject",
+          "PatientRecord": "Record",
+          "ClinicalGuideline": "Knowledge",
+          "CarePathway": "Process",
+          "ClinicalReport": "Result"
+        }
+      },
+      "extensions": {
+        "facets": [],
+        "verbs": []
+      },
       "facets": {
         "CareCase": "Subject",
         "PatientRecord": "Record",
@@ -62,10 +114,22 @@
     {
       "aim": "legal",
       "version": "1.0",
-      "tier": "domain",
       "file": "legal.aim",
       "includes": [],
       "summary": "Legal matters, immutable documentary evidence, statutes and regulations, court filings, and statutory deadlines.",
+      "names": {
+        "facets": {
+          "Matter": "Subject",
+          "Evidence": "Record",
+          "Regulation": "Knowledge",
+          "Filing": "Result",
+          "CourtDeadline": "Trigger"
+        }
+      },
+      "extensions": {
+        "facets": [],
+        "verbs": []
+      },
       "facets": {
         "Matter": "Subject",
         "Evidence": "Record",
@@ -78,10 +142,22 @@
     {
       "aim": "work",
       "version": "1.0",
-      "tier": "domain",
       "file": "work.aim",
       "includes": [],
       "summary": "Time-bound projects, meetings, decisions, tracked tasks, and deliverables.",
+      "names": {
+        "facets": {
+          "Project": "Subject",
+          "Task": "Record",
+          "Meeting": "Record",
+          "Decision": "Record",
+          "Deliverable": "Result"
+        }
+      },
+      "extensions": {
+        "facets": [],
+        "verbs": []
+      },
       "facets": {
         "Project": "Subject",
         "Task": "Record",

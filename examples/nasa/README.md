@@ -1,6 +1,6 @@
-# Example: NASA — an Artemis mission from formulation to flight (AIM 8.0)
+# Example: NASA — an Artemis mission from formulation to flight (AIM 8.1)
 
-One organisation, real in its shape, written as one connected tree in **AIM v8.0** combining Core facets with the [`aerospace`](../../packages/aerospace.aim) domain package (`Mission`, `Directive`, `Telemetry`) and the official [`software`](../../packages/software.aim) extension package (including [`systems`](../../packages/systems.aim): `Software`, `View`, `Style`, `Service`, `Capability`, `kind: mapping`): NASA at the root, a directorate that decides, three centers that build and fly, Artemis III as a `Mission` holding three processes, mission control as `Software` with parts, and the Deep Space Network described at JPL and consumed by mission control as a `Service`.
+One organisation, real in its shape, written as one connected tree in **AIM v8.1** combining Core facets with the [`aerospace`](../../packages/aerospace.aim) domain package (`Mission`, `Directive`, `Telemetry`) and the official [`software`](../../packages/software.aim) extension package (including [`systems`](../../packages/systems.aim): `Software`, `View`, `Style`, `Service`, `Capability`, `kind: mapping`): NASA at the root, a directorate that decides, three centers that build and fly, Artemis III as a `Mission` holding three processes, mission control as `Software` with parts, and the Deep Space Network described at JPL and consumed by mission control as a `Service`.
 
 > Originally authored against AIM 6.3 (`proposals/6.3-four-facets.md`) and migrated to **AIM 8.0** to demonstrate multi-package modelling (`aerospace` + `software`) with safe fallback to Core via `origins:` in [`AGENTS.md`](./AGENTS.md).
 

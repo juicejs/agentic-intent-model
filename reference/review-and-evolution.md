@@ -1,6 +1,6 @@
 # AIM Review, Supplied Material, and Evolution (Normative Reference)
 
-Normative details for AIM v8.0 handoff of supplied material and JSON row profiles (§7), bindings and Level-3 graph-diff review including stated-row review (§12), graph-preserving evolution transforms and 7.0/8.0 migration (§14), and reverse encoding from existing artifacts or testimony (§15). Load this module during review, handoff, migration, or reverse capture. Core summary lives in `specification.md` (§7, §12, §14, §15).
+Normative details for AIM v8.1 handoff of supplied material and JSON row profiles (§7), bindings and Level-3 graph-diff review including stated-row review (§12), graph-preserving evolution transforms and 7.0/8.0 migration (§14), and reverse encoding from existing artifacts or testimony (§15). Load this module during review, handoff, migration, or reverse capture. Core summary lives in `specification.md` (§7, §12, §14, §15).
 
 ## Dependencies, supplied material, and JSON row profile (§7)
 
@@ -175,13 +175,13 @@ The rewrite changes no resolved node and no edge. It is shown to the owner like 
 **Adopting 8.0.** AIM 8.0 is a breaking revision. The new rules apply when the owner declares `aim_version: 8.0` in `AGENTS.md`:
 
 1. **Required `nature:`.** Every intent MUST declare `nature:`. Intents that previously omitted `nature:` receive `nature: subject` (or a specific Core/package facet type chosen by the owner).
-2. **Packages in `AGENTS.md`.** Projects using `Service` or `Capability` declare `systems` under `packages:` in `AGENTS.md`; projects using `Software`, `View`, or `Style` declare `software` (which includes `systems`). Projects using `Project` migrate to `Subject` or load the `work` package (`Project` with `Origin: Subject`).
+2. **Packages in `AGENTS.md`.** Projects using `Service`, `Capability` or an Event's `### Routing` declare `systems` under `packages:` in `AGENTS.md`; projects using `Software`, `View`, or `Style` declare `software` (which includes `systems`). Projects using `Project` migrate to `Subject` or load the `work` package (`Project` with `Origin: Subject`).
 3. **One origin per intent.** Any 7.0 intent that combined top-level `## Role` and `## Schema` separates its stored data into a `## Record:` facet inside the intent (or a sibling child intent).
 4. **Deprecated `Output`.** `Output` remains accepted as a deprecated spelling of `Result` (§4.0) and may be migrated automatically on open.
 
 **Adopting 7.0.** *(Retained for 6.6 → 7.0 upgrades; see `reference/versions.md`.)* The 7.0 rules apply when `aim_version: 7.0` or higher is declared: a tool previews Record blocks named `Rows`/`Period`/`Replaces`/`Complete`, `duration`/`position` fields, `(should)`/`over` requirements, `record`/`subject`/`models` frontmatter keys, `{#name}`/`at ...` anchors, newly inherited Knowledge background, and supplied-row validation before upgrading.
 
-**Graph-diffs.** Transforms yield graph-diffs of nodes, addresses, edges and bindings, with computable impact sets. A valid transform preserves the explicit edges and what nodes inherit without one (background Knowledge, and when `software` is loaded a View's or `document` Result's effective Style), and introduces no attributable hard error, orphan, shadow or duplicate.
+**Graph-diffs.** Transforms yield graph-diffs of nodes, addresses, edges, relations and bindings, with computable impact sets. A valid transform preserves explicit edges, written relations and their trailers, and what nodes inherit without one (background Knowledge, and when `software` is loaded a View's or `document` Result's effective Style), and introduces no attributable hard error, orphan, shadow or duplicate.
 
 **Change record.** A change record MAY preserve this delta under `/aim/work/` for realization handoff. It is non-authoritative, point-in-time, archived after application. On disagreement `.aim` wins and review falls back to full graph-diff. Its format is not specified.
 

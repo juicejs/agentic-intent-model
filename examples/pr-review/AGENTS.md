@@ -1,12 +1,12 @@
 ---
-aim_version: 8.0
+aim_version: 8.1
 aim_root: ./aim/
 spec: https://intentmodel.org/specification.md
 ---
 
 # Agents
 
-This context defines a **Pull Request Review** agent skill in AIM v8.0 Core — no packages required.
+This context defines a **Pull Request Review** agent skill in AIM v8.1 Core — no packages required.
 
 - Read the specification first: <https://intentmodel.org/specification.md>
 - Authoritative skill model: [`aim/pr_review/pr_review.aim`](./aim/pr_review/pr_review.aim)

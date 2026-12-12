@@ -1,8 +1,7 @@
 ---
 aim: systems
 kind: package
-version: 1.0
-tier: extension
+version: 1.1
 ---
 
 # Systems Package
@@ -19,6 +18,7 @@ Official AIM extension package for connecting a model to external systems and ab
 - `Process` — declares `invokes` → `Capability` (no derived `triggered-by` inverse).
 - `Result` — declares `invokes` → `Capability` (no derived `triggered-by` inverse).
 - `Intent` (`## Dependencies`) — adds `### Requires` listing `<Capability> as <Alias>` declarations resolved by `kind: mapping` or `### Bindings`.
+- `Event` — adds `### Routing` (optional, list): how a system delivers the event, as property bullets such as `Channel: claims.approved` and `Durable: true`. It states delivery only: it declares no edge and changes nothing about who emits the Event or who waits on it.
 
 ## Facet: Service
 

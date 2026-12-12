@@ -1,18 +1,18 @@
 ---
-aim_version: 8.0
+aim_version: 8.1
 aim_root: ./aim/
 spec: https://intentmodel.org/specification.md
 ---
 
 # Agents
 
-This project uses the **Agentic Intent Model (AIM) v8.0** to specify its intent. Read this file before doing any work — it is the cold-start entry point for every AI agent that enters the project.
+This project uses the **Agentic Intent Model (AIM) v8.1** to specify its intent. Read this file before doing any work — it is the cold-start entry point for every AI agent that enters the project.
 
 ## How to read this project
 
 - **Behavioral truth lives in `.aim` files** under `/aim/`. These are the only files that define what the system is supposed to do.
 - **Each `.aim` file is a projection of a node-and-edge graph.** Headings are nodes (`## Operation: CreateTask`); cross-references are typed edges written as `[verb](aim:<address>)` — a Process `mutates` a Record and `emits` an Event, an actor `produces` a Result, and so on. Non-actor entry points (cron, deadlines, webhooks, external systems) are `## Trigger:` nodes that `triggers` an Operation or Process. Tooling derives the graph by collecting these edges; nothing maintains a separate graph file.
-- **Domain-neutral Core + packages.** AIM 8 Core defines **11 domain-neutral facets** (`Subject`, `Record`, `Operation`, `Process`, `Persona`, `Event`, `Trigger`, `State`, `Knowledge`, `Organisation`, `Result`) and **13 domain-neutral edge verbs**. Projects load domain packages (`legal`, `aerospace`, `work`, `healthcare`) and official extension packages (`systems` for `Service`/`Capability`/`kind: mapping`; `software` for `Software`/`View`/`Style`, automatically including `systems`) by declaring `packages:` in `AGENTS.md` frontmatter and caching them under `/aim/specs/packages/`.
+- **Domain-neutral Core + packages.** AIM 8 Core defines **11 domain-neutral facets** (`Subject`, `Record`, `Operation`, `Process`, `Persona`, `Event`, `Trigger`, `State`, `Knowledge`, `Organisation`, `Result`), **13 domain-neutral edge verbs**, and **6 Core relations** (`responsible-for`, `acts-for`, `member-of`, `about`, `same-as`, `related-to`). Projects load domain catalog packages (`legal`, `aerospace`, `work`, `healthcare`) and official packages (`systems` for `Service`/`Capability`/`kind: mapping`; `software` for `Software`/`View`/`Style`, automatically including `systems`) by declaring `packages:` in `AGENTS.md` frontmatter and caching them under `/aim/specs/packages/`.
 - **Every intent declares `nature:` and one origin.** Every `kind: intent` file requires `nature:` (for example `nature: subject`, `nature: organisation`, `nature: matter`). Actors (`Persona`/`Organisation`) and stored data (`Record`) always stay separate facets.
 - **The AIM specification** is the slim, fast-load Core grammar reference (~11k tokens). Read it before parsing or writing any `.aim` file (and load on-demand normative modules from `reference/values-and-checks.md`, `reference/process-semantics.md`, `reference/entries.md`, or `reference/review-and-evolution.md` only when your task uses those features):
   1. Try the local cache first: `/aim/specs/spec.md`

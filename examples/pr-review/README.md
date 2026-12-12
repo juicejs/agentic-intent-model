@@ -1,6 +1,6 @@
 # Pull Request Review (Agent Skill)
 
-A common AI agent skill — **reviewing a pull request** — written in pure **AIM v8.0 Core** instead of a 180-line prose `SKILL.md`.
+A common AI agent skill — **reviewing a pull request** — written in pure **AIM v8.1 Core** instead of a 180-line prose `SKILL.md`.
 
 ## Why write an agent skill in AIM instead of prose?
 

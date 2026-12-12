@@ -2,14 +2,13 @@
 aim: software
 kind: package
 version: 1.0
-tier: extension
 includes:
   - systems
 ---
 
 # Software Package
 
-Official AIM extension package for software applications, interactive UI views, and visual design tokens. Automatically includes `systems` (`Service`, `Capability`, `kind: mapping`, `### Requires`).
+Official AIM extension package for software applications, interactive UI views, and visual design tokens. Automatically includes `systems` (`Service`, `Capability`, `kind: mapping`, `### Requires`, `### Routing` on `Event`).
 
 ## Verb: exposes
 

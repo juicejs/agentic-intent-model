@@ -1,6 +1,6 @@
 # AIM Entries Grammar (Normative Reference)
 
-Normative specification for AIM v8.0 `kind: entries` files — structured collections of Record rows written in AIM with line-level provenance, AI proposal marks, multi-language texts, file fingerprints, and in-text anchors. Load this module when reading, authoring, or validating `.entries.aim` files. Core summary lives in `specification.md` (§6).
+Normative specification for AIM v8.1 `kind: entries` files — structured collections of Record rows written in AIM with line-level provenance, AI proposal marks, multi-language texts, file fingerprints, and in-text anchors. Load this module when reading, authoring, or validating `.entries.aim` files. Core summary lives in `specification.md` (§6).
 
 A Record defines a shape. An Entries file holds rows of that shape, written in AIM: the entries of a diary and the people it names, a meeting with its decisions and actions, the accounts of a historical event. A person writes an entry and its links by hand, and a tool validates and follows the same source.
 

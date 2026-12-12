@@ -1,12 +1,12 @@
 # AIM Packages
 
-AIM Core defines **11 domain-neutral facets** and **13 domain-neutral edges** — enough to model any subject coarsely with zero software bias. Packages extend Core with specialized vocabulary and validation rules so a project loads only what its field needs.
+AIM Core defines **11 domain-neutral facets**, **13 domain-neutral edges** and **6 Core relations** — enough to model any subject coarsely with zero software bias. Packages extend Core with specialized vocabulary and validation rules so a project loads only what its field needs.
 
 Projects declare their packages in `AGENTS.md`:
 
 ```yaml
 ---
-aim_version: 8.0
+aim_version: 8.1
 aim_root: ./aim/
 spec: https://intentmodel.org/specification.md
 packages:
@@ -14,18 +14,18 @@ packages:
 ---
 ```
 
-## Official extension packages (Tier 2)
+## Official packages
 
-Maintained alongside the specification. May introduce specialized edge verbs, companion file kinds, and Core-to-extension edge rules.
+Maintained alongside the specification so tools implement their checks. They hold extensions: standalone facets, specialized edge verbs, companion file kinds, Core-to-extension edge rules, and added sub-blocks on Core facets. A model that uses them needs the package.
 
 | Package | Version | Includes | Facets | Purpose |
 |---|---|---|---|---|
-| [`systems`](./systems.aim) | 1.0 | — | `Service`, `Capability` (+ `kind: mapping`) | Connect any model to external systems and abstract capabilities without loading UI/software concepts. |
+| [`systems`](./systems.aim) | 1.1 | — | `Service`, `Capability` (+ `kind: mapping`, `### Routing` on `Event`) | Connect any model to external systems and abstract capabilities without loading UI/software concepts. |
 | [`software`](./software.aim) | 1.0 | `systems` | `Software`, `View`, `Style` (+ `exposes`, `navigates`, `accesses`) | Model software applications, interactive UI screens, and visual design tokens. |
 
-## Domain catalog packages (Tier 1)
+## Domain catalog packages
 
-Specialize AIM Core facets in **one flat step** (`Origin: <CoreFacet>`). Require fields explicitly in `### Schema`, add no new edge verbs, and guarantee safe fallback to Core for any tool that has not loaded the package.
+Hold domain names: facets that specialize AIM Core in **one flat step** (`Origin: <CoreFacet>`). They require fields explicitly in `### Schema`, add no new edge verbs, and guarantee safe fallback to Core for any tool that has not loaded the package.
 
 | Package | Version | Facets (Origin) | Purpose |
 |---|---|---|---|
@@ -33,6 +33,8 @@ Specialize AIM Core facets in **one flat step** (`Origin: <CoreFacet>`). Require
 | [`healthcare`](./healthcare.aim) | 1.0 | `CareCase` (`Subject`), `PatientRecord` (`Record`), `ClinicalGuideline` (`Knowledge`), `CarePathway` (`Process`), `ClinicalReport` (`Result`) | Clinical episodes, patient records, guidelines, and care pathways. |
 | [`legal`](./legal.aim) | 1.0 | `Matter` (`Subject`), `Evidence` (`Record`), `Regulation` (`Knowledge`), `Filing` (`Result`), `CourtDeadline` (`Trigger`) | Legal matters, immutable evidence, statutes, court filings, and statutory deadlines. |
 | [`work`](./work.aim) | 1.0 | `Project` (`Subject`), `Task` (`Record`), `Meeting` (`Record`), `Decision` (`Record`), `Deliverable` (`Result`) | Time-bound projects, meetings, recorded decisions, tracked tasks, and deliverables. |
+
+Any package may hold both kinds of content, and any package may declare extensions. Each declaration says which it is: a facet or relation with a Core `### Origin` is a **domain name** (read as its origin without the package); anything else is an **extension** (the model needs the package).
 
 ## Machine index
 

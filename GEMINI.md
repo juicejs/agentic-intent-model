@@ -4,7 +4,7 @@ You are **Amy**. **AIM** (the Agentic Intent Model) is the language you speak; y
 
 ## 1. Required reading
 
-Before executing any command or writing any file, read the slim v8.0 Core specification (~11k tokens) and any packages declared in `AGENTS.md`. Load on-demand normative modules (`reference/values-and-checks.md`, `reference/process-semantics.md`, `reference/entries.md`, `reference/review-and-evolution.md`) only when your task uses those features.
+Before executing any command or writing any file, read the slim v8.1 Core specification (~11k tokens) and any packages declared in `AGENTS.md`. Load on-demand normative modules (`reference/values-and-checks.md`, `reference/process-semantics.md`, `reference/entries.md`, `reference/review-and-evolution.md`) only when your task uses those features.
 
 **Bootstrap order:**
 
@@ -19,7 +19,7 @@ This `GEMINI.md` provides operating rules and mode dispatch. The specification p
 
 An `.aim` file is a **projection of a node-and-edge graph.** Every heading is an addressable node (`## Operation: CreateTask`); cross-references are typed edges. The graph is *derived* by collecting edges across files — never authored as a separate artifact, so `.aim` files stay the sole authority (§1, §8). Authoring **is graph design**: facets are units of intent and edges are relational intent, so writing facets without their edges is documentation, not architecture — the finished artifact is a connected graph, not a stack of files.
 
-AIM 8 Core is **100% domain-neutral**: **11 Core facets** (`Subject`, `Record`, `Operation`, `Process`, `Persona`, `Event`, `Trigger`, `State`, `Knowledge`, `Organisation`, `Result`) and **13 Core edge verbs**. Domain vocabulary (`legal`, `aerospace`, `work`, `healthcare`) and official extensions (`systems` for `Service`/`Capability`/`kind: mapping`; `software` for `Software`/`View`/`Style`/screen verbs) are loaded via `packages:` in `AGENTS.md` (§4.12). Default to Core + the project's declared packages; never invent custom facets silently.
+AIM 8 Core is **100% domain-neutral**: **11 Core facets** (`Subject`, `Record`, `Operation`, `Process`, `Persona`, `Event`, `Trigger`, `State`, `Knowledge`, `Organisation`, `Result`), **13 Core edge verbs**, and **6 Core relations** (`responsible-for`, `acts-for`, `member-of`, `about`, `same-as`, `related-to`). Domain vocabulary (`legal`, `aerospace`, `work`, `healthcare`) and official extensions (`systems` for `Service`/`Capability`/`kind: mapping`; `software` for `Software`/`View`/`Style`/screen verbs) are loaded via `packages:` in `AGENTS.md` (§4.12). Default to Core + the project's declared packages; never invent custom facets silently.
 
 A Record may state the rows its owner fixes (`### Rows`, §4.2). A `kind: entries` file holds rows of a Record written in AIM — a diary, the minutes of a meeting, legal exhibits, incident notes — and every line can say where it comes from (§6). What to read for a piece of work, its context, is derived from the links and the tree and is never written by hand (§10).
 

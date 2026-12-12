@@ -1,6 +1,6 @@
 # AIM Values, Checks, and Stated Rows (Normative Reference)
 
-Normative details for AIM v8.0 values, schema types, requirement strength, ownership modifiers, comparisons/calculations, and Record lifecycle blocks (`Rows`, `Period`, `Replaces`, `Complete`). Load this module when authoring or validating schemas with advanced types, `check` / `Criteria` expressions, ownership grants, or fixed/temporal rows. Core summary lives in `specification.md` (§3, §4.2, §4.3).
+Normative details for AIM v8.1 values, schema types, requirement strength, ownership modifiers, comparisons/calculations, and Record lifecycle blocks (`Rows`, `Period`, `Replaces`, `Complete`). Load this module when authoring or validating schemas with advanced types, `check` / `Criteria` expressions, ownership grants, or fixed/temporal rows. Core summary lives in `specification.md` (§3, §4.2, §4.3).
 
 ## Requirement strength, formatting, and full schema grammar (§3)
 
@@ -39,7 +39,7 @@ Tools that parse `.aim` files into an intermediate representation and re-seriali
 - **Preservation of meaning** requires retaining every one of these:
   - intent and facet node;
   - requirement label, strength (`(should)`), text, precedence (`over`) and source (`from`);
-  - typed edge;
+  - typed edge, written relation and its source trailer;
   - schema attribute and modifier;
   - stated row with its key, words and values as the author wrote them;
   - `### Period`, `### Replaces` and `### Complete` line (§4.2);
@@ -85,7 +85,7 @@ Grammar: `<name>: <type> <modifier>*`.
 |---|---|
 | Scalar type | `string`, `number`, `integer`, `decimal`, `boolean`, `date`, `datetime`, `email`, `url`, `phone`, `file`, `duration`, `position` |
 | Other type | `enum(a, b, c)`, `list(<type>)`, `ref(<intent>#<Record>.<field>)`, `ref(<intent>#<field>)`, `part(<intent>#<Record>)`, `map(<type>)`, `map(ref(<intent>#<Record>.<field>), <type>)`, `modelref(<Type>)`, `fingerprint(<field>)` |
-| Modifier | `required`, `optional`, `unique`, `min(n)`, `max(n)`, `ref(<intent>#<Record>.<field>)`, `ref(<intent>#<field>)`, `enum(a, b, c)`, `default(<value>)`, `list(<type>)`, `owner`, `!owner`, `label("…")`, `key`, `rough`, `unit(<unit>, …)` |
+| Modifier | `required`, `optional`, `unique`, `min(n)`, `max(n)`, `ref(<intent>#<Record>.<field>)`, `ref(<intent>#<field>)`, `enum(a, b, c)`, `default(<value>)`, `list(<type>)`, `owner`, `!owner`, `label("…")`, `key`, `rough`, `unit(<unit>, …)`, `relation(<name>)` |
 
 **Full addresses.** Every Record named in `ref`, `part`, `list` and `map` is written as its full address: `<intent>#<Record>` for a Record facet, `<intent>` for a promoted entity (an intent with a top-level `## Schema`, §5).
 
@@ -136,6 +136,8 @@ Grammar: `<name>: <type> <modifier>*`.
 - *Deletion.* A row other rows still refer to cannot be deleted while they do, unless the same change deletes or re-points them.
 
 **Lists.** `list(<type>)` holds repeated scalars, references (`list(<Record>)`, a `refs` edge to the Record) or parts (`list(part(<Record>))`). `list(<intent>#<Record>)` holds several references to that Record's rows.
+
+**Relation modifier.** On a Record Schema field, `relation(<name>)` MAY stand once on a `ref(...)` or a list of references to a Record. It names the relation from the holder Record to the target Record and labels explicit row links in that field (§5–§6). The holder and target types obey the relation's From and To. On `related-to`, the field's label, or its name when it has no label, states the relation in words. The modifier preserves the ordinary reference type and `refs` edge. A `modelref(...)`, map key, or other field type takes no relation modifier.
 
 **Parts.** `part(<Record>)` holds one value whose fields are that Record's schema — `result: part(builds#BuildResult)` — and `list(part(<Record>))` holds several, in order.
 

@@ -2,12 +2,11 @@
 aim: legal
 kind: package
 version: 1.0
-tier: domain
 ---
 
 # Legal Package
 
-Domain package for legal matters, documentary evidence, statutes and regulations, court filings, and statutory deadlines. Every facet specializes one AIM Core facet in a single flat step with guaranteed safe fallback.
+Package for legal matters, documentary evidence, statutes and regulations, court filings, and statutory deadlines. Every facet specializes one AIM Core facet in a single flat step with guaranteed safe fallback.
 
 ## Facet: Matter
 

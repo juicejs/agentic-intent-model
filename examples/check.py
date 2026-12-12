@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the AIM 7 example models in this directory.
+"""Checks the AIM example models in this directory.
 
     python3 examples/check.py [dir ...]     check the examples (default: the five whole models)
     python3 examples/check.py --self-test   break the examples in memory and expect each error
@@ -7,8 +7,9 @@
 It reads `aim/**/*.aim` of an example and checks what AIM 7 adds below the facets: the Schema
 of every Record (types, `key`, `rough`, `unit`), stated rows, `### Period`, `### Replaces`,
 `### Complete`, a requirement's strength, precedence and source, and every Entries file with
-its values, texts, typed links, origin trailers, files and fingerprints. It does not check the
-behavioral graph (edges and the facets other than Record). Python 3, standard library only.
+its values, texts, typed links, origin trailers, files and fingerprints. It also checks explicit
+relations and local package declarations. It does not validate the behavioral work graph.
+Python 3, standard library only.
 """
 import hashlib
 import json
@@ -152,6 +153,330 @@ def sections(lines, start):
 
 def parse_date(text):
     return date.fromisoformat(text)
+
+
+# Relations use the same parsed headings and source trailers as the existing example checks.
+CORE_FACETS = {'Subject', 'Record', 'Operation', 'Process', 'Persona', 'Event', 'Trigger',
+               'State', 'Knowledge', 'Organisation', 'Result'}
+ACTORS = {'Persona', 'Organisation'}
+CORE_RELATIONS = {
+    'responsible-for': (ACTORS, 'Result'),
+    'acts-for': (ACTORS, ACTORS),
+    'member-of': (ACTORS, {'Organisation'}),
+    'about': ({'Knowledge', 'Result', 'Record'}, None),
+    'same-as': ('Persona', 'Persona'),
+    'related-to': (None, None),
+}
+CORE_INVERSES = dict(zip(CORE_RELATIONS, ('answered for by', 'represented by', 'has member',
+                                         'described in', 'same as', 'related to')))
+WORK_NAMES = set('invokes reads mutates consults emits subscribes plays triggers refs holds satisfies '
+                 'produces needs triggered-by emitted-by satisfied-by produced-by needed-by'.split())
+RELATION_NAME = r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*'
+RELATION_ADDRESS = re.compile(MODEL + INTENT + rf'(?:#{NAME}:{NAME})?')
+RELATION_TOKEN = re.compile(r'\[(' + RELATION_NAME + r')\]\(aim:([^()\s]+)\)')
+CATALOG = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'packages')
+
+
+def kebab(name):
+    return re.sub(r'(?<=[a-z0-9])(?=[A-Z])', '-', name).lower()
+
+
+def model_config(base, text=None):
+    """The flat bootstrap maps and lists used by the examples, without network access."""
+    if text is None:
+        path = os.path.join(base, 'AGENTS.md')
+        if not os.path.isfile(path):
+            return {}
+        with open(path, encoding='utf-8') as handle:
+            text = handle.read()
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != '---':
+        return {}
+    result, current = {}, None
+    for line in lines[1:]:
+        if line.strip() == '---':
+            break
+        item = line.strip()
+        if not item or item.startswith('#'):
+            continue
+        if line[0].isspace():
+            if current is None:
+                continue
+            if item.startswith('- '):
+                result[current][item[2:].strip()] = ''
+            elif ':' in item:
+                name, value = item.split(':', 1)
+                result[current][name.strip()] = value.strip().strip('"\'')
+        else:
+            name, _, value = item.partition(':')
+            current = name if name in ('packages', 'origins', 'aliases', 'models') else None
+            if current:
+                result[current] = {}
+                for item in value.strip().strip('[]{}').split(','):
+                    if item.strip():
+                        key, _, content = item.partition(':')
+                        result[current][key.strip()] = content.strip().strip('"\'')
+    return result
+
+
+def package_sources(base, files, declared):
+    available, unloaded, pending = {}, set(), dict(declared)
+    while pending:
+        name, source = pending.popitem()
+        if name in available or name in unloaded or not re.fullmatch(RELATION_NAME, name):
+            continue
+        path = f'aim/specs/packages/{name}.aim'
+        text = files.get(path)
+        candidates = [os.path.join(base, path)]
+        if not source or source == f'https://intentmodel.org/packages/{name}.aim':
+            candidates.append(os.path.join(CATALOG, f'{name}.aim'))
+        elif '://' not in source:
+            candidates.append(os.path.join(base, source))
+        for candidate in candidates:
+            if text is None and os.path.isfile(candidate):
+                with open(candidate, encoding='utf-8') as handle:
+                    text = handle.read()
+        if text is None:
+            unloaded.add(name)
+            continue
+        meta, lines, start = frontmatter(text)
+        if not meta or meta.get('kind', ('',))[0] != 'package' or meta.get('aim', ('',))[0] != name:
+            unloaded.add(name)
+            continue
+        available[name] = list(sections(lines, start))
+        for included in meta.get('includes', ('',))[0].strip('[]').split(','):
+            if included.strip():
+                pending.setdefault(included.strip(), declared.get(included.strip(), ''))
+    return available, unloaded
+
+
+def block_text(blocks, name):
+    return '\n'.join(text.strip() for _, text, fenced in blocks.get(name, []) if not fenced and text.strip())
+
+
+class Relations:
+    def __init__(self, checker, parsed):
+        self.checker, self.parsed = checker, parsed
+        self.config = model_config(checker.base, checker.files.get('AGENTS.md'))
+        self.packages, self.unloaded = package_sources(checker.base, checker.files, self.config.get('packages', {}))
+        self.types = dict.fromkeys(CORE_FACETS)
+        self.verbs = set(WORK_NAMES)
+        self.names = dict(CORE_RELATIONS)
+        self.statements, self.confirmed = {}, set()
+        self.inferred = {path for path, meta, _, _ in parsed if meta.get('provenance', ('',))[0] == 'inferred'}
+        self.nodes = {}
+        self.remote = {}
+        for package in self.packages.values():
+            for title, _, blocks in package:
+                if title.startswith('Facet: '):
+                    self.types[title[7:]] = block_text(blocks, 'Origin').strip('- `') or None
+                if title.startswith('Verb: '):
+                    self.verbs.add(title[6:])
+                    inverse = block_text(blocks, 'Inverse')
+                    if inverse:
+                        self.verbs.add(inverse.strip('- `'))
+        if self.unloaded:
+            self.types.update({name: origin for name, origin in self.config.get('origins', {}).items()
+                               if origin in CORE_FACETS and name not in self.types})
+
+    def endpoint_matches(self, actual, allowed):
+        if allowed is None:
+            return True
+        origin = self.types.get(actual)
+        # A string is one excluded Core origin. This admits standalone extension types.
+        if isinstance(allowed, str):
+            return (origin or actual) != allowed
+        return actual in allowed or (origin in CORE_FACETS and origin in allowed)
+
+    def read_packages(self):
+        aliases = {qualified: kebab(name) for name, qualified in self.config.get('aliases', {}).items()}
+        reserved = self.verbs | CORE_RELATIONS.keys() | {'relation', 'relations'}
+        for package, blocks in self.packages.items():
+            local_types = CORE_FACETS | {title[7:] for title, _, _ in blocks if title.startswith('Facet: ')}
+            for title, line, properties in blocks:
+                if not title.startswith('Relation: '):
+                    continue
+                path = f'packages/{package}.aim'
+                declared = title[10:]
+                name = aliases.get(f'{package}.{declared}', kebab(declared))
+                origin = re.fullmatch(r'- `(' + RELATION_NAME + r')`( reversed)?', block_text(properties, 'Origin'))
+                endpoints = []
+                for heading in ('From', 'To'):
+                    words = block_text(properties, heading)
+                    valid = re.fullmatch(r'- `'+ NAME + r'`(?:\s*\|\s*`' + NAME + r'`)*', words)
+                    endpoints.append(set(re.findall(r'`(' + NAME + r')`', words)) if valid else set())
+                if (not re.fullmatch(r'[A-Z][A-Za-z0-9]*', declared) or kebab(declared) in reserved
+                        or name in reserved or not re.fullmatch(RELATION_NAME, name) or not origin or origin[1] not in CORE_RELATIONS
+                        or not block_text(properties, 'Summary') or any(not types or not types <= local_types for types in endpoints)):
+                    self.checker.err(path, line, f'RELATION_DECLARATION_INVALID: {title}.')
+                    continue
+                core = CORE_RELATIONS[origin[1]]
+                if origin[2]:
+                    core = core[::-1]
+                if any(not self.endpoint_matches(t, limit) for types, limit in zip(endpoints, core) for t in types):
+                    self.checker.err(path, line, f'RELATION_ORIGIN_WIDENED: {title}.')
+                elif name in self.names:
+                    self.checker.err(path, line, f'PACKAGE_RELATION_COLLISION: {name}.')
+                else:
+                    self.names[name] = tuple(endpoints)
+
+    def model_blocks(self, parsed):
+        by_nature = {kebab(kind): kind for kind in self.types}
+        for path, meta, lines, start in parsed:
+            namespace, kind = meta['aim'][0], meta['kind'][0]
+            if kind != 'intent' and kind not in by_nature:
+                continue
+            holder_type = by_nature.get(meta.get('nature', ('',))[0])
+            if holder_type and kind == 'intent':
+                yield namespace, holder_type, path, None, []
+            for title, _, blocks in sections(lines, start):
+                facet = re.fullmatch(f'({NAME}): ({NAME})', title)
+                if facet and facet[1] in self.types:
+                    holder = f'{namespace}#{facet[1]}:{facet[2]}'
+                    yield holder, facet[1], path, None, []
+                    for block, content in blocks.items():
+                        yield holder, facet[1], path, block, content
+                elif holder_type and kind == 'intent':
+                    for block, content in blocks.items():
+                        yield namespace, holder_type, path, block or title, content
+
+    def relation_type(self, name, path, line):
+        if name in self.names:
+            return self.names[name]
+        if not self.unloaded:
+            self.checker.err(path, line, f'UNKNOWN_RELATION: {name}.')
+            return None
+        origins = self.config.get('origins', {})
+        origin = origins.get(name, origins.get(self.pascal(name), '')).split()
+        if origin and origin[0] in CORE_RELATIONS:
+            core = origin[0]
+            reverse = origin[1:] == ['reversed']
+            reading = CORE_INVERSES[core] if reverse else core.replace('-', ' ')
+            self.checker.note(path, line, f'PACKAGE_FALLBACK: {reading} — {name}.')
+            return CORE_RELATIONS[core][::-1] if reverse else CORE_RELATIONS[core]
+        self.checker.note(path, line, f'PACKAGE_FALLBACK: related to — {name}.')
+        return CORE_RELATIONS['related-to']
+
+    @staticmethod
+    def pascal(name):
+        return ''.join(word.capitalize() for word in name.split('-'))
+
+    def target_type(self, target, path, line):
+        if '/' not in target:
+            return self.nodes.get(target)
+        alias, address = target.split('/', 1)
+        if alias not in self.config.get('models', {}):
+            return None
+        if alias not in self.remote:
+            locator = self.config['models'][alias]
+            base = os.path.join(self.checker.base, locator)
+            if '://' in locator or not locator or not os.path.isdir(os.path.join(base, 'aim')):
+                self.remote[alias] = None
+            else:
+                files = load(base)
+                parsed = [(file, meta, lines, start) for file, text in files.items()
+                          for meta, lines, start in [frontmatter(text)] if meta and 'aim' in meta and 'kind' in meta]
+                other = Relations(Checker(base, files), parsed)
+                self.remote[alias] = {node: kind if kind in self.types else other.types.get(kind) or kind
+                                      for node, kind, _, _, _ in other.model_blocks(parsed)}
+        if self.remote[alias] is None:
+            self.checker.note(path, line, f'MODEL_UNVERIFIABLE: {target}.')
+            return ''
+        return self.remote[alias].get(address)
+
+    def add(self, holder, holder_type, name, target, words, origin, path, line, record_reference=False):
+        endpoints = self.relation_type(name, path, line)
+        if endpoints is None:
+            return
+        actual = self.target_type(target, path, line)
+        if actual is None:
+            self.checker.err(path, line, f'DANGLING_RELATION: {target}.')
+        elif (not self.endpoint_matches(holder_type, endpoints[0]) or
+              (actual and (not self.endpoint_matches(actual, endpoints[1]) or
+                           (record_reference and not self.endpoint_matches(actual, {'Record'}))))):
+            self.checker.err(path, line, f'RELATION_ENDPOINT_MISMATCH: {holder} {name} {target}.')
+        else:
+            identity = (holder, name, target, words)
+            if identity in self.statements:
+                self.checker.note(path, line, f'RELATION_RESTATES_LINK: {holder} {name} {target}.')
+            self.statements.setdefault(identity, []).append(origin)
+            proposed = bool(origin and origin.get('proposed'))
+            self.checker.proposed += proposed
+            if not proposed and path not in self.inferred:
+                self.confirmed.add(identity)
+
+    def read_bullets(self, holder, kind, path, lines):
+        for line, text, fenced in lines:
+            if not text.strip():
+                continue
+            body = text.strip().removeprefix('- ')
+            matches = list(RELATION_TOKEN.finditer(body))
+            if len(matches) == 1:
+                token = matches[0]
+                words, rest = body[:token.start()].strip(), body[token.end():].strip()
+                if (text.lstrip().startswith('- ') and not fenced and body.count('](aim:') == 1
+                        and (not words or words.endswith(' —')) and (words or token[1] != 'related-to')
+                        and token[1] not in self.verbs and RELATION_ADDRESS.fullmatch(token[2])):
+                    origin = self.checker.origin(rest, path, line)
+                    if not rest or origin is not None:
+                        if origin and 'address' in origin:
+                            self.checker.req_sources.append((path, line, origin['address']))
+                        self.add(holder, kind, token[1], token[2], words.removesuffix(' —'), origin, path, line)
+                        continue
+            self.checker.err(path, line, 'RELATION_MALFORMED: expected one relation bullet with a target and optional source trailer.')
+
+    def read_modifier(self, holder, kind, path, block, line, text):
+        field, _, value = text.partition(':')
+        modifiers = tokens(value)
+        relation = [call(item, 'relation') for item in modifiers if call(item, 'relation') is not None]
+        if not relation:
+            if any('relation(' in item and call(item, 'label') is None for item in modifiers):
+                self.checker.err(path, line, 'RELATION_MISPLACED: place the modifier on the field itself.')
+            return
+        references = [call(item, 'ref') for item in modifiers if call(item, 'ref') is not None]
+        lists = [call(item, 'list') for item in modifiers if call(item, 'list') is not None]
+        target = None
+        if references:
+            base, dot, field_name = references[0].rpartition('.')
+            if dot and re.fullmatch(NAME, field_name):
+                target = self.record_address(base)
+        elif lists:
+            reference = call(lists[0], 'ref')
+            target = self.record_address(reference.rpartition('.')[0] if reference else lists[0])
+        if (len(relation) != 1 or not re.fullmatch(RELATION_NAME, relation[0]) or block != 'Schema' or not self.endpoint_matches(kind, {'Record'}) or not target
+                or any(call(item, 'modelref') is not None or call(item, 'map') is not None for item in modifiers)):
+            self.checker.err(path, line, 'RELATION_MISPLACED: use one relation modifier on a Record reference field.')
+        else:
+            label = next((call(item, 'label') for item in modifiers if call(item, 'label') is not None), None)
+            words = (label.strip('"') if label else field.strip()) if relation[0] == 'related-to' else ''
+            self.add(holder, kind, relation[0], target, words, None, path, line, record_reference=True)
+
+    def record_address(self, address):
+        namespace, marker, name = address.partition('#')
+        if marker and ':' not in name:
+            return next((node for node, kind in self.nodes.items() if node.startswith(namespace + '#')
+                         and node.rsplit(':', 1)[-1] == name and self.endpoint_matches(kind, {'Record'})),
+                        f'{namespace}#Record:{name}')
+        return address or None
+
+    def check(self):
+        self.read_packages()
+        blocks = list(self.model_blocks(self.parsed))
+        self.nodes = {holder: kind for holder, kind, _, _, _ in blocks}
+        for holder, kind, path, block, lines in blocks:
+            if block == 'Relations':
+                self.read_bullets(holder, kind, path, lines)
+            else:
+                for line, text, fenced in lines:
+                    if fenced and block in ('Schema', 'Input', 'Payload', 'Contains', 'Returns') and 'relation(' in text:
+                        self.read_modifier(holder, kind, path, block, line, text)
+                    elif not fenced:
+                        for token in RELATION_TOKEN.finditer(text):
+                            if token[1] in self.names:
+                                self.checker.err(path, line, f'ILLEGAL_EDGE: write {token[1]} in a Relations block.')
+
+    def outbound(self, holder):
+        return [statement for statement in self.statements if statement[0] == holder and statement in self.confirmed]
 
 
 class Checker:
@@ -331,7 +656,7 @@ class Checker:
                         self.err(record.path, no, f'{token} needs a number.')
                 elif call(token, 'default') is not None:
                     field.default = call(token, 'default')
-                elif call(token, 'label') is not None:
+                elif call(token, 'label') is not None or call(token, 'relation') is not None:
                     pass
                 elif call(token, 'unit') is not None:
                     field.units = [unit.strip() for unit in call(token, 'unit').split(',') if unit.strip()]
@@ -399,7 +724,7 @@ class Checker:
             m = re.fullmatch(r'(' + NAME + r'): (.+)', title)
             if title == 'Requirements':
                 self.read_requirements(path, intent, blocks.get(None, []))
-            elif m and m.group(1) in FACETS:
+            elif m and (m.group(1) in FACETS or m.group(1) in self.relations.types):
                 self.facets.add((intent, m.group(1), m.group(2)))
                 if m.group(1) == 'Record':
                     record = Record(intent, m.group(2), path, line)
@@ -461,7 +786,8 @@ class Checker:
             kind = self.resolve(address)
             if kind == 'unverifiable':
                 self.note(path, no, f'The source {address} lies in another model and is not checked here.')
-            elif kind not in ('row', 'requirement', 'facet:Knowledge', 'facet:Event'):
+            elif kind not in ('row', 'requirement', 'facet:Knowledge', 'facet:Event') and (
+                    not kind or self.relations.types.get(kind.removeprefix('facet:')) not in ('Knowledge', 'Event')):
                 self.err(path, no, f'The source {address} does not resolve to a Knowledge facet, a requirement, an Event or a row.')
 
     # ---- blocks of a Record ----------------------------------------------------------------
@@ -950,6 +1276,8 @@ class Checker:
     def run(self):
         parsed = []
         for path in sorted(self.files):
+            if not path.endswith('.aim'):
+                continue
             meta, lines, start = frontmatter(self.files[path])
             if meta is None or 'aim' not in meta or 'kind' not in meta:
                 self.err(path, 1, "Missing frontmatter with 'aim' and 'kind'.")
@@ -957,6 +1285,7 @@ class Checker:
                 parsed.append((path, meta, lines, start))
                 if meta['kind'][0] == 'intent':
                     self.intents.add(meta['aim'][0])
+        self.relations = Relations(self, parsed)
         todo = []
         for path, meta, lines, start in parsed:
             if meta['kind'][0] == 'intent':
@@ -968,6 +1297,7 @@ class Checker:
                 self.read_entries(path, meta, lines, start)
         counts = self.check_rows()
         self.check_documents()
+        self.relations.check()
         self.check_requirements()
         for path, line, address in self.pending:
             kind = self.resolve(address)
@@ -1004,7 +1334,8 @@ def report(base, notes):
     for path, line, message in checker.errors:
         print(f'{os.path.join(base, path)}:{line}: {message}')
     if not checker.errors:
-        print(f'{name}: valid. {entries} entries, {stated} stated rows, {links} typed links, {checker.proposed} proposed lines waiting.')
+        print(f'{name}: valid. {entries} entries, {stated} stated rows, {links} typed links, '
+              f'{len(checker.relations.statements)} relation statements, {checker.proposed} proposed lines waiting.')
     if notes:
         for path, line, message in checker.notes:
             print(f'  note {path}:{line}: {message}')
@@ -1099,10 +1430,116 @@ def self_test(root):
     return not failed
 
 
+def relation_self_test(root):
+    base = os.path.join(root, 'nasa')
+    files = load(base)
+    directorate = 'aim/nasa/esdmd/nasa.esdmd.aim'
+    lifecycle = 'aim/nasa/esdmd/artemis3/lifecycle/nasa.esdmd.artemis3.lifecycle.aim'
+    point = 'nasa.esdmd.artemis3.lifecycle#Operation:KeyDecisionPoint'
+    holder = 'nasa.esdmd'
+    match = (holder, 'responsible-for', point, '')
+    line = f'- [responsible-for](aim:{point})'
+    with open(os.path.join(base, 'AGENTS.md'), encoding='utf-8') as handle:
+        bootstrap = handle.read()
+
+    def in_directorate(line):
+        return files[directorate].replace('## Relations\n', f'## Relations\n\n{line}\n', 1)
+
+    def run(changes=None):
+        current, _ = check(base, {**files, **(changes or {})})
+        errors = [message for _, _, message in current.errors]
+        notes = [message for _, _, message in current.notes]
+        return current.relations, errors, notes
+
+    def has(messages, diagnostic):
+        return any(message.startswith(diagnostic + ':') for message in messages)
+
+    model, errors, notes = run()
+    same_pair = (f'[invokes](aim:{point})' in files[directorate]
+                 and match in model.outbound(holder) and not errors
+                 and not has(notes, 'RELATION_RESTATES_LINK'))
+    _, errors, notes = run({directorate: in_directorate(line)})
+    actual_duplicate = not errors and has(notes, 'RELATION_RESTATES_LINK')
+    _, errors, _ = run({directorate: in_directorate(f'- [member-of](aim:{point})')})
+    endpoint_types = has(errors, 'RELATION_ENDPOINT_MISMATCH')
+
+    origin = '\n- [member-of](aim:nasa) — from: proposed by modeller, 2026-12-12\n'
+    jpl = 'aim/nasa/jpl/nasa.jpl.aim'
+    written = ('nasa.jpl', 'member-of', 'nasa', '')
+    proposal = files[jpl] + '\n## Relations\n' + origin
+    model, errors, _ = run({jpl: proposal})
+    proposed = not errors and written in model.statements and written not in model.outbound('nasa.jpl')
+    model, errors, _ = run({jpl: proposal.replace('from: proposed by', 'from: Owner, 2026-12-12, proposed by')})
+    confirmed = not errors and written in model.outbound('nasa.jpl')
+
+    declared = bootstrap.replace('packages:\n', 'packages:\n  decision-test: https://example.invalid/decision-test.aim\n', 1)
+    package = ('---\naim: decision-test\nkind: package\n---\n# Decision tests\n\n'
+               '## Relation: DecidedBy\n### Origin\n- `responsible-for` reversed\n'
+               '### Summary\nWho answers for the decision.\n### From\n- `Operation`\n### To\n- `Organisation`\n')
+    operation = '## Operation: KeyDecisionPoint\n\n### Summary\n\nThe directorate decides whether the mission enters development.'
+    operation_with_relation = operation + f'\n\n### Relations\n\n- [decided-by](aim:{holder})'
+    use = {lifecycle: files[lifecycle].replace(operation, operation_with_relation, 1), 'AGENTS.md': declared}
+    direction = (point, 'decided-by', holder, '')
+    path = 'aim/specs/packages/decision-test.aim'
+    model, errors, notes = run({**use, path: package})
+    reversed_package = not errors and direction in model.statements and not has(notes, 'PACKAGE_FALLBACK')
+    model, errors, notes = run(use)
+    fallback = (not errors and direction in model.statements
+                and 'PACKAGE_FALLBACK: related to — decided-by.' in notes)
+    cached = declared.replace('origins:\n', 'origins:\n  DecidedBy: responsible-for reversed\n', 1)
+    model, errors, notes = run({**use, 'AGENTS.md': cached})
+    reverse_fallback = (not errors and direction in model.statements
+                        and 'PACKAGE_FALLBACK: answered for by — decided-by.' in notes)
+    _, errors, _ = run({**use, path: package.replace('- `Operation`', '- `Result`')
+                       .replace('- `Organisation`', '- `Knowledge`')})
+    narrowing = has(errors, 'RELATION_ORIGIN_WIDENED')
+
+    identity = {directorate: in_directorate(f'- [same-as](aim:partner/{holder})')}
+    _, errors, notes = run({**identity, 'AGENTS.md': bootstrap.replace('origins:\n', 'models:\n  partner: ../nasa\norigins:\n', 1)})
+    available_organisation = not errors and not has(notes, 'MODEL_UNVERIFIABLE')
+    _, errors, notes = run({**identity, 'AGENTS.md': bootstrap.replace('origins:\n', 'models:\n  partner: https://example.invalid\norigins:\n', 1)})
+    unavailable_organisation = not errors and has(notes, 'MODEL_UNVERIFIABLE')
+
+    row_holder = 'nasa.esdmd.artemis3.lifecycle#Record:ReviewLink'
+    target = 'nasa.esdmd.artemis3.lifecycle#Record:Review'
+    schema = ('\n\n## Record: ReviewLink\n\n### Summary\n\nA row linked to a review.\n'
+              '\n### Schema\n\n```schema\nreviewId: ref(nasa.esdmd.artemis3.lifecycle#Review.id) relation(about)\n```\n')
+    model, errors, notes = run({lifecycle: files[lifecycle] + schema + f'\n### Relations\n\n- [about](aim:{target})\n'})
+    record_ref = not errors and (row_holder, 'about', target, '') in model.statements and has(notes, 'RELATION_RESTATES_LINK')
+    _, errors, _ = run({lifecycle: files[lifecycle] + schema.replace('ref(nasa.esdmd.artemis3.lifecycle#Review.id)', 'modelref(Record)')})
+    modelref = has(errors, 'RELATION_MISPLACED')
+
+    chain = ('\n\n## Organisation: TestTeam\n### Relations\n- [member-of](aim:nasa#Organisation:TestDivision)\n'
+             '## Organisation: TestDivision\n### Relations\n- [member-of](aim:nasa)\n')
+    nasa = 'aim/nasa/nasa.aim'
+    model, errors, _ = run({nasa: files[nasa] + chain})
+    no_inference = not errors and [r[2] for r in model.outbound('nasa#Organisation:TestTeam')] == ['nasa#Organisation:TestDivision']
+    cases = {
+        'the same work and relation endpoints are allowed': same_pair,
+        'a repeated written relation gets a note': actual_duplicate,
+        'a membership relation requires an Organisation target': endpoint_types,
+        'a proposed relation stays out of confirmed context': proposed,
+        'the confirmed trailer keeps a relation in context': confirmed,
+        'a package cannot widen reversed endpoint types': narrowing,
+        'a reversed package relation keeps its holder and target': reversed_package,
+        'a missing package keeps a generic relation': fallback,
+        'a cached reversed origin uses its inverse label': reverse_fallback,
+        'same-as reaches an Organisation in a declared model': available_organisation,
+        'a missing target model is unverifiable': unavailable_organisation,
+        'a Record reference supplies an explicit relation': record_ref,
+        'modelref takes no relation modifier': modelref,
+        'membership is not inferred through a chain': no_inference,
+    }
+    for what, passed in cases.items():
+        print(f"{'ok  ' if passed else 'FAIL'} nasa relations: {what}")
+    print(f'{sum(cases.values())} of {len(cases)} relation self-tests passed.')
+    return all(cases.values())
+
+
 def main(argv):
     root = os.path.dirname(os.path.abspath(__file__))
     if '--self-test' in argv:
-        return 0 if self_test(root) else 1
+        return 0 if all((self_test(root), relation_self_test(root))) else 1
     notes = '--notes' in argv
     dirs = [arg for arg in argv if not arg.startswith('--')] or [os.path.join(root, name) for name in EXAMPLES]
     return 0 if all([report(base, notes) for base in dirs]) else 1

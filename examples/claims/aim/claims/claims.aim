@@ -251,6 +251,11 @@ An approver approved a claim.
 claimId: ref(claims#Claim.id) required
 ```
 
+### Routing
+
+- Channel: `claims.approved`
+- Durable: true
+
 ## Event: ClaimPaid
 
 ### Summary

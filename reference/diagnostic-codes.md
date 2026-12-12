@@ -1,6 +1,6 @@
 # AIM diagnostic codes
 
-The registry of stable codes, kept beside the specification (§13). Section numbers are those of AIM 8.0.
+The registry of stable codes, kept beside the specification (§13). Section numbers are those of AIM 8.1.
 
 Each row is one condition: its code, what it means and what usually resolves it. *Error* is a hard error of the model. *Data* is a data validation error: what a collection records is not valid, and the model may be. *Note* is informational. *Review* is a finding of a review against a realization. *Handoff* is a finding about supplied material. This first registry holds the review findings, the conditions that cross facets and everything 7.0 adds. A condition that a facet block of §4 of the specification owns and that has no row here is reported in the words of its block. A tool that already reports a condition under a name of its own maps that name to the code.
 
@@ -30,6 +30,15 @@ Each row is one condition: its code, what it means and what usually resolves it.
 | `LABEL_MALFORMED` | Error | A `label(...)` or an enum value's label is not one quoted string. | One quoted string. | 3 |
 | `DUPLICATE_REQ_LABEL` | Error | Two requirements of one intent share a label. | Renaming one, with its inbound references. | 9 |
 | `SATISFIES_UNRESOLVED` | Error | A `satisfies` names a label that is absent or an index out of range. | The label of the requirement meant. | 5 |
+| `UNKNOWN_RELATION` | Error | The name is undeclared and the relevant packages are available. | A Core relation, `related-to` with words, or a package declaration. | 5 |
+| `DANGLING_RELATION` | Error | The target does not resolve in an available model. | The address of an existing intent or facet. | 9 |
+| `RELATION_ENDPOINT_MISMATCH` | Error | The holder or target is outside the relation’s endpoint types. | The right relation or target. | 5 |
+| `RELATION_MALFORMED` | Error | A relation bullet has malformed syntax, an invalid trailer, or lacks the words required by `related-to`. | One relation token and target, with qualifying words where required. | 5 |
+| `RELATION_MISPLACED` | Error | `relation(...)` is repeated or stands outside a Record reference field. | One modifier on a `ref(...)` or reference list. | 3 |
+| `RELATION_DECLARATION_INVALID` | Error | A package declaration lacks a required part, names a non-Core origin or an inadmissible type, or uses a reserved name. | The package form in §4.12. | 4.12 |
+| `RELATION_ORIGIN_WIDENED` | Error | A package widens an endpoint list beyond its Core origin, taking `reversed` into account. | Narrow the endpoints or use another origin. | 4.12 |
+| `PACKAGE_RELATION_COLLISION` | Error | Loaded package relation names collide without `aliases:`. | Disambiguate under `aliases:`. | 4.12 |
+| `RELATION_RESTATES_LINK` | Note | The same explicit relation is repeated, with matching ordered endpoints, name and qualifying words. | Keep one statement and preserve its provenance. | 5 |
 | `REQUIREMENT_EDGE_TOKEN` | Error | A Requirements bullet carries an edge token. | Moving the edge to the work that satisfies the requirement. | 3 |
 | `FROM_UNRESOLVED` | Error | A requirement's `from [...]` does not resolve. | The address of the source, or `from:` with words. | 3 |
 | `FROM_NOT_A_SOURCE` | Error | A `from [...]` resolves to something that is no Knowledge, requirement, Event or row. | Naming the source itself. | 3 |
@@ -102,8 +111,8 @@ Each row is one condition: its code, what it means and what usually resolves it.
 | `PROBABLE_DUPLICATE` | Note | One type and name in two intents that nothing links. | Confirming that they differ, or merging them. | 13 |
 | `SHOULD_DEPARTED` | Note | A "should" was not kept. | The reason, kept with the report or as an entry. | 3 |
 | `REQUIREMENTS_COLLIDE` | Note | Two requirements collide and nothing says which gives way. | The owner says it: `over` between two "should", new words for two "must". | 3 |
-| `PROPOSED_LINES_WAITING` | Note | Lines of entries wait for confirmation. | Whoever the collection's rules name confirms or rejects them. | 6 |
-| `MODEL_UNVERIFIABLE` | Note | A reference into another model that is not at hand. | Having that model at hand. | 9 |
+| `PROPOSED_LINES_WAITING` | Note | Entries or relation bullets wait for confirmation. | The authorised approver confirms or rejects them. | 5, 6 |
+| `MODEL_UNVERIFIABLE` | Note | A reference or relation into a declared model that is not at hand. | Having that model at hand. | 9 |
 | `POINTER_NOT_CHECKABLE` | Note | A page or a time in a file no tool at hand can read. | A tool that reads that kind of file. | 6 |
 | `EMPTY_ROWS` | Note | A Rows block states an empty set. | Stating the rows, or confirming that there are none. | 4.2 |
 | `ENUM_KEY_UNUSED` | Note | An enum key has a value no row uses. | A `string` key, so that the rows alone state the membership. | 4.2 |
@@ -113,8 +122,8 @@ Each row is one condition: its code, what it means and what usually resolves it.
 | `UPGRADE_MEANING_CHANGES` | Note | A spelling that 6.6 read as text gets a meaning in 7.0. | The owner keeps the old meaning under another spelling or adopts the new one. | 14 |
 | `MISSING_NATURE` | Error | An intent file omits its required `nature:` declaration. | Declaring `nature: subject` or the intent's Core/package facet type. | 16 |
 | `NATURE_SECTION_INVALID` | Error | A top-level section is outside the intent envelope and the declared `nature`'s sub-blocks, or a required part is missing. | Removing the section, adding the required part, or correcting `nature:`. | 16 |
-| `PACKAGE_UNAVAILABLE` | Error | A package declared in `AGENTS.md` cannot be loaded and no `origins:` fallback covers its facets. | Caching the package in `aim/specs/packages/` or providing its URL / `origins:`. | 4.12 |
+| `PACKAGE_UNAVAILABLE` | Error | A package declared in `AGENTS.md` cannot be loaded and the model uses an extension part of it, or a domain name no `origins:` entry covers (per part used). | Caching the package in `aim/specs/packages/` or providing its URL / `origins:`. | 4.12 |
 | `PACKAGE_FACET_COLLISION` | Error | Two loaded packages declare the same facet name with no `aliases:` resolution. | Disambiguating the name under `aliases:` in `AGENTS.md`. | 4.12 |
-| `PACKAGE_CYCLE` | Error | An extension package's `includes:` chain closes a circle. | Breaking the cycle in `includes:`. | 4.12 |
+| `PACKAGE_CYCLE` | Error | A package's `includes:` chain closes a circle. | Breaking the cycle in `includes:`. | 4.12 |
 | `PACKAGE_REQUIRED_MISSING` | Error | A declared domain facet omits a sub-block, fixed value, or explicit `### Schema` field required by its package. | Adding the required sub-block, value, or field explicitly in the model. | 4.12 |
-| `PACKAGE_FALLBACK` | Note | A `tier: domain` package is unavailable locally and the tool fell back to the Core `Origin` via `origins:`. | Caching the package in `aim/specs/packages/` for full validation. | 4.12 |
+| `PACKAGE_FALLBACK` | Note | A package is unavailable but every part the model uses is a domain name, and the tool used its permitted Core fallback, including `related-to` for a relation with no cached origin. | Caching the package in `aim/specs/packages/` for full validation. | 4.12 |

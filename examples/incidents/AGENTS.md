@@ -1,5 +1,5 @@
 ---
-aim_version: 8.0
+aim_version: 8.1
 aim_root: ./aim/
 spec: https://intentmodel.org/specification.md
 ---

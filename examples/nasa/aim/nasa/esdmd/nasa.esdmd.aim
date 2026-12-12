@@ -24,6 +24,11 @@ The directorate that develops and flies the Artemis missions: the rocket, the cr
 
 - Decides a key decision point — [invokes](aim:nasa.esdmd.artemis3.lifecycle#Operation:KeyDecisionPoint)
 
+## Relations
+
+- [responsible-for](aim:nasa.esdmd.artemis3)
+- [responsible-for](aim:nasa.esdmd.artemis3.lifecycle#Operation:KeyDecisionPoint)
+
 ## Children
 
 - [artemis3](./artemis3/nasa.esdmd.artemis3.aim) — Artemis III: the first crewed landing near the lunar south pole

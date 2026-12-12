@@ -1,6 +1,6 @@
 # AIM Process and Trigger Semantics (Normative Reference)
 
-Normative details for AIM v8.0 multi-step processes and case deadlines: cases, decision forks (`continues:`), Event waits and races, `### Ends on`, collection steps (`for each`), timed waits (`after:` / `until`), and interrupting deadlines (`### Ends`). Load this module when modelling or realizing complex workflows. Core summary lives in `specification.md` (§4.4, §4.7).
+Normative details for AIM v8.1 multi-step processes and case deadlines: cases, decision forks (`continues:`), Event waits and races, `### Ends on`, collection steps (`for each`), timed waits (`after:` / `until`), and interrupting deadlines (`### Ends`). Load this module when modelling or realizing complex workflows. Core summary lives in `specification.md` (§4.4, §4.7).
 
 ## Process execution, cases, races, loops, and timed waits (§4.4)
 

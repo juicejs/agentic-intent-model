@@ -1,11 +1,12 @@
 # AIM versions
 
-Brief version history kept beside the specification. Nothing here is needed to read or write an AIM 8.0 model.
+Brief version history kept beside the specification. Nothing here is needed to read or write an AIM 8.1 model.
 
 ## Release summary
 
 | Version | Highlights |
 |---|---|
+| **8.1** | **Additive.** Relations (§5): a universal `### Relations` block (`## Relations` on a promoted intent) on any facet or intent; six Core relations (`responsible-for`, `acts-for`, `member-of`, `about`, `same-as`, `related-to`; words required before `related-to`); package relations (`## Relation: <Name>`) with a Core `### Origin` (optionally `reversed`) that may only narrow endpoints (§4.12); the `relation(<name>)` Record-reference modifier (§3, §6); source trailers on relation bullets; no inference; new diagnostic codes (§13). One package definition: each declaration is a domain name (with a Core `### Origin`, falls back) or an extension (no Core equivalent, needs the package); any package may declare extensions; `tier:` retired (read and ignored). No existing model breaks; only `Relation` and `Relations` become reserved names. |
 | **8.0** | **Breaking.** Slim ~12k-token domain-neutral Core (11 facets: adds `Subject`, renames `Output` → `Result`; 13 edges), `kind: package` static registry (`systems`, `software`, `legal`, `aerospace`, `work`, `healthcare`), universal promotion, strict required `nature:`, strictly one origin per facet/intent (actor ≠ stored Record), coding-lens removal (§11), and on-demand normative modules in `reference/`. |
 | **7.0** | `kind: entries` files with line-level provenance (`— from: proposed by`), derived 5-part Context (§10), Record `Rows`/`Period`/`Replaces`/`Complete`, `(should)`/`over`, calculation in `check`, `modelref`/`fingerprint`, stable diagnostic codes, cross-model addresses. |
 | **6.5–6.6** | `Output` facet (`produces`/`needs`), field-to-field and clock comparisons, `check` fences in `Expects`/`Constraints`. |

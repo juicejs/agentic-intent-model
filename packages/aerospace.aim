@@ -2,12 +2,11 @@
 aim: aerospace
 kind: package
 version: 1.0
-tier: domain
 ---
 
 # Aerospace Package
 
-Domain package for spaceflight and mission operations — verified against the NASA Artemis III model. Every facet specializes one AIM Core facet in a single flat step with guaranteed safe fallback.
+Package for spaceflight and mission operations — verified against the NASA Artemis III model. Every facet specializes one AIM Core facet in a single flat step with guaranteed safe fallback.
 
 ## Facet: Mission
 

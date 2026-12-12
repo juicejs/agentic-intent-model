@@ -2,12 +2,11 @@
 aim: work
 kind: package
 version: 1.0
-tier: domain
 ---
 
 # Work Package
 
-Domain package for projects, meetings, decisions, action items, and milestones across teams, clubs, boards, and organisations. Every facet specializes one AIM Core facet in a single flat step with guaranteed safe fallback.
+Package for projects, meetings, decisions, action items, and milestones across teams, clubs, boards, and organisations. Every facet specializes one AIM Core facet in a single flat step with guaranteed safe fallback.
 
 ## Facet: Project
 

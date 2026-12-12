@@ -2,7 +2,7 @@
 
 Habits that have worked for people who write AIM models. They are not part of the language. A model that follows none of them is exactly as valid as one that follows all, and no conforming checker reports a model for its shape. A tool may offer some of them as advice, may offer others, and may offer different ones for different kinds of model.
 
-Until 7.0 these passages stood in the specification, some of them as conditions a tool had to report. Section numbers are those of the AIM 8.0 specification.
+Until 7.0 these passages stood in the specification, some of them as conditions a tool had to report. Section numbers are those of the AIM 8.1 specification.
 
 ## Where things live
 
@@ -58,7 +58,7 @@ Targeting an intent without Steps is a modeling smell.
 
 ## What a good one looks like
 
-One sentence per facet, written for AIM 8.0.
+One sentence per facet, written for AIM 8.1.
 
 **Core facets (§4.1–§4.11):**
 

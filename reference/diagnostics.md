@@ -1,6 +1,6 @@
 # AIM diagnostics
 
-What a conforming tool reports about a model, kept beside the specification. A hard error makes a model invalid. A data validation error says that what a collection records is not valid, and the model may be. An informational condition is something incomplete or worth a question to the owner. Section numbers are those of the AIM 8.0 specification. The codes are in `diagnostic-codes.md`.
+What a conforming tool reports about a model, kept beside the specification. A hard error makes a model invalid. A data validation error says that what a collection records is not valid, and the model may be. An informational condition is something incomplete or worth a question to the owner. Section numbers are those of the AIM 8.1 specification. The codes are in `diagnostic-codes.md`.
 
 ## §3 Statements and values
 
@@ -52,16 +52,22 @@ Hard error: no Summary; a top-level `## Schema` on a `nature: organisation` inte
 
 Hard error: `produces` or `needs` to anything other than a Result (or promoted `nature: result` intent, or package specialization of Result), or from a source the taxonomy does not allow (§5); an edge a Result may not declare (§4.11); `invokes` from a Result to anything other than a Capability (with `systems`); a Format whose first word is not `text`, `data`, `document`, `file` or `physical`; `### Layout` on a Result whose Format is not `document`; `### Constraints` without `### Contains`; a `ref(...)` to a Result. Informational: a Result nothing produces and nothing needs (orphan); a Result that work needs and nothing produces, which is owed from outside; a Result with no Constraints and no Ensures, which says what one is but not what a good one is; a Format naming a standard while the Result invokes no Capability and none is in reach, where the standard's function is owed; an Operation whose Returns restates the Contains of a Result it does not produce. Review guidance, not a diagnostic: an Operation that only returns a part and changes nothing reads as the making of a Result; a review asks the owner.
 
-## §4 4.12 Packages and official extensions (`systems`, `software`)
+## §4 4.12 Packages: domain names and extensions
 
-Hard errors (packages): a `kind: package` file missing `aim` or with filename mismatch; a `tier: domain` facet missing `### Origin`, naming more than one Origin, or naming a non-Core facet; a reserved facet name; a circular `includes:` chain (`PACKAGE_CYCLE`); two loaded packages declaring the same facet name with no `aliases:` resolution in `AGENTS.md` (`PACKAGE_FACET_COLLISION`); two facets of the same name and Core Origin in one intent; an intent missing `nature:` (`MISSING_NATURE`) or carrying a top-level section outside its envelope and declared `nature`'s sub-blocks (`NATURE_SECTION_INVALID`, outside fallback mode); a domain facet missing a sub-block, fixed value, or explicit `### Schema` field required by its loaded package (`PACKAGE_REQUIRED_MISSING`). Informational: a `tier: domain` package unavailable locally when `origins:` in `AGENTS.md` allows safe fallback to Core (`PACKAGE_FALLBACK`); an unrecognized added sub-block/section encountered in fallback mode. Hard error (`PACKAGE_UNAVAILABLE`): a declared package cannot be loaded and no `origins:` fallback entry covers its facets.
+Hard errors (packages): a `kind: package` file missing `aim` or with filename mismatch; a facet whose `### Origin` names more than one facet or a non-Core facet (a facet with no `### Origin` is an extension, not an error); a reserved facet name; a circular `includes:` chain (`PACKAGE_CYCLE`); two loaded packages declaring the same facet name with no `aliases:` resolution in `AGENTS.md` (`PACKAGE_FACET_COLLISION`); two facets of the same name and Core Origin in one intent; an intent missing `nature:` (`MISSING_NATURE`) or carrying a top-level section outside its envelope and declared `nature`'s sub-blocks (`NATURE_SECTION_INVALID`, outside fallback mode); a domain facet missing a sub-block, fixed value, or explicit `### Schema` field required by its loaded package (`PACKAGE_REQUIRED_MISSING`). Informational: a package unavailable locally when every part the model uses is a domain name and `origins:` in `AGENTS.md` allows safe fallback to Core (`PACKAGE_FALLBACK`); an unrecognized added sub-block/section encountered in fallback mode. Hard error (`PACKAGE_UNAVAILABLE`): a declared package cannot be loaded and the model uses an extension part of it (an extension facet, verb, or Core extension), or a domain name that no `origins:` entry covers; only parts the model actually uses count.
 
-Diagnostics for official extension facets (`packages/systems.aim`, `packages/software.aim`):
+Diagnostics for the facets of the official packages (`packages/systems.aim`, `packages/software.aim`):
 - **`Capability` (`systems`):** Hard error: a Requires alias that resolves through neither a mapping nor Bindings (§7); a mapping line naming an operation the Capability does not declare or the provider does not declare; promoting a Capability. Informational: unused Capability; partially covered operations; Capability named after a vendor/product also declared as a Service.
 - **`Service` (`systems`):** Hard error: no Summary; promoting a Service into an authored child intent instead of connecting it. Informational: a Service whose Bindings bind nothing (not connected).
 - **`Software` (`software`):** Hard error: no Summary.
 - **`View` (`software`):** Informational: a View no actor reaches (orphan); a View with no Style in reach; missing supplied copy (§7).
 - **`Style` (`software`):** Hard error: more than one Style on an intent. Informational: a View with no Style in reach.
+
+## §5 Relations
+
+Hard errors: unknown relation name when the relevant packages are available, a missing target in an available model, a holder or target outside the declared endpoint lists, a malformed relation statement, or a misplaced `relation(...)` modifier. A package relation needs a Core origin, Summary and independent From and To lists that fit the origin. Reserved names and unresolved package name collisions are hard errors.
+
+Informational: `RELATION_RESTATES_LINK` applies to a repeated explicit statement with the same ordered holder and target, declared relation name and qualifying words. Sharing endpoints with another relation, work edge, reference or tree link is insufficient. Report `PACKAGE_FALLBACK` when the declaring relation package is unavailable and `MODEL_UNVERIFIABLE` when the declared target model is unavailable. Proposed statements wait for confirmation.
 
 ## §6 Entries
 

@@ -1,12 +1,12 @@
 # AIM Graph Resolution, Context, State, and Result Details (Normative Reference)
 
-Verbatim parser-grade rules for AIM v8.0 canonical address resolution and traceability (§8, §9), derived context reach/backlinks/questions (§10), State validation rules (§4.8, formerly §4.10), and Result content/acceptance rules (§4.11, formerly §4.16 `Output`). Load this module when implementing a strict parser, validator, or query engine. Core summary lives in `specification.md`.
+Verbatim parser-grade rules for AIM v8.1 canonical address resolution and traceability (§8, §9), derived context reach/backlinks/questions (§10), State validation rules (§4.8, formerly §4.10), and Result content/acceptance rules (§4.11, formerly §4.16 `Output`). Load this module when implementing a strict parser, validator, or query engine. Core summary lives in `specification.md`.
 
 ## Graph identity and derivation (§8)
 
 ## 8. Graph identity and derivation
 
-The graph is normative. Relations are declared once at the acting end. Inverse relations are derived. Tree position determines ownership but does not constrain cross-intent or cross-level edges. Tools SHOULD expose useful graph queries and views without requiring people to comprehend the entire graph.
+The graph is normative. Work edges are declared once at the acting end and their specified inverses are derived. Each relation is written at its holder (§5). Tree position determines ownership but does not constrain cross-intent or cross-level edges. Tools SHOULD expose useful graph queries and views without requiring people to comprehend the entire graph.
 
 | Node | Source | Identity/type |
 |---|---|---|
@@ -23,7 +23,7 @@ The graph is normative. Relations are declared once at the acting end. Inverse r
   - individual top-level Requirements items are targets of `satisfies`.
 - **Other sub-blocks.** No other sub-block is an edge endpoint.
 - **Rows.** A row is no edge endpoint either.
-- **Relationships that are no edges.** A link between two rows is a data relationship, derived from an Entries file and labelled by its field (§6). A `modelref` field and a requirement's `from` and `over` are structured references (§3). None of them is a verb of §5, and none joins traceability.
+- **Relationships outside work edges.** A link between two rows is a data relationship labelled by its field (§6). A `Relations` bullet or annotated Record reference states a relation (§5). A `modelref` field and a requirement’s `from` and `over` are structured references (§3). These forms stay outside behavioural traceability.
 
 **Addresses.**
 
@@ -52,7 +52,7 @@ The graph is normative. Relations are declared once at the acting end. Inverse r
 - **An authored `satisfies` target** uses `<intent>#Requirements[<key>]`: a stable declared label (or a numeric 1-based index in legacy source). Once edges exist, labels SHOULD be used.
 - **Positional requirements.** Inserting or reordering positional requirements is a rename-class transform and MUST re-point all inbound positional edges.
 
-**Deriving the graph.** Derive the graph by collecting fully qualified intent/facet/sub-block nodes; collecting inline edge tokens and structured references; resolving targets and validating legal source/verb/target triples; and adding inverses, reconciling any authored inverse blocks.
+**Deriving the graph.** Derive the graph by collecting fully qualified intent/facet/sub-block nodes; collecting inline edge tokens and structured references; resolving targets and validating legal source/verb/target triples; and adding the specified work-edge inverses. Collect relation statements separately from their written forms. An inbound read or inverse label refers to the same statement (§5).
 
 The graph may live in memory or a build artifact, never as an independent source file.
 
@@ -87,7 +87,7 @@ All references MUST use this algorithm; implementations MUST NOT substitute anot
 5. **A row address** resolves its Record by step 1 and then the row, by typed equality on the Record's key (§3), among the Record's stated rows or its entries in every Entries file of the resolved project. Exactly one row MUST match.
 6. **An address into another model**, `<name>/<address>`, resolves `<name>` in the `models` map of `AGENTS.md` (§16) and the rest inside that model by these rules.
    - When that model can be read, the target MUST exist and be of the kind its place requires.
-   - When it cannot be read, the reference is *unverifiable* and never invalid, as an unsupported binding locator is (§12).
+   - When a declared model cannot be read, the reference is *unverifiable* (`MODEL_UNVERIFIABLE`). A drawn relation can retain the written address as a placeholder. Its target checks resume when the model is available.
    - Nothing is copied: the other model stays the one place where the thing is described, only its own source changes it, and a link gives no right to read what it points at.
    - A target that was renamed or removed over there is reported the next time both models are at hand, and it is never repaired by guessing.
    - A link to something that is not written in AIM remains a `url`.
@@ -138,7 +138,7 @@ A node is an intent, a facet, a labelled Requirements item or a row. Its context
 | Part | Holds | Derived from |
 |---|---|---|
 | Itself | The node, and the Summary and Requirements of the intent it belongs to | §17 |
-| What it names | The targets of the edges and references it declares, the requirements it satisfies and the Knowledge it consults among them | §3, §5 |
+| What it names | The targets of the edges and references it declares, including satisfied requirements and consulted Knowledge, plus its confirmed outbound relations | §3, §5 |
 | Where it comes from | The sources that its requirements, or the requirements it satisfies, cite with `from` | §3 |
 | What is said about it | The rows that link to it through a reference field or a `modelref` field | §3, §6 |
 | The background above it | The Knowledge declared on its intent and on that intent's ancestors | §4.11 |
@@ -147,7 +147,7 @@ A node is an intent, a facet, a labelled Requirements item or a row. Its context
 - **One step.** Each part is one step from the node. This is what a worker has without asking. Anything further is a question (below).
 - **In reach, not read in full.** A small body is read whole. A large or growing collection is searched, and entered through *where it comes from* and *what is said about it*.
 - **Access holds.** Deriving a context obeys the access rules of what it reaches, ownership included (§3). What cannot be read is reported.
-- **Marks travel.** A row or a line in a context keeps its origin mark (§6).
+- **Marks travel.** A row or a line in a context keeps its origin mark (§6). Of a node’s relations, context includes only confirmed outbound statements. Review can show pending proposals and backlink views can show inbound relations.
 - **Context informs.** It never decides (§4.11). A rule found only in the context is not a commitment, and the reviewer asks for the requirement.
 - **Not an edge.** Deriving a context declares no edge and is outside traceability. `consults` stays the declaration that running work reads a body. A realization builds a lookup at run time only where `consults` says so.
 

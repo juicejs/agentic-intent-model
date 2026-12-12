@@ -1,10 +1,10 @@
-# Agentic Intent Model (AIM) v8.0
+# Agentic Intent Model (AIM) v8.1
 
 ## 1. The picture
 
 AIM is an open, checkable format for **shared context** between humans and AI agents. A model describes any subject — an organisation, a software product, a legal matter, a space mission, a business process, or personal records — through its commitments, data shapes, recorded entries, and typed relationships. Every `.aim` file is plain Markdown with YAML frontmatter that projects an underlying node-and-edge graph.
 
-AIM Core is **100% domain-neutral**: **11 universal facets** and **13 typed edges** model any subject coarsely with zero software bias. What a field or project needs beyond Core it loads on demand from **packages** (§4.12) — official extensions (`systems`, `software`) or domain catalog packages (`legal`, `aerospace`, `work`, `healthcare`). Detailed grammar for advanced features lives in four on-demand normative modules under `reference/` so agents load a slim Core spec first (~10k tokens) and pull deeper modules only when needed.
+AIM Core is **100% domain-neutral**: **11 universal facets**, **13 edge verbs** and **6 Core relations** model any subject coarsely with zero software bias. What a field or project needs beyond Core it loads on demand from **packages** (§4.12) — official extensions (`systems`, `software`) or domain catalog packages (`legal`, `aerospace`, `work`, `healthcare`). Detailed grammar for advanced features lives in four on-demand normative modules under `reference/` so agents load a slim Core spec first (~10k tokens) and pull deeper modules only when needed.
 
 | The question | Where the answer is written | § |
 |---|---|---|
@@ -21,14 +21,15 @@ AIM Core is **100% domain-neutral**: **11 universal facets** and **13 typed edge
 | What starts work without anyone starting it? | Trigger | 4.7 |
 | How may a thing change over its life? | State | 4.8 |
 | What domain terms or extensions apply? | Packages (`kind: package`, including `systems` and `software`) | 4.12 |
-| How do these relate? | Typed edges between facets, links between entries | 5, 6 |
+| How does the work connect? | Work edges | 5 |
+| How do things stand to one another? | Relations between facets, intents or rows | 5, 6 |
 
 Five invariants hold for every model:
 
 - **Everything has an address.** Every intent, facet, field, requirement, and row has one canonical address (§8).
 - **What is written is kept apart from what is derived.** Only `.aim` files are authored. The graph, inverse edges, backlinks, impact sets, and **shared context** of any node are derived automatically — never written by hand (§8, §9, §10).
-- **What is checked is kept apart from what is judged.** Shapes, edges, comparisons, and links are mechanically checked; prose is judged and never reported as proven (§12).
-- **Words are kept apart from readings.** Human testimony stays as written; AI proposals carry `— from: proposed by <name>, <date>` until confirmed (§6).
+- **What is checked is kept apart from what is judged.** Checkers verify the form of relations, including names and endpoints. People judge the claims they express. Shapes, work edges, comparisons, and links are mechanically checked (§5, §12).
+- **Words are kept apart from readings.** Human testimony stays as written; AI proposals carry `— from: proposed by <name>, <date>` until confirmed (§5, §6).
 - **Nothing is invented or changed silently.** Gaps become owner questions; drift is resolved explicitly by fixing reality or revising intent (§11).
 
 **On-demand normative modules** (load only when your model uses these features):
@@ -41,7 +42,7 @@ Five invariants hold for every model:
 
 ### Authority
 
-- **`.aim` files** under `aim_root` are the sole behavioral authority, including typed edges. The derived graph is never a competing authority.
+- **`.aim` files** under `aim_root` are the sole behavioral authority, including work edges and written relation statements. The derived graph is never a competing authority.
 - **Entries files (§6)** are authoritative for recorded rows, values, links, and provenance — never for behavior.
 - **Other documents** (`.md`, `README.md`, `AGENTS.md`, chat logs, code comments) explain or onboard and MUST NOT introduce behavioral requirements; behavior stated only there is drift.
 - **Bindings (§12)** authoritatively locate realizations and carry their own provenance, but never define behavior.
@@ -49,7 +50,7 @@ Five invariants hold for every model:
 
 ## 2. Whole models
 
-Complete, checked AIM 8.0 models live under `examples/` (with `python3 examples/check.py` checking the five core models):
+Complete, checked AIM 8.1 models live under `examples/` (with `python3 examples/check.py` checking the five core models):
 
 - **`examples/diary/`** — Core-only personal journal (`nature: subject`) with stated `Mood` rows, `Entries` with AI proposal marks, and a `Result` (`Output`).
 - **`examples/board/`** — Core-only meeting minutes (`nature: subject`) as a document `Entries` file with decisions, actions, and proposal provenance.
@@ -61,16 +62,17 @@ Complete, checked AIM 8.0 models live under `examples/` (with `python3 examples/
 
 ## 3. Statements and values
 
-- **Headings.** H1 (`# <Title>`) is the display name. H2 introduces intent envelope sections (`## Summary`, `## Requirements`, `## Tests`, `## Children`, `## Dependencies`, `## Bindings`), lifted sections of the intent's `nature`, or facets (`## <FacetType>: <Name>`). H3 introduces facet sub-blocks.
-- **Sections of promoted intents.** Because every intent is a promoted facet declared by `nature:` (§4.0, §16), it may carry that facet's sub-blocks as top-level `##` sections (`### Label` lifts to H1; `### Bindings` lifts to `## Bindings`). Any top-level section outside the intent envelope and outside `nature`'s allowed sub-blocks is a hard error (informational only in package fallback mode, §4.12).
+- **Headings.** H1 (`# <Title>`) is the display name. H2 introduces intent envelope sections (`## Summary`, `## Requirements`, `## Tests`, `## Children`, `## Dependencies`, `## Bindings`, `## Relations`), lifted sections of the intent's `nature`, or facets (`## <FacetType>: <Name>`). H3 introduces facet sub-blocks.
+- **Sections of promoted intents.** Because every intent is a promoted facet declared by `nature:` (§4.0, §16), it may carry that facet's sub-blocks as top-level `##` sections (`### Label` lifts to H1, `### Bindings` to `## Bindings`, and `### Relations` to `## Relations`). Any top-level section outside the intent envelope and outside `nature`'s allowed sub-blocks is a hard error (informational only in package fallback mode, §4.12).
 - **Facet names.** MUST match `[A-Za-z][A-Za-z0-9_]*` (ASCII identity). Human-readable display names in any script use `### Label` (facets), `label("…")` (fields), or quoted labels after enum values (`InPruefung "In Prüfung"`). Labels are display-only and never affect resolution.
 - **After the facet heading.** Immediately followed by `### Summary`, or `### Label` then `### Summary` (exception: a `Persona` used only for `### Role`/`### Access`).
 - **Requirements.** Bullets `- **LABEL** — <text>` (labels `[A-Za-z][A-Za-z0-9_-]*`, unique per intent). Every requirement is a "must" unless marked `(should)` after the label (with optional `over [<label>]` precedence). A bullet may end with one source trailer: `— from [<address>]` (naming a `Knowledge`, ancestor `Requirements[LABEL]`, `Event`, or row) or `— from: <words>` (including `— from: proposed by <name>, <date>`). Requirements MUST NOT carry edge tokens.
+- **Relation bullets.** Each bullet in `Relations` names one relation and target. A bullet may carry a `from` trailer (§5).
 - **Schema properties.** Fenced `schema` code blocks with one field per line: `<name>: <type> [modifiers]`.
   - **Core types:** `string`, `integer`, `decimal`, `number`, `boolean`, `date`, `datetime`, `email`, `url`, `phone`, `file`, `enum(a, b)`, `list(<type>)`, `map(<type>)`, `ref(<intent>#<Record>.<field>)` (derives `refs`), `part(<intent>#<Record>)` (derives `holds`), plus advanced types `duration`, `position`, `modelref(<Kind>)`, `fingerprint(<fileField>)`.
-  - **Core modifiers:** `required`, `optional`, `unique`, `key` (on one `required unique` non-file scalar/enum field), `default(<val>)`, `min(n)`, `max(n)`, `owner`, `!owner`, `rough`, `unit(<U>)`, `label("…")`.
+  - **Core modifiers:** `required`, `optional`, `unique`, `key` (on one `required unique` non-file scalar/enum field), `default(<val>)`, `min(n)`, `max(n)`, `owner`, `!owner`, `rough`, `unit(<U>)`, `label("…")`, `relation(<name>)` (Record reference fields only, §5–§6).
   - **Authz & ownership:** `### Authz` lists backticked actor addresses (e.g. ``- `claims#Persona:Approver` cross-owner(claims#Record:Claim) !owner``). Owned rows default to caller-only visibility unless explicitly widened by `cross-owner(<Record>)`.
-- **Preservation of meaning.** Tools rewriting `.aim` files MUST preserve all nodes, edges, rules, modifiers, bindings, and provenance without silently dropping commitments.
+- **Preservation of meaning.** Tools rewriting `.aim` files MUST preserve all nodes, edges, relations, rules, modifiers, bindings, and provenance without silently dropping commitments.
 - **Older spellings (read, never written):** `## Flow:` / `## Contract:` / `## Output:` (`Process`, `Operation`, `Result`), `## Schema:` (`Record`), `aim-attrs` (`schema`), `## Subintents` / `## Subcomponents` (`## Children`), `kind: binding` sidecars (`### Bindings`).
 
 *Full normative grammar for `(should)`/`over`, `part`/`map`, ownership inheritance, `rough`, `duration`, `unit`, `position`, `modelref`, and `fingerprint`: see `reference/values-and-checks.md`.*
@@ -85,11 +87,11 @@ A facet is a graph node (`## <FacetType>: <Name>`) with H3 sub-block properties.
 
 **Rules every facet shares:**
 
-- **Universal promotion (one thing in two sizes).** Every intent is a facet grown to its own file, whose `nature:` declares its facet type (Core or package). Promotion keeps the name, lifts sub-blocks to top-level `##` sections (`### Label` → H1, `### Bindings` → `## Bindings`), sets `nature:`, adds the intent envelope, and rewrites every reference to the intent's namespace (§14). A promoted intent MUST NOT also contain a same-named facet of its own type. Where syntax expects a facet address (`Decides`, `State` moves, `Ends on`, `continues:`, `Schedule`), a promoted intent address is equally accepted.
+- **Universal promotion (one thing in two sizes).** Every intent is a facet grown to its own file, whose `nature:` declares its facet type (Core or package). Promotion keeps the name, lifts sub-blocks to top-level `##` sections (`### Label` → H1, `### Bindings` → `## Bindings`, `### Relations` → `## Relations`), sets `nature:`, adds the intent envelope, and rewrites every reference to the intent's namespace (§14). A promoted intent MUST NOT also contain a same-named facet of its own type. Where syntax expects a facet address (`Decides`, `State` moves, `Ends on`, `continues:`, `Schedule`), a promoted intent address is equally accepted.
 - **One origin, always separate.** Every facet and every intent has strictly one origin. Actors (`Persona`, `Organisation`) and stored data (`Record`) ALWAYS remain separate facets — never merge `## Role` and `## Schema` at the top level of one intent.
-- **Strict sub-blocks.** Facets and promoted intents allow only their declared sub-blocks (plus `Label`, `Bindings`, and on intents the envelope sections and embedded facets). Unknown sub-blocks are hard errors — except in package fallback mode, where unknown added sub-blocks are informational (§4.12).
+- **Strict sub-blocks.** Facets and promoted intents allow only their declared sub-blocks (plus `Label`, `Bindings`, `Relations`, and on intents the envelope sections and embedded facets). Unknown sub-blocks are hard errors — except in package fallback mode, where unknown added sub-blocks are informational (§4.12).
 - **Placement-scoped facets.** Promoting `Knowledge` background or `Style` (in `software`) into a child narrows its subtree reach (§10, §14). A promoted `State` nests under its Record's intent.
-- **Admission policy.** New Core facets and official `tier: extension` packages require a proposal proving uncheckable need, real-model evidence, and complete spec/diagnostics. Normal `tier: domain` packages follow §4.12 with no admission gate.
+- **Admission policy.** New Core facets (and Core verbs and relations) require a proposal proving uncheckable need, real-model evidence, and complete spec/diagnostics. Packages follow §4.12 with no gate, whatever they declare.
 - **Deprecated facet spellings.** `Flow` → `Process`, `Contract` → `Operation`, `Output` → `Result` are read everywhere (`##`, `nature:`, `kind:`, filenames, addresses, sidecars) and never written. Duplicate canonical + deprecated names in one intent are a hard error.
 - **Work.** Prose saying *work* means `Operation` or `Process` (never an endpoint type of its own).
 
@@ -99,7 +101,7 @@ A facet is a graph node (`## <FacetType>: <Name>`) with H3 sub-block properties.
 
 **Form.** `### Summary` (required).
 
-**Edges.** Declares none; receives none in Core. *(In `software`, actors may `accesses` a Subject intent holding Views.)*
+**Edges and relations.** A Subject can hold and receive relations. It has no Core work edges. In `software`, actors may `accesses` a Subject intent holding Views.
 
 **Rules.** MUST NOT carry `### Role` or `### Access` or appear in `Authz`. Plain container intents declare `nature: subject` (or a package facet with `Origin: Subject`). May be root or child.
 
@@ -224,7 +226,7 @@ End-to-end expense claim handling from submission to payment.
 
 **Purpose.** A domain fact that happened, emitted by work and waited on by processes, operations, or deadline triggers.
 
-**Form.** `### Summary` (required), `### Payload` (optional `schema` fence; `part(...)` derives `holds`).
+**Form.** `### Summary` (required), `### Payload` (optional `schema` fence; `part(...)` derives `holds`), and in `systems` `### Routing` (optional delivery property bullets).
 
 **Example.**
 ````markdown
@@ -276,7 +278,7 @@ Escalates a claim still awaiting approval after five business days.
 
 **Purpose.** A finite lifecycle machine over one `required` `enum` field of a Record, enforced on every write.
 
-**Form.** `### Summary` (required), `### Of` (required `<intent>#Record:<Name>.<field>`), `### States` (required list; exactly one `— initial`, optional `— final`), `### Moves` (optional `<From> → <To> — [<Operation|Process>]`; `deleted` allowed as target), `### Only in` (optional `<State> — [<Operation>]` confining non-transitioning mutations). No unlisted sub-blocks allowed (besides `Label`/`Bindings`).
+**Form.** `### Summary` (required), `### Of` (required `<intent>#Record:<Name>.<field>`), `### States` (required list; exactly one `— initial`, optional `— final`), `### Moves` (optional `<From> → <To> — [<Operation|Process>]`; `deleted` allowed as target), `### Only in` (optional `<State> — [<Operation>]` confining non-transitioning mutations). The universal `Label`, `Bindings` and `Relations` blocks are also allowed (§4.0).
 
 **Example.**
 ```markdown
@@ -372,18 +374,24 @@ A concise weekly summary of journal entries handed to the diarist.
 
 ### 4.12 Declaring facets and packages
 
-Projects extend the 11 Core facets by loading **packages** (`kind: package`) declared under `packages:` in `AGENTS.md` (§16).
+Projects extend Core by loading **packages** (`kind: package`) declared under `packages:` in `AGENTS.md` (§16). There is one package definition. **Package frontmatter:** `aim` (`[a-z][a-z0-9-]*`, matching `<aim>.aim`), `kind: package`, `version` (required for catalog packages), optional `includes:` (cycles are `PACKAGE_CYCLE`). A package holds two kinds of content, and each declaration's own form says which it is:
 
-| Tier | `tier:` | Examples | Allowed declarations | Fallback |
-|---|---|---|---|---|
-| **Domain packages** | `domain` *(default)* | `legal`, `aerospace`, `work`, `healthcare`, project-local packages | Specializes Core in **one flat step** (`Origin: <CoreFacet>`): domain name, added sub-blocks, required sub-blocks/values, explicit required `### Schema` fields. No new verbs; edges unchanged. | Safe fallback to Core `Origin` |
-| **Official extensions** | `extension` | `systems` (`Service`, `Capability`, `kind: mapping`), `software` (`Software`, `View`, `Style`, includes `systems`) | Maintained beside this spec. May also declare standalone facets, `## Verb:`, `## File Kinds`, `### Promotion` (`standard`/`scoped`/`connected`/`never`), `### Edges`, `## Core Extensions` (new edges on Core facets toward extension facets), and `includes:` (cycles are `PACKAGE_CYCLE`). | Requires the extension package |
+| Declaration | Kind | Without the package |
+|---|---|---|
+| `## Facet: X` **with** `### Origin` | domain name | read as its Core origin (coarser, correct) |
+| `## Relation: X` (always has an Origin) | domain name | read as its Core origin, or `related-to` |
+| `## Facet: X` **without** `### Origin` | extension | the model needs the package |
+| `## Verb:`, `## File Kinds`, `## Core Extensions` | extension | the model needs the package |
 
-**Package frontmatter:** `aim` (`[a-z][a-z0-9-]*`, matching `<aim>.aim`), `kind: package`, `version` (required for catalog packages), `tier: domain | extension`, optional `includes:` (Tier 2 only).
+One package may hold both kinds (`software` does). **Any package may declare extensions**, project-local and community packages included. "Official" (`systems`, `software`) is a catalog mark, not a language category: those packages are maintained beside this specification so tools implement their checks. The admission gate (§4.0, §5) applies to Core facets, Core verbs and Core relations only. **Fallback is per part:** a model that uses only the domain names of a package reads without it (`PACKAGE_FALLBACK`); a model that uses an extension part it cannot load gets `PACKAGE_UNAVAILABLE`, only for the parts it actually uses. A `tier:` field in an older package file is read and ignored.
 
-**Domain facet (`## Facet: <Name>`, PascalCase `[A-Z][A-Za-z0-9]*`):**
-- Reserved names forbidden: Core facets, deprecated aliases (`Contract`, `Flow`, `Schema`, `Output`), file kinds (`Intent`, `Mapping`, `Entries`, `Binding`, `Package`), envelope sections (`Summary`, `Requirements`, `Tests`, `Children`, `Dependencies`, `Bindings`).
-- `### Origin` *(required on `domain`)* — single bullet naming one Core facet (``- `Record` ``).
+#### Domain names
+
+A domain name specializes Core in **one flat step** and never adds a verb.
+
+**Domain facet (`## Facet: <Name>` with `### Origin`, PascalCase `[A-Z][A-Za-z0-9]*`):**
+- Reserved names forbidden: Core facets, deprecated aliases (`Contract`, `Flow`, `Schema`, `Output`), file kinds (`Intent`, `Mapping`, `Entries`, `Binding`, `Package`), envelope sections (`Summary`, `Requirements`, `Tests`, `Children`, `Dependencies`, `Bindings`, `Relations`).
+- `### Origin` *(makes it a domain facet)* — single bullet naming one Core facet (``- `Record` ``).
 - `### Summary` *(required)* — one paragraph explaining when to use it.
 - `### Adds` *(optional)* — ``- `<SubBlock>` (<optional|required>, <prose|list|schema|refs>) — <description>`` (added `schema` blocks carry parameters only, never a mutable store).
 - `### Requires` *(optional)* — three checkable forms:
@@ -395,13 +403,21 @@ Projects extend the 11 Core facets by loading **packages** (`kind: package`) dec
 - Multi-word facet names use PascalCase in headings/addresses (`## CourtDeadline: ReplyWindow`) and reversible kebab-case in `nature:`, sibling `kind:`, and filenames (`nature: court-deadline`, `<intent>.court-deadline.aim`).
 - Links MUST match the declared facet type (`#Evidence:Exhibit`; `#Record:Exhibit` is `ADDRESS_TYPE_MISMATCH` when `legal` is loaded).
 - Two facets sharing a Core `Origin` in one intent MUST NOT share a name (fallback uniqueness).
-- If a `domain` package is unreachable locally, a tool uses `origins:` in `AGENTS.md` to fall back safely (`PACKAGE_FALLBACK`, tolerating unknown added sections as informational), or reports `PACKAGE_UNAVAILABLE` if neither exists.
+- If a package is unreachable locally, a tool reads each domain name it uses through `origins:` in `AGENTS.md` (`PACKAGE_FALLBACK`, tolerating unknown added sections as informational), or reports `PACKAGE_UNAVAILABLE` if no entry exists.
 - If two loaded packages declare the same facet name, `aliases:` in `AGENTS.md` resolves it (`PACKAGE_FACET_COLLISION` otherwise).
 - `modelref(Record)` accepts any `Record`-origin facet; `modelref(Evidence)` checks `Evidence` when `legal` is loaded and falls back to `Record` otherwise.
 
-## 5. Edges
+**Package relation (`## Relation: <Name>`, PascalCase).** `### Origin` names one Core relation in a bullet, optionally followed by `reversed`. `### Summary` states the meaning and `### From` and `### To` each give one bullet of admissible types, with backticked alternatives separated by `|`. Each list may name Core types or facets of the declaring package. A Core type admits its package specialisations. Each list must narrow or retain the corresponding Core origin list. `reversed` checks the holder against the origin’s To and the target against its From. The arrow remains **Holder → Target**. Optional `### Label` and `### Inverse Label` are display text. A loaded package relation without a Label uses its split name, and without an Inverse Label uses the Core origin’s Inverse Label, or its forward label for `reversed`.
 
-Declare each relation once, at its acting node, with `[verb](aim:<address>)` using a full address (`aim:<intent>#<FacetType>:<Name>` or `aim:<intent>`). Backticked addresses without a preceding verb (`Authz`, `Of`, `Dependencies`) are structured references, never edges.
+Use the reversible kebab-case name in a model (`TreatedBy` → `treated-by`). Core relation names, work verbs and their inverses, and the block names `Relation` and `Relations` are reserved. Relation names that collide across loaded packages use `aliases:` (§16). An unavailable package with a cached `origins:` entry falls back to the Core origin, using its Inverse Label if `reversed`. Without that entry, read the relation as `related-to` with the written name as its words, shown as “related to — <name>”. Both cases report `PACKAGE_FALLBACK`. An undeclared name is an error when all relevant packages are available. See §13.
+
+#### Extensions
+
+An extension has no Core equivalent, so a model that uses one needs the package. Extension parts are standalone facets (`## Facet: <Name>` without `### Origin`, with their own sub-blocks), `## Verb:`, `## File Kinds`, `### Promotion` (`standard`/`scoped`/`connected`/`never`), `### Edges`, and `## Core Extensions` (new edges on Core facets toward extension facets, or added sub-blocks on Core facets). Examples: `systems` (`Service`, `Capability`, `kind: mapping`) and `software` (`Software`, `View`, `Style`, includes `systems`).
+
+## 5. Edges and relations
+
+Declare each work edge once, at its acting node, with `[verb](aim:<address>)` using a full address (`aim:<intent>#<FacetType>:<Name>` or `aim:<intent>`). Backticked addresses without a preceding verb (`Authz`, `Of`, `Dependencies`) are structured references, never edges.
 
 ### Closed taxonomy (Core)
 
@@ -428,11 +444,30 @@ AIM Core defines **13 declared verbs** and **5 derived inverses**, all domain-ne
 | `produced-by` | result (and promoted) | work / actor | Inverse of `produces`. | derived |
 | `needed-by` | result (and promoted) | work (and `View`) | Inverse of `needs`. | derived |
 
-**Intents as endpoints.** An intent is strictly the endpoint its `nature:` declares (§4.0, §16): `record` (data), `persona`/`organisation` (actor), `process`/`operation` (work), `result` (Result), `subject` (container; zero Core edges). Using an intent as an endpoint its `nature` does not provide is a hard error. Inverses are always derived, never authored.
+**Intents as endpoints.** An intent is strictly the endpoint its `nature:` declares (§4.0, §16): `record` (data), `persona`/`organisation` (actor), `process`/`operation` (work), `result` (Result), `subject` (container; zero Core edges). Using an intent as a work-edge endpoint its `nature` does not provide is a hard error. Inverses are always derived, never authored.
 
 ### Language extension policy
 
-New Core or `tier: extension` verbs require a proposal with checkable relational need, endpoint types, inverse rule, and diagnostics. Aliases and domain synonyms are forbidden; `tier: domain` packages never add verbs.
+New Core verbs require a proposal with checkable edge need, endpoint types, inverse rule, and diagnostics. A package may declare verbs as extension parts (§4.12). Aliases and domain synonyms are forbidden, and domain names never add verbs.
+
+### Relations
+
+A relation states how things stand to one another. The checker verifies the statement’s form and a person judges its truth. Relations stay outside the work-edge taxonomy and behavioural traceability (§9).
+
+Write one `- [<relation>](aim:<address>)` bullet per statement under `### Relations` on the holder, or `## Relations` on a promoted intent. Use a full facet or intent address, including a declared cross-model address (§8). A promoted intent supplies its endpoint type through `nature:`. An optional prefix `<words> — ` qualifies the relation and is required for `related-to`. An optional source trailer uses the forms in §3 and §6. The model owner or an existing authorised approver confirms a proposed relation by rewriting its trailer as `— from: <approver>, <date>, proposed by <name>, <date>` (§6). Confirmation of a bare `proposed` mark uses `— from: <approver>, <date>, proposed`. The statement and original proposer remain recorded. A relation uses at most one trailer. Work verbs belong in their own blocks and relation names belong in `Relations` bullets or the `relation(...)` modifier.
+
+| Core relation | From | To | Meaning | Inverse label |
+|---|---|---|---|---|
+| `responsible-for` | Persona, Organisation | any except Result | Is accountable for a thing | answered for by |
+| `acts-for` | Persona, Organisation | Persona, Organisation | Acts on another’s behalf | represented by |
+| `member-of` | Persona, Organisation | Organisation | Belongs to a group | has member |
+| `about` | Knowledge, Result, Record | any | Concerns a thing | described in |
+| `same-as` | any except Persona | any except Persona | Denotes the same thing, including an Organisation in another model | same as |
+| `related-to` | any | any | Holds the relation stated by the required words | related to |
+
+`RELATION_RESTATES_LINK` is a note for the same explicit relation written twice. Match the holder and target addresses in order, declared relation name, and qualifying words. A work edge and relation can share endpoints, such as `invokes` and `responsible-for`. Plain references, parent links, and Requires entries have their own meanings. A shared package origin is insufficient to identify a duplicate.
+
+**No inference.** Each relation shown has an explicit `Relations` bullet, annotated Record reference declaration, or written row link (§6). The arrow runs from holder to target, including in fallback. An inverse label describes the same statement. Relations derive no additional statements or work edges. `same-as` leaves both nodes intact, with no identity chaining, merging or propagation. A declaration on a Record reference supplies the relation name for explicit values of that field and implies no other links between the records’ rows. Tools can choose their own visual styling.
 
 ## 6. Entries
 
@@ -442,6 +477,8 @@ A `kind: entries` file holds rows of a `Record` (or `Record`-origin package face
   - **List** (`record: <intent>#<RecordType>:<Name>` in frontmatter, named `<intent>.<RecordName>.entries.aim`): holds rows of that one Record.
   - **Document** (`subject: <Record address>[<ID>]` in frontmatter, named `<intent>.<label>.entries.aim`): holds the subject's own entry plus entries of related Records (decisions, actions, observations) that link back to it via a `ref(...)` field.
 - **Entry form:** `## <RecordName>: <ID>` starts a row (IDs allow letters, digits, hyphens, and underscores, e.g. `2026-11-28-a1`). Structured fields are bullets `- <field>: <value>`. Long human prose lives in `### Text: <field>` (optionally tagged with a language code such as `### Text: body (en)`), kept verbatim as written. Links to other rows use `[<label>](aim:<intent>#Record:<Name>[<ID>])`; links into a text may cite a named anchor `at #<name>`. Entries files are never scanned for behavioral edge tokens.
+
+A Record Schema MAY annotate a `ref(...)` or reference list to a Record with one `relation(<name>)`. The declared relation applies between the holder and target Records and labels the explicitly written links in that field in Entries or stated `Rows`. It uses the same endpoint checks as a relation bullet and retains the field’s ordinary reference semantics. For `relation(related-to)`, the field label or name supplies the words. `modelref(...)` keeps its own reference semantics (§3).
 
 ### Who said each line
 
@@ -463,16 +500,17 @@ A line with no origin mark is the owner's own word. Every heading, field line, o
 
 ## 8. Graph identity and derivation
 
-The relation graph is derived by scanning all `.aim` files under `aim_root` (excluding `specs/`). Tree position determines ownership but does not constrain cross-intent or cross-level edges.
+The graph is derived by scanning all `.aim` files under `aim_root` (excluding `specs/`). Tree position determines ownership but does not constrain cross-intent or cross-level edges.
 
 - **Canonical addresses:** `<intent>` (promoted intent), `<intent>#<FacetType>:<Name>` (facet), `<intent>#<Record>.<field>` or `<intent>#<field>` (field), `<intent>#Requirements[<LABEL>]` (requirement), `<Record address>[<key>]` (row, percent-encoded if needed), `<model>/<address>` (cross-model reference via `AGENTS.md` `models:`).
+- **Written relations.** Tools collect explicit relation statements separately from work edges, retaining their trailers and source location. Inbound views point back to the same statement (§5).
 - **Derived sets:** Inverse edges (`triggered-by`, `emitted-by`, `satisfied-by`, `produced-by`, `needed-by`), `refs`/`holds` from Schemas, structural links (State, Trigger anchors, requirement `from`, `modelref`, entry backlinks), and per-node Context (§10).
 
 ## 9. Resolution and traceability
 
-- **Canonical resolution:** Every edge, `ref()`, `part()`, `Authz`, `State`, `Trigger`, and `from [...]` address resolves deterministically by exact namespace and declared facet type (`ADDRESS_TYPE_MISMATCH` if types differ; deprecated spellings map per §4.0). Cross-model addresses resolve through `AGENTS.md` `models:`.
+- **Canonical resolution:** Every edge, relation, `ref()`, `part()`, `Authz`, `State`, `Trigger`, and `from [...]` address resolves deterministically by exact namespace and declared facet type (`ADDRESS_TYPE_MISMATCH` if types differ; deprecated spellings map per §4.0). Cross-model addresses resolve through `AGENTS.md` `models:`. A relation to a declared model that is unavailable remains written and reports `MODEL_UNVERIFIABLE`. A view can show a placeholder until the target is available.
 - **Verification levels:** Level 1 (valid syntax & minimum envelope), Level 2 (complete resolved graph, zero hard errors), Level 3 (bound realizations verified by cold graph-diff review, zero dangling bindings or unaddressed drift).
-- **Traceability:** Runs from `Requirements` via derived `satisfied-by` to behavioral nodes (`Operation`, `Process`, `Trigger`, `Result`, and `View` in `software`), their `reads`/`mutates`/`consults`/`emits`/`produces`/`needs` chains, and entry points (actors, Triggers). `State`, `Style`, rows, and requirement `from` trailers stay outside behavioral traceability.
+- **Traceability:** Runs from `Requirements` via derived `satisfied-by` to behavioral nodes (`Operation`, `Process`, `Trigger`, `Result`, and `View` in `software`), their `reads`/`mutates`/`consults`/`emits`/`produces`/`needs` chains, and entry points (actors, Triggers). `State`, `Style`, rows, relation statements, and requirement `from` trailers stay outside behavioral traceability.
 
 ## 10. Context
 
@@ -485,7 +523,7 @@ A node is an intent, a facet, a labelled Requirements item or a row. Its context
 | Part | Holds | Derived from |
 |---|---|---|
 | Itself | The node, and the Summary and Requirements of the intent it belongs to | §17 |
-| What it names | The targets of the edges and references it declares, the requirements it satisfies and the Knowledge it consults among them | §3, §5 |
+| What it names | The targets of the edges and references it declares, including satisfied requirements and consulted Knowledge, plus its confirmed outbound relations | §3, §5 |
 | Where it comes from | The sources that its requirements, or the requirements it satisfies, cite with `from` | §3 |
 | What is said about it | The rows that link to it through a reference field or a `modelref` field | §3, §6 |
 | The background above it | The Knowledge declared on its intent and on that intent's ancestors | §4.9 |
@@ -493,7 +531,7 @@ A node is an intent, a facet, a labelled Requirements item or a row. Its context
 - **Derived, never authored.** No file, block or edge holds a context. A tool computes it, and two tools derive the same parts from the same project.
 - **One step.** Each part is one step from the node. This is what a worker has without asking. Anything further is a question along exact links and comparisons whose answer shows the path it took.
 - **In reach, not read in full.** Small bodies are read whole; large collections are searched via *where it comes from* and *what is said about it*.
-- **Access & marks hold.** Context obeys ownership/access rules and preserves every `— from:` origin mark (§6).
+- **Access & marks hold.** Context obeys ownership/access rules and preserves every `— from:` origin mark (§6). Proposed relations stay in review. Inbound relations can be displayed as backlinks to the written statement.
 - **Context informs.** It never decides (§4.9). A rule found only in the context is not a commitment, and a review asks for the requirement.
 - **Reach by placement.** Background `Knowledge` inherits down the intent tree (missing background reports `BACKGROUND_UNAVAILABLE`); links do not import another intent's background.
 
@@ -531,11 +569,11 @@ Conforming checkers separate **Hard errors** (invalid model), **Data validation 
 
 ## 14. Evolution
 
-Every model change is an **EXTEND** or **ADD**. Structural reshapes (**promote**, **split**, **move/re-home**, **merge**, **rename**) are graph-preserving transforms that repoint all inbound references, update `## Children`, preserve inline bindings and locators, preserve background Knowledge reach, and never silently confirm `inferred` provenance. Rewriting a requirement flags every satisfier as a *stale satisfier* for explicit confirmation.
+Every model change is an **EXTEND** or **ADD**. Structural reshapes (**promote**, **split**, **move/re-home**, **merge**, **rename**) are graph-preserving transforms that repoint all inbound references, including relation targets, update `## Children`, preserve relation provenance and inline bindings and locators, preserve background Knowledge reach, and never silently confirm `inferred` provenance. Rewriting a requirement flags every satisfier as a *stale satisfier* for explicit confirmation.
 
 **Adopting 8.0 (breaking):**
 1. Add required `nature:` to every intent (`nature: subject` for plain containers).
-2. Declare `packages:` in `AGENTS.md` (`systems` for `Service`/`Capability`/`mapping`; `software` for `Software`/`View`/`Style`, automatically including `systems`; `work` for `Project`).
+2. Declare `packages:` in `AGENTS.md` (`systems` for `Service`/`Capability`/`mapping` and an Event's `### Routing`; `software` for `Software`/`View`/`Style`, automatically including `systems`; `work` for `Project`).
 3. Separate any 7.0 dual-origin intent combining `## Role` and `## Schema` into an actor intent plus a `## Record:` facet.
 4. `Output` remains accepted as a deprecated spelling of `Result` (§4.0).
 
@@ -558,14 +596,14 @@ All AIM files end in `.aim` (YAML frontmatter + CommonMark Markdown + one H1).
 | `provenance` | `inferred` (unconfirmed) or absent/`confirmed` — sole authority qualifier |
 | `timezone`, `calendar` | IANA zone (`Europe/Zurich`) and holiday code (`CH-ZH`, `DE`), inherited down-tree |
 | `record` / `subject` | On `kind: entries`: list Record address or document row address (never both) |
-| `version`, `tier`, `includes` | On `kind: package`: SemVer, `domain` (default) or `extension`, included extensions |
+| `version`, `includes` | On `kind: package`: SemVer, included packages (`tier` in older files is read and ignored) |
 | `display`, `tags`, `owner`, `status`, `approved_by`, `approved_at` | Optional portable metadata (open frontmatter; unknown keys ignored) |
 
 **Root `AGENTS.md` bootstrap:**
 
 ```yaml
 ---
-aim_version: 8.0
+aim_version: 8.1
 aim_root: ./aim/
 spec: https://intentmodel.org/specification.md
 packages:
@@ -573,7 +611,7 @@ packages:
 ---
 ```
 
-Optional `AGENTS.md` keys: `origins:` (offline Core-origin fallback map), `aliases:` (collision disambiguation between loaded packages), `models:` (cross-model namespace map). Agents resolve: (1) `AGENTS.md` → (2) `<aim_root>/specs/spec.md` or `spec` URL (refuse if neither resolves) → (3) each package in `packages:` via local path, `<aim_root>/specs/packages/<name>.aim`, or URL (with transitive `includes:`). `specs/` is reserved and never an intent namespace.
+Optional `AGENTS.md` keys: `origins:` (offline Core origins for facets and relations, including `reversed` relation origins), `aliases:` (facet or relation collision disambiguation between loaded packages), `models:` (cross-model namespace map). Agents resolve: (1) `AGENTS.md` → (2) `<aim_root>/specs/spec.md` or `spec` URL (refuse if neither resolves) → (3) each package in `packages:` via local path, `<aim_root>/specs/packages/<name>.aim`, or URL (with transitive `includes:`). `specs/` is reserved and never an intent namespace.
 
 ## 17. Layout and tree
 
