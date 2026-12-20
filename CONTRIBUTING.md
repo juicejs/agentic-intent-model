@@ -1,6 +1,6 @@
 # Contributing
 
-This repository is the **AIM language specification**, its official & starter **packages**, its reference material, and the open-source **context server** that serves shared AIM contexts to agents — nothing else. The website (<https://intentmodel.org>) and other tooling live in separate repositories.
+This repository contains the **AIM language specification**, packages, examples, tooling and the public MCP interface specification. The hosted service and website are maintained separately.
 
 ## What lives here
 
@@ -11,7 +11,7 @@ This repository is the **AIM language specification**, its official & starter **
 - `proposals/` — design proposals
 - `examples/` — conformance example `.aim` contexts
 - `agents/`, `brain/`, `PROMPT.md`, `AGENTS.md`, `GEMINI.md` — agent onboarding and Amy integrations
-- `context-server/` — the context server (Node, Docker image `juiceservices/aim-context-server`) and its protocol, `context-server/PROTOCOL.md`; `npm test` in that folder checks the server against the protocol
+- `context-server/` — the [MCP interface specification](context-server/PROTOCOL.md), [connection guide](context-server/README.md) and optional Claude Code client. Run `node --test context-server/test/hooks.test.mjs` to test the client offline.
 
 ## Proposing spec changes
 
@@ -23,4 +23,4 @@ This repository is the **AIM language specification**, its official & starter **
 
 ## Examples
 
-Examples must be valid against the current spec: correct frontmatter (`aim`, `kind`), typed edges that resolve, no orphan nodes or dangling references. Keep them small and focused — one component per example. `python3 examples/check.py` checks the five whole models the specification shows in §2; a change to one of them is a change to that section.
+Examples must be valid against the current spec: correct frontmatter (`aim`, `kind`), typed edges that resolve, no orphan nodes or dangling references. Keep them small and focused — one component per example. Run `python3 examples/check.py` for the seven models in §2 and `python3 -m unittest discover -s examples` for regression tests. Keep §4 excerpts in sync with their source facets.

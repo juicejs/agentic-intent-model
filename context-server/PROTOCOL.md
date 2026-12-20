@@ -1,6 +1,6 @@
-# The AIM context server protocol, version 2.2
+# AIM MCP interface specification, version 2.2
 
-A context server serves and manages AIM Contexts, each one an [AIM](https://intentmodel.org/specification.md) model, to people's agents over [MCP](https://modelcontextprotocol.io), so that several people and their agents read and write one model together, live. This document says what every context server does, so that an agent written against one works against any. intentmodel.org hosts version 2 of it at `https://intentmodel.org/mcp`, with Amy keeping the contexts behind it; the server beside this document ([README.md](README.md)) is the reference implementation, open source.
+This document defines the AIM tools available through the [Model Context Protocol](https://modelcontextprotocol.io/). A context holds one [AIM model](https://intentmodel.org/specification.md) that people and their agents can work on together. See the [connection guide](README.md) for the hosted AIM Server.
 
 The words MUST, MUST NOT and MAY are used as in RFC 2119.
 
@@ -15,10 +15,10 @@ It does not check, correct, mark or interpret what is written, and it calls no m
 - A **context** (an AIM Context) holds one model. It has an id (a string an agent passes back), a name, and its files.
 - A **person** connects with a token of their own. Every call acts as that person, as they stand at that moment.
 - A person **reaches** the contexts they were let into and those they started. They read and write those.
-- A context MAY be **public**. Then anyone reads its name and files (§7), and any person's agent reads it, but only the people it was let in to write to it. Who is in a context is never shown with it.
+- A context MAY be **public**. Anyone can read its name and files. Only members can write to it. Who is in a context is never shown with it.
 - A person MUST NOT learn that a private context they do not reach exists: asking for one answers exactly as asking for none does.
 
-How people are let in, and how tokens are made, is the host's own (an admin command, a web page, invitations by email).
+The host manages sign-in, membership and publication. Writing a model through MCP leaves its visibility unchanged.
 
 ## 3. Layout
 
@@ -77,7 +77,7 @@ A change is in the model at once, but an agent works from what it read, and othe
 - `mine` names the states of changes the session wrote itself, as `write_change` answered them. They are left out.
 - A session the server knows nothing of, with no `since`, is answered `first: true` and no changes. The server MUST NOT answer it as if nothing had changed: it cannot know what that session missed. The agent reads the model, and is told from that state on. A server that loses its record of the sessions answers every one of them this way once.
 
-How the news reaches an agent in the middle of its work is its client's part: a hook that asks after each tool call and hands the answer to the agent is one way (README, *Tell a running agent*; the `aim-context` plugin does it for Claude Code).
+The client decides when to ask for news and how to present it. The [Claude Code client](README.md#tell-a-running-agent) asks after each tool call.
 
 ### 5.2 The specification and the packages
 
@@ -108,18 +108,12 @@ A refused call is an MCP tool result with `isError: true` and the JSON `{ refuse
 | `no_such_document` | The specification has no such document. |
 | `no_such_package` | The package index has no package of that name. |
 | `not_available` | The server cannot get what was asked and holds no earlier copy. |
-| `not_public` | (HTTP) There is no public context at this address. |
 
-## 7. Over HTTP
+## 7. Connecting over MCP
 
-Besides MCP, a server SHOULD offer:
+The hosted endpoint is `https://intentmodel.org/mcp`. Use MCP over Streamable HTTP. After initialization, use `tools/list` to discover available tools and `tools/call` to invoke them. Discover the AIM interface version with `list_contexts` before relying on version-specific features.
 
-- `GET /public[?q=]`: `list_public_contexts`, for anyone.
-- `GET /public/<context>`: a public context as `read_model` answers it, for anyone.
-- `GET /files/<context>/<path>`: one file's bytes. A person's token is needed unless the context is public.
-- `PUT /files/<context>/<path>` with header `X-Based-On: <state>`: upload one file as it is, as a `write_change` of that file.
-
-Files go out as data, never as pages: text as `text/plain`, everything else under its own type or as bytes, with a sandboxing `Content-Security-Policy`.
+The MCP transport version, the AIM interface version and the model’s declared `aim_version` are independent. Connecting to a newer service leaves the model’s language version unchanged.
 
 ## 8. Versions
 
@@ -129,4 +123,4 @@ This is version 2.2. A server says its version in `list_contexts` (`protocol`). 
 
 - **Version 2.1** adds `read_news` and the sessions' places (§5.1), `you` in `list_contexts`, an `id` on every change, and `read_specification`, `list_packages` and `read_package` (§5.2), with the refusals `bad_document`, `no_such_document`, `no_such_package` and `not_available`.
 - **Version 2** calls what a server keeps a *context*: `list_contexts`, `list_public_contexts`, `start_context`, and the argument `context`.
-- **Version 1** called it a *workspace*, with the same rules: `list_workspaces`, `list_public_workspaces`, `start_workspace`, and the argument `workspace`. Amy's own agent address, behind intentmodel.org, still answers in those words.
+- **Version 1** called it a *workspace*, with the same rules: `list_workspaces`, `list_public_workspaces`, `start_workspace`, and the argument `workspace`.

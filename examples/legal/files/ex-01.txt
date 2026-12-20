@@ -1,0 +1,4 @@
+Fictional exhibit ex-01 for the AIM legal example
+This sample contains only the description of the exhibit.
+
+Original residential lease signed by Anna Müller and Berg AG on 1 March 2023.

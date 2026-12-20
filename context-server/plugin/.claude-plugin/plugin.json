@@ -13,7 +13,7 @@
     "context_server": {
       "type": "string",
       "title": "Context server address",
-      "description": "The MCP address of the context server your team works on, such as https://intentmodel.org/mcp or http://localhost:8080/mcp.",
+      "description": "The AIM Server MCP address. The hosted service uses https://intentmodel.org/mcp.",
       "default": "https://intentmodel.org/mcp",
       "required": true
     },

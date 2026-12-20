@@ -1,10 +1,12 @@
-# Agentic Intent Model (AIM) v8.1 — Verified Context for Humans and AI
+# Agentic Intent Model (AIM) v8.1
 
-**Battle-tested in production since February 2026:** used by 30 people across two industries to build and manage 60+ applications every month.
+AIM is an open, checkable model of intent. It connects what people want to achieve with the knowledge, commitments and actions needed to achieve it. People and AI agents work from the same model. Agents can manage the detail while people retain authority over what is intended, permitted and required.
 
-AIM is an open, verifiable format for an **AIM Context**: the one model that people and AI agents (Claude, Codex, Gemini, and custom assistants) work from. Plain Markdown (`CLAUDE.md`, PRDs, Notion docs) works on Day 1 and rots by Month 3 once multiple people and agents start shipping. AIM captures what a team knows, decides, and commits to in structured `.aim` files so every human and agent reads the same derived context, AI proposals stay clearly marked until confirmed, and cold review catches drift automatically.
+You can keep a [personal diary](./examples/diary/), describe how a team [handles expense claims](./examples/claims/), or specify when a [review agent](./examples/pr-review/) must wait for a human decision. Each model lives in plain Markdown files with the `.aim` extension.
 
-**This repository holds the slim AIM v8.1 Core Specification** (~12k tokens), on-demand normative modules in [`reference/`](./reference/), the static Package Registry in [`packages/`](./packages/), and browsable public example contexts in [`examples/`](./examples/).
+AIM has been in production since February 2026. Across two industries, 30 people use it to build and manage 60+ applications every month.
+
+[8.1 specification](https://github.com/juicejs/application-intent-model/blob/8d3555fb37a0ba2e8c0413bb453fedc48401f811/specification.md) · [8.2 working draft](./specification.md) · [Reference](./reference/) · [Packages](./packages/) · [Example models](./examples/)
 
 ---
 
@@ -36,7 +38,9 @@ Every AIM model draws itself: these pictures come straight from the `.aim` files
 
 ### A business process: expense claims
 
-> An employee submits an expense claim with lines and receipts. An approver approves other people’s claims — never their own — within five business days, and finance pays approved claims.
+> An employee submits an expense claim with lines and receipts. An approver has five working days to approve or return another employee’s claim. Finance pays approved claims and escalates overdue decisions.
+
+[Try the local AIM 8.2 walkthrough](./examples/claims_demo/). Shorten the deadline to three working days, decide a claim on day four and see what the evidence shows.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/claims-workflow-dark.svg">
@@ -50,28 +54,30 @@ Every AIM model draws itself: these pictures come straight from the `.aim` files
 
 [The model](examples/claims/) · [Explore it on intentmodel.org](https://intentmodel.org/registry/reference/claims/)
 
-### A team building one AIM Context
+**Try the 8.2 draft.** [Review a change across 500 branches](./examples/branch-review/). Generate two claims models and see whether a reviewer can explain the consequences to the owner in a few sentences.
 
-Three people's agents each add a piece to one shared AIM Context, and the others are told each time.
+### A team working on expense claims
+
+The team shares one model through the hosted AIM Server on intentmodel.org. Ana's agent adds the claim record, Ben's adds the approval step, and Cleo's records why late payments matter. Each agent hears about the others' changes.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/team-dark.svg">
-  <img src="docs/pictures/team-light.svg" alt="Animation: three agents each add a piece to one shared AIM Context and the other two are told.">
+  <img src="docs/pictures/team-light.svg" alt="Three agents link the claim record, approval step and reason for the policy in one expense claims model.">
 </picture>
 
 [How sharing works](context-server/README.md#tell-a-running-agent)
 
 ---
 
-## What's new in 8.0
+## What's new in AIM 8
 
-**Slim Core Spec (~12k tokens).** `specification.md` is cut by nearly 80% so any human can read it in minutes and agents load it cheaply on every turn — keeping full Core facets, Business Process mapping, and Entries essentials in one file, while deep review, parser, and check-grammar details live on demand under [`reference/`](./reference/).
+**The Core specification** defines the language. Five [normative modules](./reference/) cover values and checks, processes, entries, review and evolution, and graph resolution and context.
 
-**Domain-neutral Core (11 facets, 13 edges, 6 relations).** Eleven universal facets (`Subject`, `Record`, `Operation`, `Process`, `Persona`, `Event`, `Trigger`, `State`, `Knowledge`, `Organisation`, `Result`), thirteen domain-neutral edges, and, since 8.1, six Core relations (`responsible-for`, `acts-for`, `member-of`, `about`, `same-as`, `related-to`) — zero software bias in Core (§4, §5).
+**Domain-neutral Core.** The current 8.1 release has 11 facets, 13 edge verbs and 6 relations. The [8.2 draft](./specification.md#45-persona-and-agent) adds a twelfth facet, `Agent`, for autonomous actors. `Persona` remains human.
 
-**Static Package Registry (`kind: package`).** Load only the packages your field needs in `AGENTS.md`: official extensions [`systems`](./packages/systems.aim) and [`software`](./packages/software.aim), plus flat 1-step domain packages ([`legal`](./packages/legal.aim), [`aerospace`](./packages/aerospace.aim), [`work`](./packages/work.aim), [`healthcare`](./packages/healthcare.aim)) with safe fallback and a compact machine index at [`packages/index.json`](./packages/index.json) (§4.12).
+**Static Package Registry (`kind: package`).** Load only the packages your field needs in `AGENTS.md`: official extensions [`systems`](./packages/systems.aim) and [`software`](./packages/software.aim), plus flat 1-step domain packages ([`legal`](./packages/legal.aim), [`aerospace`](./packages/aerospace.aim), [`work`](./packages/work.aim), [`healthcare`](./packages/healthcare.aim)) with Core fallback for declared origins and a compact machine index at [`packages/index.json`](./packages/index.json) (§4.12).
 
-**Authoritative `nature:` & one origin.** Every intent is a promoted facet with a required `nature:` (§4.0, §16). Actors (`Persona`, `Organisation`) and stored data (`Record`) always stay separate facets.
+**One declared type.** Every intent is a promoted facet with a required `nature:` (§4.0, §16). Actors (`Persona`, `Organisation`) and stored data (`Record`) always stay separate facets.
 
 **No coding lens.** Software-team job titles left the specification in favor of §11's three domain-neutral acts (**authoring intent**, **realizing intent**, **reviewing**). Software coding-agent conventions live in [`guides/coding-agents.md`](./guides/coding-agents.md).
 
@@ -81,12 +87,10 @@ Three people's agents each add a piece to one shared AIM Context, and the others
 
 ## Why AIM
 
-- **One AIM Context across people and agents** — Claude, Codex, Gemini, and human teammates read the same derived context from one source of truth instead of stale chat history or copy-pasted prompts (§10).
-- **AI proposals never silently overwrite decisions** — Every line an agent proposes carries `— from: proposed by <name>, <date>` until an owner confirms it (§6).
-- **A checkable graph, not just prose** — Typed edges (`[mutates](aim:claims#Record:Claim)`) derive flowcharts, impact sets, requirement coverage, and visual diagrams automatically (§5, §8).
-- **Cold read-only review catches drift** — Inline `### Bindings` map intent nodes to code, documents, or procedures so an independent review diffs reality against declared context (§11, §12).
-
-Plain Markdown is fine for a throwaway script or a solo weekend project. AIM pays off the moment multiple people, multiple agents, or dozens of live applications need an AIM Context that stays true.
+- **Keep decisions traceable.** A requirement can cite the meeting entry, policy or event behind it (§3).
+- **Distinguish proposals from decisions.** An agent marks its suggestions in entries so readers can see what still needs confirmation (§6).
+- **See what a change affects.** Follow a requirement to the operations that claim to meet it, then to the records they read or change (§5, §8–9).
+- **Check what happens in practice.** Bindings point an independent reviewer to the code, documents or procedures to compare with the intent (§11–12).
 
 ---
 
@@ -123,11 +127,18 @@ Counsel submits the signed reply brief to the court.
 
 Every `[verb](aim:<address>)` token is a typed edge (`Operation:FileReply → emits → Event:ReplyFiled`, `→ satisfies → Requirements[ON-TIME]`). Collect those tokens across files and you get the full relation graph, flowcharts, and coverage charts automatically.
 
-Public example contexts ship with the spec:
+The specification includes these example models.
+
 - [examples/pr-review/](./examples/pr-review/) — a **Pull Request Review agent skill** written in pure AIM Core (why structured intent beats a 180-line prose `SKILL.md`).
-- [examples/legal/](./examples/legal/) — a complete legal matter (`legal` package, zero software terms) with immutable exhibits, filings, and a statutory deadline.
+- [examples/legal/](./examples/legal/) — a fictional lease dispute (`legal` package) with fingerprinted sample exhibits, filings, and a statutory deadline.
 - [examples/nasa/](./examples/nasa/) — a 14-intent Artemis III mission tree (`aerospace` + `software` packages) with 8-step launch countdown, lifecycle gates, anomaly resolution, and mission control software.
-- [examples/claims/](./examples/claims/), [board/](./examples/board/), [scheduling/](./examples/scheduling/), [incidents/](./examples/incidents/), and [diary/](./examples/diary/) — five focused AIM 8.1 models checked by `python3 examples/check.py`.
+- [examples/claims/](./examples/claims/), [board/](./examples/board/), [scheduling/](./examples/scheduling/), [incidents/](./examples/incidents/), and [diary/](./examples/diary/) — five focused AIM 8.1 models.
+
+Run `python3 examples/check.py` for the seven models listed in [§2](./specification.md#2-whole-models), including legal and NASA. It checks data, requirements, relations, local package declarations and selected work links. Passing these checks does not prove that the requirements are met.
+
+For the 8.2 preview, run `python3 examples/check.py --against OLD NEW` with two project directories. The checker groups [shared requirement changes](./reference/review-and-evolution.md#shared-requirement-impact-82) and flags changes to cited sources for requirements with the same intent and label in both versions. Add `--details` to see affected local nodes and declared realization sites. The comparison leaves both directories unchanged.
+
+Each project needs its own declared `aim_version`. The offline checker reads the project’s `aim_root` and keeps cached specifications out of the model. It reads AIM’s `aliases:` map and reports unsupported YAML features such as anchors and merge keys. Review any unchecked external references and package fallback notices before relying on the result.
 
 ---
 
@@ -156,12 +167,12 @@ GitHub renders `.aim` files as Markdown — frontmatter, headings, lists, and ty
 
 ## Repository contents
 
-- **[specification.md](./specification.md)** — the slim, fast-load AIM v8.1 Core Specification (~12k tokens).
+- **[specification.md](./specification.md)** — the AIM 8.2 working draft, with [approved changes](./reference/versions.md#approved-for-82-unreleased).
 - **[packages/](./packages/)** — static Package Registry: official extensions ([`systems.aim`](./packages/systems.aim), [`software.aim`](./packages/software.aim)), starter domain packages ([`legal.aim`](./packages/legal.aim), [`aerospace.aim`](./packages/aerospace.aim), [`work.aim`](./packages/work.aim), [`healthcare.aim`](./packages/healthcare.aim)), and compact machine index [`index.json`](./packages/index.json).
-- **[examples/](./examples/)** — browsable public AIM 8.1 contexts ([pr-review](./examples/pr-review/), [legal](./examples/legal/), [nasa](./examples/nasa/), [claims](./examples/claims/), [board](./examples/board/), [scheduling](./examples/scheduling/), [incidents](./examples/incidents/), [diary](./examples/diary/)) with `check.py`.
+- **[examples/](./examples/)** — AIM 8.1 models ([pr-review](./examples/pr-review/), [legal](./examples/legal/), [nasa](./examples/nasa/), [claims](./examples/claims/), [board](./examples/board/), [scheduling](./examples/scheduling/), [incidents](./examples/incidents/), [diary](./examples/diary/)) with `check.py`.
 - **[reference/](./reference/)** — on-demand normative modules ([values-and-checks.md](./reference/values-and-checks.md), [process-semantics.md](./reference/process-semantics.md), [entries.md](./reference/entries.md), [review-and-evolution.md](./reference/review-and-evolution.md), [resolution-and-context.md](./reference/resolution-and-context.md)), plus [diagnostics.md](./reference/diagnostics.md), [diagnostic-codes.md](./reference/diagnostic-codes.md), and [versions.md](./reference/versions.md).
 - **[guides/](./guides/)** — [modelling.md](./guides/modelling.md) and [coding-agents.md](./guides/coding-agents.md).
-- **[context-server/](./context-server/)** — run your own context server, which serves and manages AIM Contexts, each one a model that people and their agents read and write together, live, over MCP (Docker image `juiceservices/aim-context-server`), and [the protocol](./context-server/PROTOCOL.md) every context server keeps.
+- **[AIM over MCP](./context-server/README.md)** — [interface specification](./context-server/PROTOCOL.md) and connection guide for the hosted AIM Server. You can keep a model private or make it public on [intentmodel.org](https://intentmodel.org/registry/#yours).
 - **[AGENTS.md](./AGENTS.md)**, **[PROMPT.md](./PROMPT.md)**, **[GEMINI.md](./GEMINI.md)**, **[skills/amy/](./skills/amy/)**, **[agents/](./agents/)**, **[brain/](./brain/)** — agent onboarding and Amy integrations.
 
 *(The website <https://intentmodel.org> builds from this repository in a separate repository.)*
@@ -170,7 +181,7 @@ GitHub renders `.aim` files as Markdown — frontmatter, headings, lists, and ty
 
 ## Meet Amy
 
-**AIM is the open format; Amy is the assistant who speaks it.** You don't pick a role from a menu — you talk to Amy in plain language and she models processes, updates the AIM Context, builds from the model, or runs cold reviews automatically.
+**Amy is an assistant that works with AIM.** Tell Amy in plain language what you want to achieve. She can model a process, update an intent, build from the model or run an independent review.
 
 - **Claude Code** — add this repo as a plugin marketplace, then install Amy:
   ```
@@ -183,7 +194,7 @@ GitHub renders `.aim` files as Markdown — frontmatter, headings, lists, and ty
   ```
 - **OpenAI Codex** — drop [codex/prompts/amy.md](./codex/prompts/amy.md) into `~/.codex/prompts/` for `/amy`, or let Codex read [AGENTS.md](./AGENTS.md) directly.
 
-Any other agent: point it at [AGENTS.md](./AGENTS.md) and <https://intentmodel.org/specification.md>.
+Every integration should follow the project’s declared `aim_version` and load the matching specification. The older [role prompts](./PROMPT.md), [brains](./brain/) and [standalone agents](./agents/) target AIM 7.0 only. The 8.2 draft remains a preview.
 
 ---
 

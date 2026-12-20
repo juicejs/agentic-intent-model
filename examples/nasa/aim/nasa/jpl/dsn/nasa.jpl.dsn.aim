@@ -26,7 +26,7 @@ One scheduled pass: which antenna tracks which vehicle, from when to when, at wh
 ### Schema
 
 ```schema
-id: string required unique
+id: string required unique key
 vehicle: string required
 antenna: enum(goldstone, madrid, canberra) required
 startsAt: datetime required

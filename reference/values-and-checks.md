@@ -1,6 +1,6 @@
 # AIM Values, Checks, and Stated Rows (Normative Reference)
 
-Normative details for AIM v8.1 values, schema types, requirement strength, ownership modifiers, comparisons/calculations, and Record lifecycle blocks (`Rows`, `Period`, `Replaces`, `Complete`). Load this module when authoring or validating schemas with advanced types, `check` / `Criteria` expressions, ownership grants, or fixed/temporal rows. Core summary lives in `specification.md` (§3, §4.2, §4.3).
+This module covers values, requirements, ownership, calculations and Record lifecycle rules in the [AIM 8.2 working draft](../specification.md) (§3, §4.2, §4.3).
 
 ## Requirement strength, formatting, and full schema grammar (§3)
 
@@ -32,13 +32,15 @@ A requirement is a "must" unless it says otherwise. It MAY carry the mark `(shou
 - **No guessing.** Two requirements that collide with nothing said are shown side by side with their sources and the owner is asked. Whoever does the work never picks. When both cannot be kept, the report names which requirement gave way and to which.
 - **Not an edge.** The trailer is a structured reference like `from`. It derives `over` and its inverse, outside the closed taxonomy of §5 and outside traceability.
 
+A requirement may cite several sources in one `from [...]` list and record [approval history](./versions.md#approval-of-proposed-requirements) separately in `from:`. Write `over` first, then the sources, then attribution. A change to any [cited source](./versions.md#requirement-sources-and-review) flags the requirement for review. A direct reference to an ancestor’s requirement instead uses that declaration in place (§3).
+
 ### Preservation of meaning vs. canonical formatting
 
 Tools that parse `.aim` files into an intermediate representation and re-serialize them MUST distinguish **preservation of meaning** from **canonical formatting**:
 
 - **Preservation of meaning** requires retaining every one of these:
   - intent and facet node;
-  - requirement label, strength (`(should)`), text, precedence (`over`) and source (`from`);
+  - requirement label, strength (`(should)`), text, precedence (`over`), source list (`from [...]`), attribution (`from:`) and direct references to ancestor requirements
   - typed edge, written relation and its source trailer;
   - schema attribute and modifier;
   - stated row with its key, words and values as the author wrote them;
@@ -50,13 +52,14 @@ Tools that parse `.aim` files into an intermediate representation and re-seriali
   - realization binding (including merging any deprecated `kind: binding` sidecar `## Bind:` entries into inline `### Bindings` before retiring the sidecar).
 
   A tool that reads and writes an Entries file retains every key, value, text, link label, list order, origin trailer and anchor (§6).
-- **Canonical formatting** normalizes whitespace, heading order, and deprecated spellings (`## Subintents` → `## Children`, `aim-attrs` → `schema`, inline `### Bindings` for `## Bind:`, a short address → its full address, an imported alias → the full address it names, `<From> → unchanged` → `### Only in`, `Flow` → `Process` and `Contract` → `Operation` in every place the type is written). It does so without altering the derived graph, bindings, or authority metadata. An automated migration MUST NOT run if the intermediate representation drops any of these elements.
+- **Canonical formatting** normalizes whitespace, heading order, and deprecated spellings (`## Subintents` or `## Subcomponents` → `## Children`, `aim-attrs` → `schema`, inline `### Bindings` for `## Bind:`, a short address → its full address, an imported alias → the full address it names, `<From> → unchanged` → `### Only in`, `Flow` → `Process`, `Contract` → `Operation` and `Output` → `Result` in every place the type is written). It does so without altering the derived graph, bindings, or authority metadata. An automated migration MUST NOT run if the intermediate representation drops any of these elements.
 
 ### Markdown restrictions
 
-- **Structured blocks.** Structured blocks use the specified bullet, `schema` fence, and edge-token forms. Requirements, Tests, Steps, Ends on, Schema, Payload, Input, Contains, Format, Authz, Expects, Ensures, Returns, Decides, Criteria, Display, Actions, Access, Of, States, Moves, Only in, Ends, Rows, Period, Replaces, Complete, and Bindings are structured blocks. Label is one line of text.
+- **Structured blocks.** Structured blocks use the specified bullet, `schema` fence, and edge-token forms. Requirements, Tests, Steps, Ends on, Schema, Payload, Input, Contains, Format, Authz, Expects, Ensures, Returns, Decides, Criteria, Access, Of, States, Moves, Only in, Ends, Rows, Period, Replaces, Complete, Relations, and Bindings are structured blocks. The `software` package adds Display and Actions to this list. Label is one line of text.
+- **Display labels.** Labels for facets, fields and enum values need not be unique. Tools use names to distinguish identical labels where needed. When a label is absent, show the name split into words.
 - **Inside a structured block.** Tables, blockquotes, task lists, and footnotes are forbidden there. Bold, italic, links, and inline code are permitted within list items.
-- **Fences.** Fences in Schema, Input, Contains, Payload and Returns blocks use `schema`. The fence in Criteria uses `criteria` (§4.3). A `check` fence stands only in Expects and Constraints (§4.2, §4.3). Arbitrary fences are permitted elsewhere where the block's defined syntax allows them.
+- **Fences.** Fences in Schema, Input, Contains, Payload and Returns blocks use `schema`. The fence in Criteria uses `criteria` (§4.3). A `check` fence stands only in Expects and Constraints (§4.2, §4.3, §4.11). Arbitrary fences are permitted elsewhere where the block's defined syntax allows them.
 - **Free prose.** Free prose, including Summary and descriptive paragraphs, permits ordinary CommonMark.
 - **Raw HTML.** Raw HTML is forbidden everywhere.
 - **Status.** Task lists MUST NOT express implementation or verification status in structured intent; that status belongs in work reports. Frontmatter `status` concerns specification lifecycle only.
@@ -67,7 +70,7 @@ Schemas use a fenced `schema` block, with one attribute per line:
 
 ```schema
 title: string required min(1) max(200)
-code: string required unique
+code: string required unique key
 seats: integer required min(1)
 price: decimal required min(0)
 contactEmail: email required
@@ -87,7 +90,7 @@ Grammar: `<name>: <type> <modifier>*`.
 | Other type | `enum(a, b, c)`, `list(<type>)`, `ref(<intent>#<Record>.<field>)`, `ref(<intent>#<field>)`, `part(<intent>#<Record>)`, `map(<type>)`, `map(ref(<intent>#<Record>.<field>), <type>)`, `modelref(<Type>)`, `fingerprint(<field>)` |
 | Modifier | `required`, `optional`, `unique`, `min(n)`, `max(n)`, `ref(<intent>#<Record>.<field>)`, `ref(<intent>#<field>)`, `enum(a, b, c)`, `default(<value>)`, `list(<type>)`, `owner`, `!owner`, `label("…")`, `key`, `rough`, `unit(<unit>, …)`, `relation(<name>)` |
 
-**Full addresses.** Every Record named in `ref`, `part`, `list` and `map` is written as its full address: `<intent>#<Record>` for a Record facet, `<intent>` for a promoted entity (an intent with a top-level `## Schema`, §5).
+**Full addresses.** In `ref`, `part`, `list` and `map`, write `<intent>#<Record>` for a Record facet and `<intent>` for a promoted Record (§8). The promoted intent's `nature:` declares its type, which may be a package facet with Record origin (§4.12, §5).
 
 **Presence and defaults.**
 
@@ -96,7 +99,7 @@ Grammar: `<name>: <type> <modifier>*`.
 - `optional` says explicitly that the field is not required, and it is the default.
 - A `default(<value>)` fills an absent field when the row is created or the Input accepted, before `required` is checked. So `required default(A)` never fails for absence. It fills nothing on an update that leaves the field out.
 - The default is a literal of the field's type, valid like any value of it: `default(false)` is a boolean, `default(0)` a number, `default(open)` one of the enum's values.
-- An empty text or an empty list is a value, not an absence. Refusing it is a constraint (`min(1)`), never implied.
+- Empty text and empty lists count as values. Use `min(1)` to refuse them. A Record key must always be non-empty.
 - `required` together with `optional`, a default its type does not admit, and two conflicting types are hard errors.
 
 **Scalar types.** Each says which values are valid; a realization MUST refuse any other before it stores it.
@@ -119,23 +122,24 @@ Grammar: `<name>: <type> <modifier>*`.
 
 **Bounds.** `min(n)` and `max(n)` bound a number's value and a text's length.
 
-**A type outside the table.** A type outside this table is not an error.
+**Unknown field types.** In 8.2 an unknown type is a hard error (`UNKNOWN_FIELD_TYPE`). AIM 8.1 warns and reads the field as `string`.
 
-- Tools MUST read `int` as `integer`, `float` as `decimal`, `bool` as `boolean`, and `text` and `uuid` as `string`, and any other word as `string`, reporting it as an unknown type with the nearest defined one (§13).
+- Tools MUST accept the aliases `int` for `integer`, `float` for `decimal`, `bool` for `boolean`, and `text` and `uuid` for `string`. For an unknown type, suggest the nearest defined type. A suggestion never changes the model.
 - For `object`, `array`, `json` and `dict` the nearest defined one is `part(...)`, `list(part(...))` or `map(...)`.
-- A bare Record name is no exception: it is read as `string`, and the notice names `ref(<intent>#<Record>.id)` and `part(<intent>#<Record>)`. A reference or a part is written out, never inferred from a name.
+- A bare Record name as a field type is unknown. Suggest `ref(<intent>#<Record>.id)` or `part(<intent>#<Record>)`. The author chooses which applies.
 - A new scalar type is admitted only with its row in this table — what is valid, and how it is stored where that is not obvious — and its check in every conforming realization.
 
 **References.** A field that points at a row of another Record is a reference.
 
 - *Two positions.* `ref(<intent>#<Record>.<field>)` may stand as the type itself — `owner: ref(team#Member.id)` — or follow a scalar as a modifier — `ownerId: string ref(team#Member.id)`. Both mean the same: the field holds a value of the target field, and that row MUST exist.
-- *A promoted entity's own field* is `ref(<intent>#<field>)` — `kunde: ref(company.kunde#id)`. A lowercase field straight after `#` belongs to the intent's own Schema. A capitalized name is a Record facet inside it (`ref(company.kunde#Angebot.id)`).
+- *Field addresses.* `ref(<intent>#<field>)` names a field of a promoted Record's own Schema, as in `kunde: ref(company.kunde#id)`. `ref(<intent>#<Record>.<field>)` names a field of a Record facet in that intent, as in `ref(company.kunde#Angebot.id)`. The dot after the Record name distinguishes the forms. Match names exactly, including case (§8, §9).
 - *The scalar before it.* A scalar written before `ref(...)` MUST be the target field's type: `quantity: string ref(shop#Product.quantity)` where `quantity` is an integer is a hard error. Values compare as the target field's type.
-- *The target.* The Record MUST be declared in the named intent, or the intent itself MUST be a promoted entity for `ref(<intent>#<field>)`. The field MUST exist. A non-Record target or missing field is a hard error. Because every reference names its intent, unrelated Records with the same name (`billing#Record:Account`, `identity#Record:Account`) coexist without collision.
-- *Resolution and edges.* A reference resolves like any address (§9) and derives a `refs` edge (§8). `ref(<intent>#<Record>.<field>)` derives a `refs` edge between schema attributes.
+- *The target.* Every `ref(...)` MUST name an existing Record field declared `unique`, including references used as modifiers or nested in lists or maps. The field need not be the Record’s key. For `ref(<intent>#<field>)`, the intent itself MUST be a promoted Record.
+- *One match.* Each present reference MUST match exactly one row using the target field’s typed equality. Empty text is present. Two rows can both hold `""` in a non-key `unique` field, but a reference to that value would be ambiguous. An absent optional reference needs no match.
+- *Resolution and edges.* In any schema block, `ref(...)` derives a `refs` edge from the declaring field to the named Record field (§5, §9). The source is identified by its facet, block and field name (§8). Both spellings work at field level. Inside lists and maps, use `ref(...)` as the type at any depth.
 - *Deletion.* A row other rows still refer to cannot be deleted while they do, unless the same change deletes or re-points them.
 
-**Lists.** `list(<type>)` holds repeated scalars, references (`list(<Record>)`, a `refs` edge to the Record) or parts (`list(part(<Record>))`). `list(<intent>#<Record>)` holds several references to that Record's rows.
+**Lists.** `list(<type>)` holds repeated values. A list of row references such as `list(team#Member)` derives a `refs` edge to the Record itself, including when the Record is promoted. In `list(ref(team#Member.id))` the edge targets the named field. A list of parts such as `list(part(team#Member))` derives `holds` (§5).
 
 **Relation modifier.** On a Record Schema field, `relation(<name>)` MAY stand once on a `ref(...)` or a list of references to a Record. It names the relation from the holder Record to the target Record and labels explicit row links in that field (§5–§6). The holder and target types obey the relation's From and To. On `related-to`, the field's label, or its name when it has no label, states the relation in words. The modifier preserves the ordinary reference type and `refs` edge. A `modelref(...)`, map key, or other field type takes no relation modifier.
 
@@ -152,7 +156,7 @@ Grammar: `<name>: <type> <modifier>*`.
 
 **Maps.** `map(<type>)` holds values of one type under keys — `shas: map(string)`, `marks: map(part(cases#CaseMark))`. A key is non-empty text.
 
-- *Keyed by rows.* `map(ref(<intent>#<Record>.<field>), <type>)` keys the values by rows of a Record instead — `quantities: map(ref(shop#Product.id), integer)`, where `shop#Record:Product` declares `id: string required unique`.
+- *Keyed by rows.* `map(ref(<intent>#<Record>.<field>), <type>)` keys the values by rows of a Record instead — `quantities: map(ref(shop#Product.id), integer)`, where `shop#Record:Product` declares `id: string required unique key`.
 - *The key field.* The target field MUST be a scalar field declared `unique`. No uniqueness is inferred from a field's name, so an `id` without `unique` cannot key a map.
 - *Each key.* Each key MUST be present, non-empty and resolve to exactly one existing row, and a realization MUST refuse a key that does not. Otherwise it is checked like any `ref(...)`, with the same deletion and ownership consequences.
 - *No duplicate keys.* Keys are unique within a map. Reference keys compare by the target field's stored value, so two spellings of one e-mail address or phone number are one key. A realization MUST refuse a duplicate.
@@ -160,7 +164,7 @@ Grammar: `<name>: <type> <modifier>*`.
 - *Values.* Each value MUST satisfy its type, as a list's items do.
 - *Not a list of parts.* A `list(part(...))` whose part carries a `ref(...)` field is a different value — ordered, and allowing repeats unless a Constraint forbids them — not another spelling of a keyed map.
 
-**Edges through containers.** Edges are derived through containers at any depth: `stock: map(ref(shop#Product.id), list(part(shop#Batch)))` derives `refs` to `shop#Record:Product.id` from its keys and `holds` to `shop#Record:Batch` from its values.
+**Edges through containers.** Edges are derived through containers at any depth: `stock: map(ref(shop#Product.id), list(part(shop#Batch)))` derives `refs` to `shop#Product.id` from its keys and `holds` to `shop#Record:Batch` from its values.
 
 **Files.** `file` is a document value, not a storage or parsing mechanism.
 
@@ -170,10 +174,11 @@ Grammar: `<name>: <type> <modifier>*`.
 
 **Unique.** `unique` declares that no two rows of the Record may hold the same non-empty value for that attribute.
 
-**The key.** A Record names its key with the modifier `key`: `id: string required unique key`.
+**The key.** At most one field of a Record may carry the `key` modifier, as in `id: string required unique key`.
 
-- At most one field of a Record carries it.
+- Every independently stored Record MUST declare exactly one key, including promoted Records and package specializations. A Record used only as an embedded `part(...)` needs no key. If it also has rows of its own or work reads, writes or references those rows, it needs a key.
 - The field is declared `required unique` and has an enum type or a scalar type other than `file`. Neither form of `ref(...)` stands in the key position.
+- Every row MUST have a non-empty key. The empty string `""` is invalid as a key or key default. Numeric `0` and Boolean `false` are valid.
 - The key belongs to the Record, so stated rows (§4.2), entries (§6), row addresses (§8) and supplied rows (§7) all use this one declaration.
 - A field that is merely named `key` is an ordinary field, because a modifier stands after the type.
 
@@ -209,7 +214,7 @@ Grammar: `<name>: <type> <modifier>*`.
 - *Shown.* Wherever the value is shown, its unit is shown.
 - *Comparing.* Only like compares with like (§4.3).
 - *Which units.* Money names its currency by ISO 4217 code. Apart from that AIM keeps no list of units: the unit is the owner's word, and two units are the same when they are spelled the same.
-- *No conversion.* AIM does not convert. Turning one unit or currency into another is a function the work must be able to do, which is a Capability (§4.12).
+- *No conversion.* AIM does not convert. Turning one unit or currency into another is a function the work must be able to do, which the `systems` package models as a Capability (§4.12).
 
 **Positions.** A `position` is a point on earth: `47.3769, 8.5417`.
 
@@ -219,16 +224,17 @@ Grammar: `<name>: <type> <modifier>*`.
 
 **Model references.** `modelref(<Type>)` is a field type of a Record with Entries (§6). The field holds one link to a node of the model.
 
-- *Targets.* `modelref(Requirement)` accepts a labelled Requirements item, `aim:<intent>#Requirements[<label>]`. `modelref(<FacetType>)` accepts a facet of that type, `aim:<intent>#<FacetType>:<Name>`, for any facet type of §4. An intent as a whole is not a target in this version.
+- *Targets.* `modelref(Requirement)` accepts a labelled requirement, `aim:<intent>#Requirements[<label>]`. `modelref(<FacetType>)` accepts a facet of that type, `aim:<intent>#<FacetType>:<Name>`, or an intent, `aim:<intent>`, whose `nature` passes the same type check. `modelref(Record)` also accepts Record specializations. A domain-specific type such as `modelref(Evidence)` checks the declared specialization when its package is loaded (§4.12). AIM 8.1 excludes whole intents.
+- *Promotion.* When an explicit move preserves the facet’s identity and declared type, tools MUST update the links in the same change (§14), keeping their labels and provenance. Matching names or types alone cannot identify a move.
 - *The value.* The value is the full address and the link's label is display text.
 - *What it says.* It says that the entry is about that node, explains it or illustrates it. It derives a backlink from the node to the entry and field (§10).
 - *Not an edge.* It is a structured reference outside the closed taxonomy of §5, like a requirement's `from`.
 
 **Fingerprints.** `fingerprint(<field>)` names a `file` field of the same Record and holds a code calculated from that file's content, written `<algorithm>:<hex digits>`, as in `sha256:9f2c…`. A tool fills it in and nobody types it (§6).
 
-**Ownership.** `owner` and `!owner` govern row-level ownership and separation of duties:
+**Permission and ownership.** When an Operation or Process omits `Authz`, it places no additional role restriction on its designated performers (§4.5). Ownership and all other explicit restrictions still apply. The `owner` and `!owner` modifiers govern row-level ownership and separation of duties.
 
-- **`owner`** marks the referenced actor (`ref(...)`) to whom the row belongs.
+- **`owner`** marks the `ref(...)` field whose value identifies the row's owner. Its target is a Record field.
   - On creation, the field is bound to the acting caller's identity.
   - At most one field on a Record may carry `owner`. A plain reference to a person does not imply ownership.
   - A row referencing an owned row through one or more `ref(...)` links — its own fields, the parts it holds, its map keys — inherits that row's ownership restriction.
@@ -241,10 +247,10 @@ Grammar: `<name>: <type> <modifier>*`.
   - It never grants visibility or mutation rights.
   - To permit action on others' rows while forbidding self-action, declare both an explicit cross-owner grant and `!owner`.
 
-**Explicit cross-owner scope.** `cross-owner(<Record-address>)` is a modifier, not a graph verb. `<Record-address>` is the Record's full address, `<namespace>#Record:<Name>` or a promoted entity's `<namespace>`, without `aim:`. It MUST resolve to a Record. Repeat the modifier to name several Records. It is permitted only:
+**Explicit cross-owner scope.** `cross-owner(<Record-address>)` is a modifier, not a graph verb. `<Record-address>` is the Record's full address, `<namespace>#Record:<Name>` or a promoted Record's `<namespace>`, without `aim:`. Use the declared facet type for a package specialization (§4.12). It MUST resolve to a Record. Repeat the modifier to name several Records. It is permitted only:
 
 - After a backticked role on an Operation or Process's `### Authz` entry. It lifts ownership scope only for that operation's declared `reads` or `mutates` targets named by the modifier, while acting under that entry. It grants no permission beyond the entry's Authz and no scope to invoked operations.
-- After a Persona's `[accesses](aim:<View-address>)` edge in `### Access`. It qualifies that edge and lifts ownership scope only for the named Record among that View's declared `reads` targets. It grants no scope to other Views or to operations exposed or invoked by the View; each operation still needs its own authorization and scope.
+- With `software`, after a Persona's `[accesses](aim:<View-address>)` edge in `### Access`. It qualifies that edge and lifts ownership scope only for the named Record among that View's declared `reads` targets. The grant does not extend to other Views or to operations exposed or invoked by the View. Each operation's own authorization and ownership rules apply.
 
 A grant applies only to rows of its named Record, including that Record's inherited ownership restrictions. It grants no access to related Records, ancestors or descendants. It is not inherited through `ref(...)`, `plays`, or other graph edges. The named Record MUST be a declared read/mutation target of the operation or a declared read target of the accessed View, respectively.
 
@@ -266,7 +272,7 @@ The first entry permits the Approver to act on others' claims under that operati
 
 ## Record constraints, stated rows, periods, replacing, and completeness (§4.2)
 
-- **One schema grammar.** The same schema grammar serves every data property: Operation `### Input`, Event `### Payload`, an Output's `### Input` and `### Contains`, and a promoted entity's top-level `## Schema`.
+- **One schema grammar.** Record Schema, Operation and Process Input and Returns, Event Payload, and Result Input and Contains use the same schema grammar, including their top-level forms on promoted intents (§4.0).
 - **Ownership.** Ownership is declared on the schema: `owner` marks the field naming whose row it is, rows referencing an owned row inherit its owner, and `cross-owner(...)` and `!owner` state the exceptions (§3).
 - **A Record that holds itself.** A Record MUST NOT hold itself through `required` single parts alone, directly or through other parts, since no finite value satisfies it. An optional part, a list or a map ends the cycle with an absent or empty value.
 - **Checked constraints.** `### Constraints` MAY hold one `check` fence, alone or beside bullets.
@@ -294,7 +300,7 @@ The first entry permits the Approver to act on others' claims under that operati
   - *A closed set.* The keys are the complete membership of the Record. Adding, removing or changing a stated key or value is a change to the model. The running system may load and cache the rows. They are read-only there, fields filled outside the model included. A `mutates` edge to the Record is a hard error. A fact about a row that changes while the system runs lives in another Record that references it. A State (§4.8) cannot govern a Record with Rows. `### Immutable` adds nothing to one. Ownership and `cross-owner(...)` apply to its reads as to any Record (§3).
   - *Typed equality.* Keys and stated values compare as their Schema types. The order of the rows means nothing unless a field or a requirement gives it a meaning.
   - *Assembly by key.* A row may leave fields unstated, which the realization makes or the owner supplies (§7). Assembly starts one row per stated key and joins made and supplied fields onto it by key. Each source contributes at most one fragment per key. A fragment names only a stated key and fields its row leaves unstated. Each unstated field has at most one source. After joining, Schema defaults fill absent fields, and the completed rows are checked as stored rows.
-  - *Checked in the model.* Key and value literals are checked against their types, `min`, `max` and `enum`, and `unique` among the stated values. A `check` line of Constraints is evaluated where all its operands are stated, and on the completed row otherwise. A reference is proved when a target row states a matching value. A missing match is an error only when the target has Rows and every target row states the referenced field. Otherwise it is decided on the completed data.
+  - *Checked in the model.* Key and value literals are checked against their types, `min`, `max` and `enum`, and `unique` among the stated values. A `check` line of Constraints is evaluated where all its operands are stated, and on the completed row otherwise. Multiple matching rows always invalidate a reference. No match is an error when the target collection and the referenced values are complete. If missing data could change the result, decide on the completed rows (§7).
   - *Words are judged.* A row's words are judged, never checked. A guarantee that must be traced, such as a level in which nothing can hurt the player, is a requirement. A row is outside traceability and is never an edge endpoint. Its address is the row address of §8.
 - **Periods.** What holds only for a while is a row with a start and an end: a home, a price, a membership, a job. A single field carries no time, which keeps every check free of the question "at which time?". `### Period` MUST name the two fields, which are fields of the Record and both `date` or both `datetime`. A row may leave the end empty:
 
@@ -304,10 +310,10 @@ The first entry permits the Approver to act on others' claims under that operati
   - from `since` until `until`
   ```
 
-  - *When a row holds.* A row holds from its start through its end, both included. With no end it still holds. It holds from its start also when it was written down earlier.
-  - *Derived from the dates.* Which rows hold on a given day, and which hold now, follow from the dates alone. Nothing is linked by hand.
+  - *When a row holds.* The start is included. For `date` fields the end day is included. For `datetime` fields the end instant is excluded. Compare instants accounting for time-zone offsets. Without an end the period stays open unless cut off by a later start under `one at a time`.
+  - *Derived from the period.* The start and end determine which rows hold on a given day or at a given instant. Nothing is linked by hand.
   - *Dated rows of other Records.* A row of another Record that carries a date falls into every row whose period contains that date: a diary entry of 1 May 2015 falls into the home in Zürich. This is derived and never written (§10).
-  - *One at a time.* A second bullet, `- one at a time` or ``- one at a time per `<field>` ``, says that only one row may hold on a day, for the Record or for each value of that field. The `per` field MUST be a field of the Record. The next period ends the one before it: the older row holds until the day before the newer one starts, and its end need not be written. A written end that reaches past the next start disagrees and is reported. Two rows that start on the same day cannot be put in order and are an error.
+  - *One at a time.* A second bullet, `- one at a time` or ``- one at a time per `<field>` ``, permits at most one row at a time for the Record or for each value of the named Record field. Within that group, equal starts are an error. The next start cuts off an open period. An explicit `date` end must precede the next start day. A `datetime` end may equal the next start instant but cannot follow it.
   - *Rough dates.* With a rough start or end (§3), "holds on that day" may be only possible, and an answer says so.
 - **Replacing.** `### Replaces` names one field, a `ref(...)` to the Record's own key or a list of such references. A row that names another row in it replaces that row. The older row stays exactly as it was: it is not edited, marked or deleted.
   - *Without a period.* What holds now is every row that no other row replaces, from the moment the newer row is written.
@@ -324,8 +330,9 @@ The first entry permits the Approver to act on others' claims under that operati
 
 ## Operation decisions, Criteria, comparisons, and calculation (§4.3)
 
-- For a caller's document, the Input declares a `file`. The reading Capability parses it, and the Operation owns the resulting records.
+- For a caller's document, the Input declares a `file`. With `systems`, the reading Capability parses it, and the Operation owns the resulting records.
   - Acquisition may be a collect operation that invokes the Capability and mutates a Record. Later operations read that Record.
+- **Returns.** Use a `schema` fence for typed return fields. Describe any other returned results in bullets, one per result, after the fence if present (§4.3).
 - **Decisions.** The Operation (or Process) that reaches a judgment is the decision. There is no separate decision node.
   - Each `### Decides` bullet is one outcome. It holds a bold label, the criteria after the dash, and the outcome's edges (`emits`, `invokes`, `mutates`, `reads`).
   - The label is in the facet-name grammar and is addressable as `<intent>#Operation:<Name> → Decides[<Label>]`.
@@ -355,8 +362,8 @@ The first entry permits the Approver to act on others' claims under that operati
 - **Comparisons.** A comparison is `<left> <op> <right>` with `=`, `!=`, `<`, `<=`, `>`, `>=`, `in (a, b, c)` or `between a and b`, or `<operand> present` / `<operand> absent`. Every comparison names at least one field.
   - *Operands.* Its operands are:
     - *A literal* of the other side's type, on the right only. A bare word on the left is a field name, so a misspelled field is an error, never a comparison of two values.
-    - *A field of the place.* This is an Input field of the operation; in Constraints, it is a field of the Record or of the Output's Contains (§4.2, §4.11). It is written by its bare name on the left and in brackets on the right: `status = open` compares with the value `open`, `status = [open]` with a field named `open`. Brackets are allowed on the left and mean the same: `[departure] > [arrival]`.
-    - *A field of the row an Input names*, `[<input>.<field>]`, on either side. `<input>` is an Input field declared `ref(...)` whose target field is declared `unique`, so it names exactly one row, or an Input field declared `part(<Record>)`, whose value is in hand and needs no lookup. `<field>` is a field of that Record. The path is one step, never longer.
+    - *A field of the place.* This is an Input field of the operation; in Constraints, it is a field of the Record or of the Result's Contains (§4.2, §4.11). It is written by its bare name on the left and in brackets on the right: `status = open` compares with the value `open`, `status = [open]` with a field named `open`. Brackets are allowed on the left and mean the same: `[departure] > [arrival]`.
+    - *A field of the row an Input names*, `[<input>.<field>]`, on either side. `<input>` is an Input field declared `ref(...)` that resolves to exactly one row when present (§3), or an Input field declared `part(<Record>)`, whose value is in hand and needs no lookup. `<field>` is a field of that Record. The path is one step, never longer.
     - *The clock*: `now` beside a `datetime`, `today` beside a `date`. `now` is an instant. `today` is the date in the `timezone` in reach (§4.7), and without one a realization MUST NOT evaluate it. On the left, a field of the place named `now` or `today` is that field, and the clock is meant only where no such field exists. On the right, a bare `now` or `today` beside an enum or a string is the literal it was.
   - *Types.* Both sides MUST be of one type.
     - `integer`, `number` and `decimal` compare with one another, exactly.
@@ -382,15 +389,15 @@ The first entry permits the Approver to act on others' claims under that operati
   born + 18 years <= today
   ```
 
-  - *Arithmetic.* `+`, `-`, `*` and `/` over the operands of a comparison, with parentheses. An operand of arithmetic MUST be a number, a date, an instant or a length of time. Inside a calculation a literal may stand on either side, and every comparison still names at least one field.
+  - *Arithmetic.* Evaluate parentheses first, then `*` and `/`, then `+` and `-`. At equal precedence evaluate from left to right. An operand MUST be a number, a date, an instant or a length of time. Inside a calculation a literal may stand on either side, and every comparison still names at least one field.
   - *Adding up a list.* `sum(<list>.<field>)` and `count(<list>)` run over the items one row holds, whether they are parts or references. `<list>` MUST be a list field of the place. The field that `sum` adds up MUST be a number.
   - *Time.* A `date` or a `datetime` plus or minus a `duration` (§3) gives a date or an instant. One date minus another gives a length in days, which compares with `days` and `weeks` and never with `months` or `years`; an age is therefore checked from the birthday forward. Where adding `months` or `years` lands on a day that does not exist, the result is the last day of that month: 29 February 2008 plus 18 years is 28 February 2026, and 31 January plus one month is 28 February, or 29 February in a leap year. Whoever counts differently, as some laws do, states that as a rule of their own.
   - *Units.* Only values of one unit are added, subtracted or compared (§3). A value with a unit is multiplied or divided by a plain number only. Two fields whose shapes name different units are a hard error. Where a value brings its own unit, a line that meets another unit is refused when it is evaluated.
-  - *Exactness.* Decimals are calculated exactly, as they are compared. A line that would divide by zero does not hold. A rough date (§3) calculates as its range, and a line that only possibly holds does not hold.
+  - *Exactness.* Numeric values MUST stay exact through comparison, including intermediate results. For example, `amount / 3 * 3 = [amount]` holds for `amount` equal to 10. Intent must specify when and how to round if rounding is required. Division by zero makes a comparison fail. A rough date (§3) calculates as its range, and a line that only possibly holds does not hold.
   - *Still yes or no.* AIM fills no value in. The line checks that the value written down equals what the calculation gives. There is no calculation across several rows, no average, and no function of the owner's own.
 - **Checked preconditions.** `### Expects` MAY hold one `check` fence, alone or beside bullets, with exactly one comparison per line and operands as in Criteria. Every line must hold: `tageBeantragt <= [mitarbeiterId.tageUebrig]`.
   - *Refusal.* A realization MUST refuse the operation when a line does not hold, before it performs anything, and say which line.
-  - *After permission.* A realization evaluates the check only after `### Authz` and the ownership rules of §3 have passed, so a refusal never tells a caller about a row the caller may not read.
+  - *After permission.* A realization evaluates the check only after any declared `Authz` restrictions and the ownership rules of §3 have passed, so a refusal never tells a caller about a row the caller may not read.
   - *One commit.* The values a check read and the writes the Operation makes commit as one: no other write to those values falls in between.
   - *Guarding, not reserving.* A comparison guards; it does not reserve. Two vacation requests cannot use the same days only because the operation that passes the check also takes the days off the balance in the same act, which is its Ensures. A check on an operation that changes nothing it compared with protects nothing against the next caller.
   - *The bullets* are further preconditions, judged as before. A bullet written as a check line is replaced by it, not kept beside it.

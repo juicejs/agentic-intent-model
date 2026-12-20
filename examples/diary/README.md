@@ -1,6 +1,6 @@
 # AIM diary example
 
-A diary written in AIM 7: the shapes and the rules in one intent, the people and the journal in two Entries files. The starter entries are fictional. The reader runs locally with Python 3.9 or later and no dependencies.
+This AIM 8.1 diary keeps its shapes and rules in one intent and its people and journal in two Entries files. The starter entries are fictional. The reader runs locally with Python 3.9 or later and no dependencies.
 
 1. To add a person, open [People](./aim/diary/diary.Person.entries.aim) and append a block like this.
 

@@ -28,7 +28,7 @@ A system consumed through a defined connection — an ERP, a CRM, a bank API, a 
 
 ### Promotion
 
-- `connected` — a Service earns its intent by being connected through `### Bindings` (`binds: \`aim:<provider>\` — as: provider`). The provider intent carries `nature: service`, is read-only, and stands outside the consuming tree (§7). The facet stays in the consuming intent as its naming of the system.
+- `connected` — a Service earns its intent by being connected through `### Bindings` (`binds: \`aim:<provider>\` — as: provider`). The provider intent carries `nature: service`, is read-only, and stands outside the consuming tree (§7). On promotion, the consuming intent keeps the Service facet and its binding to the same provider.
 
 ### Adds
 

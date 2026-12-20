@@ -39,7 +39,7 @@ The mission as a thing that moves through phases: where it stands, and the launc
 ### Schema
 
 ```schema
-id: string required unique
+id: string required unique key
 name: string required
 phase: enum(formulation, development, launch, flight, complete) required default(formulation)
 launchWindowOpens: datetime optional

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense claims · AIM</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><svg aria-hidden="true" viewBox="0 0 34 31" width="31" height="30"><path fill="currentColor" d="M0 29 13 2h7L7 29zm11 0 11-23 4 8-7 15zm11 0 6-12 6 12z"/></svg>AIM</div>
+      <span class="edition">8.2 preview</span>
+      <div class="actions">
+        <button data-do="history" class="quiet" id="history">History</button>
+        <button data-do="source" id="source">View AIM</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="mast">
+      <h1>Expense claims</h1>
+      <nav aria-label="Walkthrough" id="tabs"></nav>
+    </div>
+    <div id="error" role="alert" hidden></div>
+    <div id="desk"><p>Reading the example…</p></div>
+    <footer><span>Local walkthrough · fictional claims</span><button class="plain" data-do="about">How this works</button></footer>
+    <div class="sr" id="announcement" aria-live="polite"></div>
+  </main>
+  <dialog id="drawer" aria-labelledby="dialog-title">
+    <div class="drawer-header"><h2 id="dialog-title"></h2><button class="icon" data-do="close" aria-label="Close">✕</button></div>
+    <div id="contents"></div>
+  </dialog>
+</body>
+</html>

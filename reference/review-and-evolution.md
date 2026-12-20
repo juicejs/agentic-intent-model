@@ -1,18 +1,18 @@
 # AIM Review, Supplied Material, and Evolution (Normative Reference)
 
-Normative details for AIM v8.1 handoff of supplied material and JSON row profiles (§7), bindings and Level-3 graph-diff review including stated-row review (§12), graph-preserving evolution transforms and 7.0/8.0 migration (§14), and reverse encoding from existing artifacts or testimony (§15). Load this module during review, handoff, migration, or reverse capture. Core summary lives in `specification.md` (§7, §12, §14, §15).
+AIM 8.2 working draft. This module covers supplied material (§7), bindings and verification (§12), transforms and migration (§14), and reverse capture (§15).
 
 ## Dependencies, supplied material, and JSON row profile (§7)
 
-- **Requires.** `## Dependencies` contains `### Requires` for capability aliases. A Requires entry has the form `- <capability-kind> as <Alias>`, for example `- Identity as AssigneeUsers`.
+- **Requires.** With `systems`, `## Dependencies` contains `### Requires` for capability aliases. A Requires entry has the form `- <Capability> as <Alias>`, for example `- Identity as AssigneeUsers`.
 - **No imports.** AIM has no imports: every reference names the canonical node by its full address (§8).
 - **One shared Persona in several roles.** Where a process has multiple distinct roles played by the same shared organizational Persona, model each local role as a `Persona` with `[plays](aim:...)` (§4.5).
 - **What the work depends on.**
-  - A function the work requires is a Capability facet (§4.12). It is required here by its alias.
-  - A system that answers it, where the work consumes one through a connection, is a Service facet (§4.12). It is connected through its own Bindings.
+  - With `systems`, a Capability facet names a function the work requires (§4.12). The Requires entry gives it an alias.
+  - The same package provides the Service facet for a system reached through a connection (§4.12). The Service carries its own Bindings.
   - A body of knowledge the work consults is a Knowledge facet (§4.9). It needs no alias.
 - **Resolving an alias.** Each Requires alias resolves either through a co-located `kind: mapping` file or through inline Bindings on its Capability. An alias unresolved by either form is a hard validation error.
-- **A mapping.** A mapping has `## Map: <Alias>`, `### Target` with a backticked provider intent bullet, and `### Operation Map` bullets in the form ``- `<Alias>.<Operation>` → `<provider>.<Operation>` ``. It is intent-to-intent.
+- **A mapping.** A `systems` mapping has `## Map: <Alias>`, `### Summary`, `### Target` with a backticked provider intent bullet, and `### Operation Map` bullets in the form ``- `<Alias>.<Operation>` → `<provider>.<Operation>` ``. It is intent-to-intent.
 - **A provider intent.** A provider intent, such as a service's own model, written from what the service offers, lives outside the consuming organization's tree. Nothing is moved into or out of it, and only its own source changes it. Its data enters the consumer as a value of its shape (`part(<provider>#<Record>)`) or as an external identifier. It never enters through `ref(...)`, which needs a row of the consumer's own.
 - **Bindings.** Bindings resolve an external provider with no intent model and remain intent-to-realization. A Capability binding MAY name the Capability operation it realizes after `— as:`.
 - **Older spellings.** The deprecated `### Imports` (``- `org.Employee` as Traveler``) is read so its aliases resolve. Migration rewrites every use into the full address and removes the block (§14).
@@ -20,11 +20,11 @@ Normative details for AIM v8.1 handoff of supplied material and JSON row profile
 Supplied material is concrete copy, seed data and media beside the model. It is never authored into `.aim` and is never a new facet, verb or block.
 
 - **What is owed.**
-  - A View reading a Record owes displayed data and any stated empty-state message.
-  - A Record read but never mutated in-model owes externally supplied contents, unless it states its rows (§4.2) or has Entries (§6).
+  - With `software`, a View reading a Record owes displayed data and any stated empty-state message.
+  - A Record read but never mutated in-model owes externally supplied contents, unless it states its rows (§4.2) or has Entries (§6). A Record used only as a part has no rows of its own (§3).
   - A Result that work needs and nothing in the model produces is owed from outside (§4.11).
   - Optional starting entries for mutable Records are permitted material but create no owed-material obligation.
-- **Intent or material.** Visual identity belongs in Style. A mark's words are intent, and its image file is supplied material. Action labels remain intent, and material MUST NOT duplicate them.
+- **Intent or material.** With `software`, visual identity belongs in Style. A mark's words are intent, and its image file is supplied material. Action labels remain intent, and material MUST NOT duplicate them.
 - **Handoff channels.** The conventional handoff channels are `records/` for seed rows and `content/` for copy/media (`content/assets/` for image assets). Their file shapes are not specified, except the JSON profile for rows (below).
 - **Using material.** Consumers MUST use supplied material verbatim and never write it back into the model.
 - **Missing material.** Missing material is a question for the owner. It is never permission to invent content or ship placeholders.
@@ -63,27 +63,26 @@ Supplied material is concrete copy, seed data and media beside the model. It is 
 - **Nested values.** Parts and maps are objects and lists are arrays, with the Schema applied at every depth.
 - **Other representations.** Other representations may be supplied or bound. They are verified through a reader that understands them, and where a review has no such reader the gap is recorded (§12).
 
-**What is derived**
-
 ## Bindings, graph-diff review, and stated-row verification (§12)
 
 A binding connects an intent node to its realization site.
 
 - **Optional.** Bindings are optional. Missing coverage is informational at Level 1/2. Writing bindings opts into Level-3 graph-diff responsibility for those claims.
-- **Form.** Canonical bindings are a node's inline `### Bindings` property containing bullets such as ``- binds: `procedures/onboarding.md#verify-id` — as: procedure`` or ``- binds: `src/tasks/create.ts#createTask` — as: handler``. Multiple sites are allowed.
+- **Form.** Write bindings inline under `### Bindings` on a facet or `## Bindings` on a promoted intent. Use bullets such as ``- binds: `procedures/onboarding.md#verify-id` — as: procedure`` or ``- binds: `src/tasks/create.ts#createTask` — as: handler``. Multiple sites are allowed.
 - **Roles.** Advisory `as` roles describe what the site is (such as `procedure`, `form`, `document`, `spreadsheet`, `handler`, `model`, `component`, `route`, `topic` or `test`). Text after the backticked locator is prose a parser may ignore.
 - **Provenance.** An optional `- provenance: inferred` bullet in the Bindings block carries its trust until human-confirmed, independent of the surrounding intent's trust.
-- **Locators.** Locators have an open scheme set, `<scheme>:<opaque-locator>`.
+- **Locators.** Locators may be paths or use an open set of schemes, `<scheme>:<opaque-locator>`.
   - Domain locators may use `document:`, `form:`, `procedure:`, `calendar:`, `system:`, `workflow:`, `agent:`, `queue:` or other schemes.
   - Code-family locators include `path#symbol`, a whole path, `path#L40-L72` (last resort), `route:POST /api/tasks`, `topic:tasks.created` and `table:tasks`.
   - Unknown schemes are valid. An unsupported scheme is unverifiable, never invalid.
 - **Specified schemes.** Two schemes are specified.
   - `rows-json:<project-relative-path>` on a Record with stated rows names a file that holds the complete assembled set in the JSON profile (§7). The Record it is bound to says which Schema governs it.
   - `entries:<Record address>` on a Knowledge facet names that Record's Entries collection (§6).
-- **Older spellings.** The accepted deprecated sidecar form is `kind: binding` with `## Bind: <FacetType>:<Name>` entries (`## Bind: Flow:` and `## Bind: Contract:` read as Process and Operation, §4.0). Conforming tools MUST read it. They MUST merge its locators into inline `### Bindings` before any migration that removes the sidecar file.
+- **Older spellings.** The accepted deprecated sidecar form is `kind: binding` with `## Bind: <FacetType>:<Name>` entries (`## Bind: Flow:`, `## Bind: Contract:` and `## Bind: Output:` read as Process, Operation and Result, §4.0). Conforming tools MUST read it. They MUST merge its locators into inline `### Bindings` before any migration that removes the sidecar file.
 
-- **The two graphs.** The declared graph consists of intent nodes and declared relations. The realized graph consists of sites and recovered relations. Bindings project them into a common space for diffing.
+- **The two graphs.** For behavioral review, bindings connect model nodes to realization sites so reviewers can compare declared work edges with the behavior found there. Written relations stay outside behavioral traceability (§9).
 - **Bounded review.** Review is bounded: for each declared edge, inspect the bound site and check that claim rather than reconstructing the entire system.
+- **Reporting in the [8.2 preview](./versions.md#approved-for-82-unreleased).** Report Level 3 claim by claim, with the evidence for each conclusion and any gaps in the review.
 - **A manifest.** Tools MAY supply a precomputed realized-graph manifest. Its format, enforcement mechanics and report formats are not specified.
 - **What is checked how.** Structural counterparts are checked by graph-diff. Guarantee semantics require inspecting realization. Guarantees whose outcomes cannot be verified use procedure verification.
 
@@ -99,11 +98,34 @@ A binding connects an intent node to its realization site.
 - **Confidence.** Every finding carries confidence. It is `high` when the bound realization clearly matches or clearly does not. It is `needs-human-check` when dynamic or ambiguous realization prevents a conclusion. Proxy confidence concerns procedure conformance, never outcome truth.
 - **A clean report.** A clean report means every declared edge was reviewed as realized and no undeclared behavior was found at inspected bound sites, at stated confidence. It is not global proof.
 - **The impact set.** The impact set is every node reachable from a changed node by following inbound edges, together with what depends on it without an edge:
+  - in 8.2, every intent that explicitly reuses a changed requirement (§3), together with nodes that depend on those intents;
   - every View and `document` Result that wears a changed Style when `software` is loaded (its intent and descendants, up to a nearer Style);
-  - for a changed State, its Record and every operation that mutates that Record;
+  - for a changed State, its Record, every operation named in `Moves` or `Only in` (including read-only work) and every other operation that mutates the Record;
   - for a changed field, every facet or intent whose Criteria, Expects or Constraints names it in a comparison (§4.3).
 - **Stated rows in the impact set.** A changed, added or removed stated row puts the Record's realization and every reference known to name the row in the impact set. Rows are matched by typed key. A key change is a removal and an addition, unless the change records a rekey and updates its references.
 - **Context.** The context of a node (§10) is the counterpart of the impact set: the impact set is what must be looked at when a node changes, the context what must be read to work on it. Both are derived from the same graph, and neither is stored.
+
+### Shared requirement impact (8.2)
+
+Compare the two revisions by canonical requirement address. Compute impact in each revision separately, so a link removed in the same change remains visible and paths never combine links from different revisions. Group the results in one report. For each changed declaration, show the change and count each affected intent, node and realization site once within its group.
+
+On request, identify the reusing intents, contributors (`satisfies`), other dependent nodes and their bindings. Distinguish previous-only and current-only dependencies, preserve binding provenance and show gaps in coverage. Apply the reader’s access rules. The report neither changes the realization nor certifies it.
+
+### Reusing verification evidence (8.2)
+
+Review each claim independently (§9). Retain its previous verification when the change leaves the claim, the relevant behavior of the bound realization and the conditions supporting the evidence unaffected. An unchanged address alone cannot establish this. If the effect is uncertain, identify the gap.
+
+For an affected claim, use existing observations wherever they still apply. Check what was measured, which cases and realization were examined, and whether relevant dependencies or assumptions changed. Cite the evidence and state the scope of the new conclusion. Seek fresh evidence only for unresolved parts. A counterexample establishes failure within its scope.
+
+For example, the deadline changes from five working days to three. Would the same batch of claims meet the revised deadline, using the same calendar and starting event?
+
+| Evidence from the earlier review | Conclusion for that batch |
+|---|---|
+| The longest decision took two working days. | The batch meets the revised deadline. |
+| One decision took four working days. | The batch fails the revised deadline. |
+| The only record is “passed the five-day check”. | The three-day result is unknown. Obtain the actual durations or repeat the check. |
+
+These observations cover the batch examined. A separate finding that no reviewer decided their own claim remains verified if the change affects only the deadline.
 
 ### Reviewing stated rows
 
@@ -133,10 +155,11 @@ A review checks a Record's stated rows (§4.2) against the complete catalogue th
 
 ## Evolution transforms, migration, and stale satisfiers (§14)
 
-- **Authoring operations.** Authoring operations are EXTEND an existing intent and ADD an intent.
-- **Transforms.** Tools reshape structure using promote (capability to child), split (distinct behaviors to siblings under an index), move/re-home, merge or rename. These are transforms, not language syntax or additional author primitives.
+- **Authoring operations.** EXTEND adds, revises or removes material in an existing intent. ADD creates an intent.
+- **Refinement.** Compare the applicable rules before and after the change (§14). Could the same conduct meet one set of rules and fail the other? Check both directions, including cases lost in a split. Also compare permissions, requirement strength and precedence (§3). Choosing email to deliver a notice is a realization choice while the channel is open. Requiring email changes intent.
+- **Transforms.** Tools reshape structure using promote (eligible facet to child), split (distinct behaviors to siblings under an index), move/re-home, merge or rename. These are transforms, not language syntax or additional author primitives.
 
-A transform changes addresses, never commitments. It MUST preserve behavior and relations, and:
+A transform changes addresses, never commitments. If any reference would have no valid spelling after the move, the tool MUST stop before applying it. In AIM 8.1 this includes a `modelref` that would have to name an entire intent (§3). The [8.2 preview](./versions.md#approved-for-82-unreleased) allows links to follow a same-type promotion. A transform MUST preserve behavior and relations, and:
 
 1. Repoint all inbound references across the whole graph, in every intent of the project or workspace that names the old address, in the one change. Introduce no dangling reference or illegal triple. No alias keeps an old address alive. An address outside the graph that still names the old place is a dangling reference wherever it is read. It is said and never repaired by guessing.
 2. Write every address in the moved content in full. A deprecated short address is rewritten to what it resolved to before the move.
@@ -151,11 +174,12 @@ A transform changes addresses, never commitments. It MUST preserve behavior and 
 
 Promote, in particular:
 
-- The facet becomes an intent under the universal promotion rule (§4.0): its sub-blocks lift to top-level sections of the same names, its `### Label` becomes H1, its `### Bindings` becomes `## Bindings`, and its facet type becomes `nature:`.
-- Actors (`Persona` / `Organisation`) and stored data (`Record`) remain separate under the one-origin rule (§4.0): promoting an actor does not merge a Record's `## Schema` into top-level sections of the actor intent; the Record stays a `## Record:` facet inside the intent (or its own child intent).
-- Every reference to the promoted facet is rewritten to the intent's address: edges, `ref(...)`, `part(...)`, Authz roles, `plays`, State `Of` lines, mapping targets, requirement sources, `Decides` outcomes, `Ends on`, `continues:`, and `Schedule` anchors.
+- Check the facet's promotion rule first (§4.0, §4.12). Under standard promotion its type becomes `nature:` and its sub-blocks lift to top-level sections of the same names, including `## Bindings` and `## Relations`. Its `### Label` becomes H1.
+- As with any child in [8.2](./versions.md#approved-for-82-unreleased), the new intent may directly reference an applicable, confirmed requirement of any ancestor (§3). If no requirement applies, promotion waits for the owner to supply or approve one.
+- Actors (`Persona`, `Agent`, `Organisation`) and stored data (`Record`) remain separate under the single-type rule (§4.0): promoting an actor does not merge a Record's `## Schema` into top-level sections of the actor intent; the Record stays a `## Record:` facet inside the intent (or its own child intent).
+- Every reference to the promoted facet is rewritten to the intent's address: edges, relation targets, `ref(...)`, `part(...)`, Authz roles, `plays`, State `Of` lines, mapping targets, requirement sources, `Decides` outcomes, `Ends on`, `continues:`, and `Schedule` anchors.
 - The transform carries, with the addresses, everything the realization attached to the facet: the rows of a Record promoted with it, the people who hold a Persona, and the permissions its Authz entries gave.
-- A Record's stated rows, its `### Period`, `### Replaces` and `### Complete` and its Entries files move with it. Every row address, link, `entries:` locator, `modelref` value and requirement source that names it is rewritten.
+- A Record's stated rows, its `### Period`, `### Replaces` and `### Complete` and its Entries files move with it. Update all row addresses, links, `entries:` locators and requirement sources. For typed links in human-written entries, only the address may follow the move. Verify that a row link still identifies the same row and a `modelref` retains its target’s identity and type (§6). Otherwise stop the move.
 - A renamed Schema field is renamed in every value bullet and entry line that names it.
 - A transform that drops one of these is not a valid transform.
 - A rename of a Record field or an Input field rewrites `[<field>]` and `[<input>.<field>]`, and a bare left side naming it, in every comparison that names it (§4.3).
@@ -172,11 +196,15 @@ The rewrite changes no resolved node and no edge. It is shown to the owner like 
 - **6.5** deprecates nothing. A model that describes a produced thing as an Operation returning a part stays valid and is never rewritten into a Result by migration. Whether it is one is an authoring judgement, made with the owner (§4.11).
 - **6.6** deprecates nothing either. Prose Expects and Constraints stay valid and are never rewritten into `check` lines by migration.
 
+**Adopting 8.2 (breaking).** An upgrade requires explicit owner approval and a changed version declaration (§16). A tool may preview the [changes](./versions.md#approved-for-82-unreleased) under the current version. Check which Personas describe autonomous actors. Never infer the type from a name or transfer a human permission to an Agent automatically.
+
+An independently stored Record that had no key in 8.1 needs one before upgrading. Mark an existing identifier only if it already meets the [key rules](./values-and-checks.md#schema-properties) and identifies the same rows. Otherwise ask the owner how to identify them. Migration MUST NOT invent identifiers or silently impose new uniqueness or presence constraints. Embedded-only parts remain exempt.
+
 **Adopting 8.0.** AIM 8.0 is a breaking revision. The new rules apply when the owner declares `aim_version: 8.0` in `AGENTS.md`:
 
 1. **Required `nature:`.** Every intent MUST declare `nature:`. Intents that previously omitted `nature:` receive `nature: subject` (or a specific Core/package facet type chosen by the owner).
 2. **Packages in `AGENTS.md`.** Projects using `Service`, `Capability` or an Event's `### Routing` declare `systems` under `packages:` in `AGENTS.md`; projects using `Software`, `View`, or `Style` declare `software` (which includes `systems`). Projects using `Project` migrate to `Subject` or load the `work` package (`Project` with `Origin: Subject`).
-3. **One origin per intent.** Any 7.0 intent that combined top-level `## Role` and `## Schema` separates its stored data into a `## Record:` facet inside the intent (or a sibling child intent).
+3. **One declared type per intent.** Any 7.0 intent that combined top-level `## Role` and `## Schema` separates its stored data into a `## Record:` facet inside the intent (or a sibling child intent).
 4. **Deprecated `Output`.** `Output` remains accepted as a deprecated spelling of `Result` (§4.0) and may be migrated automatically on open.
 
 **Adopting 7.0.** *(Retained for 6.6 → 7.0 upgrades; see `reference/versions.md`.)* The 7.0 rules apply when `aim_version: 7.0` or higher is declared: a tool previews Record blocks named `Rows`/`Period`/`Replaces`/`Complete`, `duration`/`position` fields, `(should)`/`over` requirements, `record`/`subject`/`models` frontmatter keys, `{#name}`/`at ...` anchors, newly inherited Knowledge background, and supplied-row validation before upgrading.
@@ -185,10 +213,12 @@ The rewrite changes no resolved node and no edge. It is shown to the owner like 
 
 **Change record.** A change record MAY preserve this delta under `/aim/work/` for realization handoff. It is non-authoritative, point-in-time, archived after application. On disagreement `.aim` wins and review falls back to full graph-diff. Its format is not specified.
 
-**EXTEND that rewrites a requirement.** EXTEND that rewrites a requirement changes a commitment.
+**Renaming a requirement.** A new label changes its address. Apply the rename transform to every reference, including direct reuses.
+
+**EXTEND that rewrites a requirement.** A wording change triggers review even when the commitment stays the same. In 8.2, [re-evaluating existing evidence](#reusing-verification-evidence-82) can resolve that review without repeating a test.
 
 - Revisit every item containing a satisfies edge to it: revise the item or explicitly confirm and report that it still holds.
-- Stale satisfier compares both sides of a change: requirement text changed at the same label, or same position if unlabeled, while the satisfying list item/step/paragraph did not. It also flags harmless rewording for confirmation.
+- Stale satisfier compares both sides of a change: requirement text changed at the same label, or same position for an unlabeled legacy requirement, while the satisfying list item/step/paragraph did not. It also flags harmless rewording for confirmation.
 - Removing satisfies is never repair.
 - New requirements have no existing satisfiers to revisit.
 - Removed requirements produce dangling references.
@@ -211,8 +241,6 @@ What an assistant does to a diary is this pass at the grain of a line. It recove
 - **Provenance.** Re-encoded files MUST carry `provenance: inferred`. Remove it or set confirmed on human acceptance. Absence means confirmed. A transform never counts as acceptance (§14 rule 7). Overall file provenance and per-node binding provenance compose independently.
 - **Inferred intent.** Inferred intent is provisionally authoritative for resolution and diagnostics but MUST be visually/reportably distinguished wherever presented. Confirmation coverage is informational.
 - **Confidence.** Record `high` or `needs-human-check` confidence in a non-authoritative encoding report under `/aim/work/`, never in `.aim`. The model carries provenance.
-- **Bindings.** Emit a binding for every inferred node with an identifiable realization site. Personas and Organisations as roles, and manual steps known only from testimony, are exempt. Otherwise reverse encoding provides Level-3 binding coverage immediately.
-- **One intent at a time.** Bound each examination by intent. An entire tree MAY be drafted together but humans confirm each intent separately.
+- **Bindings.** Emit a binding for every inferred node with an identifiable realization site. Personas and Organisations as roles, and manual steps known only from testimony, are exempt. These bindings provide coverage for Level-3 review. Verification still requires the independent review of §11 and §12.
+- **Scope of confirmation.** A project may draft and review a whole tree together. Keep each intent’s confirmation status distinct. Confirming a parent leaves its children’s status unchanged.
 - **Existing entities.** Resolve-or-reference existing entities before defining new ones. Duplicates use the ordinary diagnostic and an owner-confirmed merge.
-
-**Files and layout**

@@ -13,11 +13,11 @@ This project uses the **Agentic Intent Model (AIM) v8.1** to specify its intent.
 - **Behavioral truth lives in `.aim` files** under `/aim/`. These are the only files that define what the system is supposed to do.
 - **Each `.aim` file is a projection of a node-and-edge graph.** Headings are nodes (`## Operation: CreateTask`); cross-references are typed edges written as `[verb](aim:<address>)` — a Process `mutates` a Record and `emits` an Event, an actor `produces` a Result, and so on. Non-actor entry points (cron, deadlines, webhooks, external systems) are `## Trigger:` nodes that `triggers` an Operation or Process. Tooling derives the graph by collecting these edges; nothing maintains a separate graph file.
 - **Domain-neutral Core + packages.** AIM 8 Core defines **11 domain-neutral facets** (`Subject`, `Record`, `Operation`, `Process`, `Persona`, `Event`, `Trigger`, `State`, `Knowledge`, `Organisation`, `Result`), **13 domain-neutral edge verbs**, and **6 Core relations** (`responsible-for`, `acts-for`, `member-of`, `about`, `same-as`, `related-to`). Projects load domain catalog packages (`legal`, `aerospace`, `work`, `healthcare`) and official packages (`systems` for `Service`/`Capability`/`kind: mapping`; `software` for `Software`/`View`/`Style`, automatically including `systems`) by declaring `packages:` in `AGENTS.md` frontmatter and caching them under `/aim/specs/packages/`.
-- **Every intent declares `nature:` and one origin.** Every `kind: intent` file requires `nature:` (for example `nature: subject`, `nature: organisation`, `nature: matter`). Actors (`Persona`/`Organisation`) and stored data (`Record`) always stay separate facets.
-- **The AIM specification** is the slim, fast-load Core grammar reference (~11k tokens). Read it before parsing or writing any `.aim` file (and load on-demand normative modules from `reference/values-and-checks.md`, `reference/process-semantics.md`, `reference/entries.md`, or `reference/review-and-evolution.md` only when your task uses those features):
-  1. Try the local cache first: `/aim/specs/spec.md`
-  2. Fall back to the canonical URL: <https://intentmodel.org/specification.md>
-  3. If neither resolves, refuse to proceed — operating against an unknown specification is unsafe.
+- **Every intent declares one type with `nature:`.** Every `kind: intent` file requires `nature:` (for example `nature: subject`, `nature: organisation`, `nature: matter`). Actors (`Persona`/`Organisation`) and stored data (`Record`) always stay separate facets.
+- **The AIM specification** is the Core grammar reference. Read it before parsing or writing any `.aim` file (and load on-demand normative modules from `reference/values-and-checks.md`, `reference/process-semantics.md`, `reference/entries.md`, `reference/review-and-evolution.md`, or `reference/resolution-and-context.md` only when your task uses those features):
+  1. Check `<aim_root>/specs/spec.md` for the declared version first.
+  2. Look for a matching published copy at <https://intentmodel.org/specification.md>. A different version never upgrades the project.
+  3. If neither matches the declared version, report the mismatch and pause model edits until a matching copy is available.
 - **`.md` files (including this one) are explanatory, never authoritative.** They describe, link, and onboard, but they do not define behavior. Any behavioral requirement found in a `.md` file but not in a `.aim` file is **drift** that should be moved into intent.
 
 ## Project layout
@@ -39,6 +39,14 @@ This project uses the **Agentic Intent Model (AIM) v8.1** to specify its intent.
 
 Reserved directory name under `/aim/`: `specs/`. Everything else is an intent namespace. Mapping and sibling facet files co-locate with their intent — they are not separate top-level directories.
 
+## Scope and completion
+
+Work toward the stated intent within the requested scope. Respect settled decisions. Revisit one only when concrete evidence shows it prevents the requested result.
+
+Fix defects that block the requested result with the smallest sufficient change. Leave other improvements and possible future needs alone unless requested. Discovering a question does not make it a blocker.
+
+Verify the result against the original acceptance criteria. When they are met, stop.
+
 ## Operating modes
 
 AIM separates three acts by what each may write (spec §11; software-agent mapping in [`guides/coding-agents.md`](./guides/coding-agents.md)). You are one assistant: read the request and enter the right mode yourself — never ask which role to use:
@@ -49,12 +57,12 @@ AIM separates three acts by what each may write (spec §11; software-agent mappi
 
 Repair is a verb, not a mode — drift is resolved explicitly by the Realizer (realization fix) or the Architect (intent revision), never silently normalized. When the task is ambiguous, ask one short clarifying question, then proceed — never make the human name a role.
 
-Detailed per-mode prompts: [PROMPT.md](./PROMPT.md). Mode brains: [brain/](./brain/). Persona files: [agents/](./agents/).
+The [role prompts](./PROMPT.md), [brains](./brain/) and [standalone agents](./agents/) target AIM 7.0 only. For this project, follow the declared version’s §11.
 
 ## Authoring discipline
 
 - **Decomposition first.** Decompose intents into focused child intents by default. Collapse to a single file only when the intent is genuinely small (one feature, one screen of content).
-- **Add facets only when they increase useful precision.** Start with the intent envelope (Summary + Requirements + Tests). Add Record, Contract, Flow, Persona, View, Event only where the user has given you enough detail to populate them meaningfully.
+- **Add facets only when they increase useful precision.** Start with the intent envelope (Summary + Requirements). Add Tests when useful. Add Record, Contract, Flow, Persona, View, Event only where the user has given you enough detail to populate them meaningfully.
 - **Never invent material behavior absent from intent.** When detail is missing, preserve documented intent and minimize assumptions. Surface ambiguity rather than guess.
 - **Never silently normalize drift.** When implementation and intent diverge, resolve the mismatch explicitly.
 - **Reuse, don't regenerate.** Before defining a shared entity (a `Record` or `Persona` like `User`), search the graph for an existing one and reference it instead of redefining. Cross-cutting entities shared across intents belong in one canonical home (e.g. `<app>.core`) — duplicate definitions across files are how the model breaks at scale.

@@ -1,0 +1,10 @@
+---
+aim: claims
+kind: intent
+nature: subject
+---
+# Claims
+## Summary
+Decide claims.
+## Requirements
+- **LIMIT** — Decide each claim within {limit} working days of submission.

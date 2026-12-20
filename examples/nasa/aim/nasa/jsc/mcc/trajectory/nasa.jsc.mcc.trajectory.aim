@@ -31,7 +31,7 @@ One planned manoeuvre: when, how much, and whether it has been executed.
 ### Schema
 
 ```schema
-id: string required unique
+id: string required unique key
 vehicle: string required
 plannedAt: datetime required
 deltaV: decimal required min(0)

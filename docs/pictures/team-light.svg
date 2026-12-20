@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="usp-svg team-svg team-wide" viewBox="0 0 600 430" width="600" height="430">
-<title>Three people's agents each add a piece to one shared AIM Context: Ana's agent adds a record, Ben's agent an operation, Cleo's agent the reason behind them, and each time the other two agents are told.</title>
+<title>Three agents work on an expense claims model. Ana's agent adds a record, Ben's adds an operation, and Cleo's explains why. Each change reaches the other two agents.</title>
 <style>
 .pe { fill: none; stroke: #756d63; stroke-width: 1.15; }
 .pn rect { fill: #faf8f4; stroke: #e2dacd; stroke-width: 1; }
@@ -65,7 +65,7 @@
 <rect class="us-box" x="420" y="44" width="150" height="38" rx="8"/><text x="495" y="68" text-anchor="middle">Cleo's agent</text>
 <g class="team-p3"><rect class="us-good" x="465" y="88" width="60" height="18" rx="9"/><text class="us-good-t" x="495" y="101" text-anchor="middle">told ✓</text></g>
 <path class="us-flow-good team-c3" d="M495 110 V146"/>
-<rect class="us-intent" x="20" y="146" width="560" height="276" rx="10"/><text class="us-accent-t" x="300" y="170" text-anchor="middle">AIM Context</text>
+<rect class="us-intent" x="20" y="146" width="560" height="276" rx="10"/><text class="us-accent-t" x="300" y="170" text-anchor="middle">AIM model</text>
 <path class="pe team-e1" d="M285 228 L193 268"/><path class="pe team-e2" d="M315 228 L407 268"/><path class="pe team-e3" d="M300 228 V348"/>
 <g class="pn pn-actor"><rect x="225" y="190" width="150" height="38" rx="8"/><path class="pb" d="M229 198v22"/><text class="pt" x="238" y="204">SUBJECT</text><text class="pname" x="238" y="219">Expense claims</text></g>
 <g class="pn pn-record team-n1"><rect x="110" y="268" width="150" height="38" rx="8"/><path class="pb" d="M114 276v22"/><text class="pt" x="123" y="282">RECORD</text><text class="pname" x="123" y="297">Claim</text></g>

@@ -13,7 +13,27 @@ Writing the same skill in AIM fixes all four failure modes at once:
 | *"Stop if CI is red, and ask a maintainer on auth changes"* buried on line 140 | Explicit **`Decides`** gates (`Ready` / `Blocked`, `Standard` / `HighRisk`) and a structural **`subscribes`** wait on `Event:RiskGateCleared`. |
 | Security and style policies copy-pasted across 15 skill files | One shared **`Knowledge:TeamStandards`** node linked via `[consults]` — update it once and every skill gets it live. |
 | Rigid imperative prompt scripts waste tokens and lower judgment | Declares **intent** (`Requirements`, `Expects`, `Ensures`, `Result`), leaving the agent free to inspect the code intelligently. |
-| Impossible to audit or visualize | The flowchart, state lifecycle, and 100% requirement coverage bar are generated straight from the file. |
+| Hard to see where a rule is enforced | Follow each requirement’s `satisfied-by` links to the actions and results that claim to cover it. |
+
+## Two reviews of the same pull request
+
+Suppose PR #42 changes authentication. While its first review waits for a maintainer, a new commit starts a second review. Each run has its own `PullRequest` snapshot. Its key is the `reviewId` that travels with the request and the clearance.
+
+Under [`HUMAN-ON-RISK`](./aim/pr_review/pr_review.aim), `AuditDiff` sends `MaintainerSignOffRequested` for each sensitive review. If the maintainer clears the second request first, `ClearRiskGate` emits `RiskGateCleared` with the second ID. Only that run reaches `PostReviewSummary`. The first keeps waiting. For a standard change, `AuditDiff` emits clearance itself.
+
+## AIM 8.2 preview
+
+The checked-in model uses 8.1. In [8.2](../../reference/versions.md#agent-as-the-twelfth-core-facet), change the reviewer's heading to `## Agent: ReviewAgent` and keep `## Persona: Maintainer` for the human. Under `## Operation: ClearRiskGate`, add the following restriction.
+
+```markdown
+### Authz
+
+- `pr_review#Persona:Maintainer`
+```
+
+The [preview tests](../test_agent_facet.py) make these edits in memory. Only the maintainer qualifies for clearance, even if the agent also gets the assignment or acts on the maintainer’s behalf.
+
+The handoff test simulates the two waits using the model’s step links and payload references. It does not authenticate a live maintainer or post a review. Run the tests from the repository root with `python3 -m unittest examples.test_agent_facet`.
 
 ## Using this skill with any agent
 

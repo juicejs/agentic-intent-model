@@ -59,13 +59,14 @@ Authoritative security, correctness, and backwards-compatibility checklist share
 
 ### Summary
 
-The pull request currently under review by the skill.
+One snapshot of a pull request per review. Each run gets a fresh `id`, even when `repo` and `number` match an earlier review.
 
 ### Schema
 
 ```schema
 id: string required unique key
 repo: string required
+number: integer required
 author: string required
 checksGreen: boolean required
 touchesSensitiveArea: boolean required
@@ -76,6 +77,7 @@ status: enum(Queued, Reviewing, AwaitingMaintainer, Posted, Blocked) required de
 
 - `id`
 - `repo`
+- `number`
 - `author`
 
 ## Record: Finding
@@ -88,7 +90,7 @@ One concrete issue discovered during the diff audit, backed by file location and
 
 ```schema
 id: string required unique key
-prId: ref(pr_review#PullRequest.id) required
+reviewId: ref(pr_review#PullRequest.id) required
 filePath: string required
 lineRange: string required
 severity: enum(blocker, warning, note) required
@@ -99,7 +101,7 @@ risk: string required
 
 ### Summary
 
-Tracks a pull request from review request through auditing, optional maintainer sign-off, and final summary or early block.
+Tracks one review from its initial request through auditing, optional maintainer sign-off, and final summary or early block.
 
 ### Of
 
@@ -134,7 +136,7 @@ Verifies that automated checks pass and the diff is in scope before spending tok
 ### Input
 
 ```schema
-prId: ref(pr_review#PullRequest.id) required
+reviewId: ref(pr_review#PullRequest.id) required
 ```
 
 ### Ensures
@@ -149,7 +151,7 @@ prId: ref(pr_review#PullRequest.id) required
 ### Criteria
 
 ```criteria
-Ready when checksGreen = true
+Ready when [reviewId.checksGreen] = true
 otherwise Blocked
 ```
 
@@ -166,23 +168,24 @@ Inspects changed files against shared team standards, records evidence-backed fi
 ### Input
 
 ```schema
-prId: ref(pr_review#PullRequest.id) required
+reviewId: ref(pr_review#PullRequest.id) required
 ```
 
 ### Ensures
 
 - Applies shared team policies without copy-pasted prompt rules — [consults](aim:pr_review#Knowledge:TeamStandards)
 - Records only file-and-line cited findings — [reads](aim:pr_review#Record:PullRequest), [mutates](aim:pr_review#Record:Finding), [mutates](aim:pr_review#Record:PullRequest), [satisfies](aim:pr_review#Requirements[EVIDENCE-ONLY])
+- Both outcomes carry the input `reviewId`. Sensitive changes put that review in AwaitingMaintainer — [satisfies](aim:pr_review#Requirements[HUMAN-ON-RISK])
 
 ### Decides
 
 - **Standard** — no sensitive paths touched; gate clears immediately — [emits](aim:pr_review#Event:RiskGateCleared)
-- **HighRisk** — touches auth, billing, or migrations; escalates to maintainer — [emits](aim:pr_review#Event:MaintainerSignOffRequested), [satisfies](aim:pr_review#Requirements[HUMAN-ON-RISK])
+- **HighRisk** — touches authentication, billing, or migrations and requires a maintainer decision — [emits](aim:pr_review#Event:MaintainerSignOffRequested)
 
 ### Criteria
 
 ```criteria
-HighRisk when touchesSensitiveArea = true
+HighRisk when [reviewId.touchesSensitiveArea] = true
 otherwise Standard
 ```
 
@@ -199,12 +202,18 @@ A human maintainer reviews high-risk findings and clears the pull request so the
 ### Input
 
 ```schema
-prId: ref(pr_review#PullRequest.id) required
+reviewId: ref(pr_review#PullRequest.id) required
+```
+
+### Expects
+
+```check
+[reviewId.status] = AwaitingMaintainer
 ```
 
 ### Ensures
 
-- Records human clearance on sensitive changes — [reads](aim:pr_review#Record:PullRequest), [reads](aim:pr_review#Record:Finding), [mutates](aim:pr_review#Record:PullRequest), [emits](aim:pr_review#Event:RiskGateCleared), [satisfies](aim:pr_review#Requirements[HUMAN-ON-RISK])
+- Returns the requested review to Reviewing and emits clearance with the same `reviewId` — [reads](aim:pr_review#Record:PullRequest), [reads](aim:pr_review#Record:Finding), [mutates](aim:pr_review#Record:PullRequest), [emits](aim:pr_review#Event:RiskGateCleared), [satisfies](aim:pr_review#Requirements[HUMAN-ON-RISK])
 
 ## Operation: PostReviewSummary
 
@@ -219,12 +228,12 @@ Publishes the structured review comment with cited findings and verdict without 
 ### Input
 
 ```schema
-prId: ref(pr_review#PullRequest.id) required
+reviewId: ref(pr_review#PullRequest.id) required
 ```
 
 ### Expects
 
-- The formatted review summary is ready — [needs](aim:pr_review#Result:ReviewSummary)
+- The formatted summary for this review is ready — [needs](aim:pr_review#Result:ReviewSummary)
 
 ### Ensures
 
@@ -238,15 +247,21 @@ Structured Review Summary
 
 ### Summary
 
-A concise pull request comment grouping blockers, warnings, and notes with exact file paths, line ranges, and concrete risks.
+A concise pull request comment with the verdict, test status, and findings grouped by severity. Each finding cites a file path, line range, and concrete risk.
+
+### Input
+
+```schema
+reviewId: ref(pr_review#PullRequest.id) required
+```
 
 ### Format
 
-- markdown — verdict, test status, and cited findings grouped by severity
+- text — Markdown
 
 ### Ensures
 
-- Cites every recorded finding with file and line evidence — [reads](aim:pr_review#Record:Finding), [satisfies](aim:pr_review#Requirements[EVIDENCE-ONLY])
+- Cites all and only the findings for this `reviewId` with file and line evidence — [reads](aim:pr_review#Record:Finding), [satisfies](aim:pr_review#Requirements[EVIDENCE-ONLY])
 - States recommendation only, never merges automatically — [satisfies](aim:pr_review#Requirements[NO-SILENT-MERGE])
 
 ## Process: RunCodeReview
@@ -257,7 +272,13 @@ Run Pull Request Review
 
 ### Summary
 
-End-to-end execution of the pull request review skill: gate on green CI, audit against shared standards, wait for risk-gate clearance, and post the summary.
+The case follows the PullRequest snapshot identified by `reviewId`. Every step uses that same reference. Only clearance for this snapshot releases the wait.
+
+### Input
+
+```schema
+reviewId: ref(pr_review#PullRequest.id) required
+```
 
 ### Steps
 
@@ -272,17 +293,35 @@ End-to-end execution of the pull request review skill: gate on green CI, audit a
 
 A high-risk pull request was escalated to a human maintainer for inspection.
 
+### Payload
+
+```schema
+reviewId: ref(pr_review#PullRequest.id) required
+```
+
 ## Event: RiskGateCleared
 
 ### Summary
 
 Risk checks passed automatically or a maintainer signed off on high-risk paths.
 
+### Payload
+
+```schema
+reviewId: ref(pr_review#PullRequest.id) required
+```
+
 ## Event: ReviewPosted
 
 ### Summary
 
 The structured pull request review summary was posted.
+
+### Payload
+
+```schema
+reviewId: ref(pr_review#PullRequest.id) required
+```
 
 ## Trigger: PullRequestOpened
 

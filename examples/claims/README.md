@@ -1,6 +1,8 @@
 # Expense claims
 
-A small business process written out whole, in one file: three roles, the claim and its lines, the steps from handing in to payment, and the states a claim moves through. Each rule names what keeps it: the approval step makes sure nobody decides their own claim, the claim's amount must equal the sum of its lines, and a deadline sends a claim nobody decided within five working days to finance.
+An employee submits a claim. An approver checks the receipts and must decide within five working days. Approval and return both emit `ClaimDecided`, which stops the deadline for that claim. Only approval leads to payment.
+
+If the deadline expires, Finance escalates the overdue claim. Escalation cannot satisfy the five-day requirement. Finance can work across claim owners only when paying approved claims or escalating overdue ones.
 
 ```bash
 python3 ../check.py ../claims

@@ -1,0 +1,37 @@
+---
+aim: claims.{branch}
+parent: claims
+kind: intent
+nature: subject
+---
+# {branch}
+## Summary
+Decide the claims submitted to this branch.
+## Requirements
+- `claims#Requirements[LIMIT]`
+## Persona: Approver
+### Role
+- Decide claims
+### Access
+- [invokes](aim:claims.{branch}#Operation:Decide)
+## Agent: Assistant
+### Role
+- Assist with claims
+### Access
+- [invokes](aim:claims.{branch}#Operation:Prepare)
+{assignment}## Operation: Prepare
+### Summary
+Prepare claims for decision.
+### Ensures
+- Forward each claim for decision on the day of submission — [satisfies](aim:claims#Requirements[LIMIT])
+### Bindings
+- binds: `procedure:{branch}-prepare`
+## Operation: Decide
+### Summary
+Approve or return a claim.
+### Authz
+- `claims.{branch}#Persona:Approver`
+{permission}### Ensures
+- Approve or return the claim on working day {day} after submission — [satisfies](aim:claims#Requirements[LIMIT])
+### Bindings
+- binds: `procedure:{branch}-decide`

@@ -14,7 +14,7 @@ One assistant may enter any mode automatically from the user's request rather th
 - Prose describing requirements or changes → **Architect** (authoring intent).
 - "Build", "implement", or fixing a code-side drift finding → **Developer** / **Realizer** (realizing intent).
 - "Check", "review", or verifying code against intent → **Reviewer** (cold, read-only review).
-- Capturing an existing codebase → **Encoder** (reverse authoring, §15: survey, get approval on the tree, write `provenance: inferred` with bindings, touch no code).
+- Capturing an existing codebase → **Encoder** (reverse authoring, §15). Survey and propose the intent tree. In 8.1, get owner approval of the tree before encoding. In 8.2, the project chooses when to review it. Write `provenance: inferred` with bindings and leave the code unchanged.
 
 ## Code-family bindings (§12)
 
@@ -32,5 +32,4 @@ Software projects typically use these locator forms inside inline `### Bindings`
 Software repositories using AIM typically keep their agent onboarding and mode prompts beside the project root:
 
 - [`AGENTS.md`](../AGENTS.md) — cold-start entry point declaring `aim_version`, `aim_root`, `spec`, and project conventions.
-- [`PROMPT.md`](../PROMPT.md) — detailed per-mode prompts.
-- [`brain/`](../brain/) and [`agents/`](../agents/) — mode instructions and standalone persona files for direct invocation.
+- [`PROMPT.md`](../PROMPT.md), [`brain/`](../brain/) and [`agents/`](../agents/) contain legacy instructions for AIM 7.0 only. Use the project’s matching specification for later versions.

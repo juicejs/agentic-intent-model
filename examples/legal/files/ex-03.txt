@@ -1,0 +1,4 @@
+Fictional exhibit ex-03 for the AIM legal example
+This sample contains only the description of the exhibit.
+
+Email exchange showing Berg AG confirmed no renovation was scheduled for 2027.

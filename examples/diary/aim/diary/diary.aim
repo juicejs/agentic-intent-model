@@ -25,7 +25,7 @@ The person who keeps this diary.
 
 ### Access
 
-- Has a reflection on a week made — [produces](aim:diary#Output:WeeklyReflection)
+- Has a reflection on a week made — [produces](aim:diary#Result:WeeklyReflection)
 
 ## Record: Person
 
@@ -99,7 +99,7 @@ The diary's own entry collection.
 
 - binds: `entries:diary#Record:DiaryEntry`
 
-## Output: WeeklyReflection
+## Result: WeeklyReflection
 
 ### Summary
 

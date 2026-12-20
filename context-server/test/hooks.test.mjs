@@ -53,6 +53,8 @@ test('session start: a server that was set is used instead of the default', () =
 test('session start: without a token it says it is not connected and asks nothing', () => {
   const r = runHook('aim-session-start.mjs', {});
   assert.match(r.out, /installed but not connected/);
+  assert.ok(r.out.includes('https://intentmodel.org/registry/#yours'));
+  assert.doesNotMatch(r.out, /own server|localhost/i);
   assert.equal(r.requests.length, 0);
 });
 

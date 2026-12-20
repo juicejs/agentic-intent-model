@@ -49,7 +49,7 @@ One attempt: when it started, which mission, and whether it is running, holding,
 ### Schema
 
 ```schema
-id: string required unique
+id: string required unique key
 missionId: string required ref(nasa.esdmd.artemis3#Mission.id)
 startedAt: datetime required
 status: enum(running, holding, scrubbed, launched) required default(running)

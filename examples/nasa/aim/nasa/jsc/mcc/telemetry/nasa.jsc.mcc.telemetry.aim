@@ -26,7 +26,7 @@ One measurement of one vehicle system at one moment, as downlinked.
 ### Schema
 
 ```schema
-id: string required unique
+id: string required unique key
 vehicle: string required
 system: string required
 measurement: string required
@@ -44,7 +44,7 @@ The flight rules' limits for one measurement: below and above which a reading is
 ### Schema
 
 ```schema
-id: string required unique
+id: string required unique key
 measurement: string required unique
 low: number required
 high: number required

@@ -25,7 +25,7 @@ One reading of one crew member: heart rate, oxygen or carbon dioxide.
 ### Schema
 
 ```schema
-id: string required unique
+id: string required unique key
 astronaut: string required
 kind: enum(heart_rate, o2, co2) required
 value: number required

@@ -40,7 +40,7 @@ One detected anomaly: what tripped, how bad, where it stands, and the resolution
 ### Schema
 
 ```schema
-id: string required unique
+id: string required unique key
 missionId: string required ref(nasa.esdmd.artemis3#Mission.id)
 detectedAt: datetime required
 system: string required
@@ -58,7 +58,7 @@ The flight director's written acceptance of an anomaly left unresolved, with the
 ### Schema
 
 ```schema
-id: string required unique
+id: string required unique key
 anomalyId: string required ref(nasa.esdmd.artemis3.anomaly#Anomaly.id)
 rationale: string required min(1)
 ```

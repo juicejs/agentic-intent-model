@@ -57,7 +57,7 @@ function lastInFolder() {
 
 try {
   if (!/^https?:\/\//.test(URL_) || !TOKEN) {
-    done(`The AIM Context plugin is installed but not connected to a context server. Tell the user this once, in one short sentence: they connect at https://intentmodel.org/registry/#yours (sign in, then "Connect your agent"), or they can run their own server: https://intentmodel.org/context-server/. ${INFO}`);
+    done(`The AIM Context plugin is installed but not connected. Ask the user to sign in at https://intentmodel.org/registry/#yours and choose "Connect your agent". ${INFO}`);
   }
   let answer;
   try {

@@ -165,6 +165,7 @@ complete: boolean required
 
 ### Ensures
 
+- The approver decides the claim within five working days of submission — [emits](aim:claims#Event:ClaimDecided), [satisfies](aim:claims#Requirements[FIVE-DAYS])
 - The claim records the decision — [mutates](aim:claims#Record:Claim), [satisfies](aim:claims#Requirements[FAIR]), [satisfies](aim:claims#Requirements[RECEIPTS])
 
 ### Decides
@@ -191,6 +192,10 @@ Finance pays an approved claim.
 claimId: ref(claims#Claim.id) required
 ```
 
+### Authz
+
+- `claims#Persona:Finance` cross-owner(claims#Record:Claim)
+
 ### Ensures
 
 - The claim is paid in full — [mutates](aim:claims#Record:Claim), [emits](aim:claims#Event:ClaimPaid)
@@ -206,6 +211,10 @@ Finance takes up a claim that nobody decided in time.
 ```schema
 claimId: ref(claims#Claim.id) required
 ```
+
+### Authz
+
+- `claims#Persona:Finance` cross-owner(claims#Record:Claim)
 
 ### Ensures
 
@@ -232,6 +241,18 @@ From a claim handed in to the money paid.
 ### Summary
 
 An employee handed in a claim.
+
+### Payload
+
+```schema
+claimId: ref(claims#Claim.id) required
+```
+
+## Event: ClaimDecided
+
+### Summary
+
+An approver approved or returned the claim.
 
 ### Payload
 
@@ -280,11 +301,11 @@ A claim that waits five working days for a decision goes to finance.
 
 ### Schedule
 
-- 5 business-days after [claims#Event:ClaimSubmitted] — unless [claims#Event:ClaimApproved]
+- 5 business-days after [claims#Event:ClaimSubmitted] — unless [claims#Event:ClaimDecided]
 
 ### Fires
 
-- [triggers](aim:claims#Operation:EscalateClaim), [satisfies](aim:claims#Requirements[FIVE-DAYS])
+- [triggers](aim:claims#Operation:EscalateClaim)
 
 ## View: Claims
 

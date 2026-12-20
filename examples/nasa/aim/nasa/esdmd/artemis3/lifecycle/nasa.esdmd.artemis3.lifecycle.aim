@@ -45,7 +45,7 @@ One lifecycle review: which gate, when it was opened, where it stands and what t
 ### Schema
 
 ```schema
-id: string required unique
+id: string required unique key
 missionId: string required ref(nasa.esdmd.artemis3#Mission.id)
 gate: enum(SRR, PDR, KDP_D, CDR, FRR) required
 status: enum(open, rework, closed) required default(open)
@@ -62,7 +62,7 @@ A review action: something the board requires before the gate is passed.
 ### Schema
 
 ```schema
-id: string required unique
+id: string required unique key
 reviewId: string required ref(nasa.esdmd.artemis3.lifecycle#Review.id)
 text: string required min(1)
 closed: boolean required default(false)
