@@ -1,12 +1,12 @@
 # AIM Packages
 
-AIM Core defines **11 domain-neutral facets**, **13 domain-neutral edges** and **6 Core relations**. Packages extend Core with specialized vocabulary and validation rules so a project loads only what its field needs.
+AIM Core defines **12 domain-neutral facets**, **13 domain-neutral edges** and **6 Core relations**. Packages extend Core with specialized vocabulary and validation rules so a project loads only what its field needs.
 
 Projects declare their packages in `AGENTS.md`:
 
 ```yaml
 ---
-aim_version: 8.1
+aim_version: "8.2"
 aim_root: ./aim/
 spec: https://intentmodel.org/specification.md
 packages:
@@ -23,7 +23,7 @@ Maintained alongside the specification so tools implement their checks. They hol
 | [`systems`](./systems.aim) | 1.1 | — | `Service`, `Capability` (+ `kind: mapping`, `### Routing` on `Event`) | Connect any model to external systems and abstract capabilities without loading UI/software concepts. |
 | [`software`](./software.aim) | 1.1 | `systems` | `Software`, `View`, `Style` (+ `exposes`, `navigates`, `accesses`) | Model software applications, interactive UI screens, and visual design tokens. |
 
-The [optional View action rule](../reference/versions.md#optional-actions-in-the-software-package) requires both the AIM 8.2 preview and `software` 1.1. Existing 8.1 projects retain their performer rules.
+The [optional View action rule](../reference/versions.md#optional-actions-in-the-software-package) requires both AIM 8.2 and `software` 1.1. Existing 8.1 projects retain their performer rules.
 
 ## Domain catalog packages
 

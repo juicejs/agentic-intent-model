@@ -1,6 +1,6 @@
-# Agentic Intent Model (AIM) v8.2 (working draft)
+# Agentic Intent Model (AIM) v8.2
 
-> **Unreleased.** The 8.2 feature set is frozen as of 19 December 2026. See the [8.2 changes](./reference/versions.md#approved-for-82-unreleased). Projects declaring 8.1 keep using the [published 8.1 specification](https://github.com/juicejs/application-intent-model/blob/8d3555fb37a0ba2e8c0413bb453fedc48401f811/specification.md).
+> **Released 21 December 2026.** See the [changes from 8.1](./reference/versions.md#aim-82) before upgrading. Projects declaring 8.1 keep using the [8.1 specification](https://github.com/juicejs/agentic-intent-model/blob/8d3555fb37a0ba2e8c0413bb453fedc48401f811/specification.md) until their owner approves an upgrade.
 
 ## 1. The picture
 
@@ -699,7 +699,7 @@ A structural transform (promotion, split, move, merge or rename) MUST preserve m
 
 **Promotion.** Reuse an applicable confirmed requirement (§3). If none applies, pause the move until the owner supplies or approves one. Every new commitment made during promotion needs that approval. A `modelref` follows an explicitly identified, same-type promotion. Typed row links follow a Record move only when they still identify the same row. Even on a line written by someone else, an authorized move updates only the address. Preserve all words, labels and provenance (§6).
 
-**Adopting 8.2 (breaking).** Review the [changes from 8.1](./reference/versions.md#approved-for-82-unreleased) before upgrading (§16). An independently stored Record that lacks a suitable identifier needs an explicit identity decision. Migration must never invent one.
+**Adopting 8.2 (breaking).** Review the [changes from 8.1](./reference/versions.md#aim-82) before upgrading (§16). An independently stored Record that lacks a suitable identifier needs an explicit identity decision. Migration must never invent one.
 
 **Adopting 8.0 (breaking):**
 1. Add required `nature:` to every intent (`nature: subject` for plain containers).

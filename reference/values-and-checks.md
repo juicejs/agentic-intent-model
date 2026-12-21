@@ -1,6 +1,6 @@
 # AIM Values, Checks, and Stated Rows (Normative Reference)
 
-This module covers values, requirements, ownership, calculations and Record lifecycle rules in the [AIM 8.2 working draft](../specification.md) (§3, §4.2, §4.3).
+This module covers values, requirements, ownership, calculations and Record lifecycle rules in the [AIM 8.2 specification](../specification.md) (§3, §4.2, §4.3).
 
 ## Requirement strength, formatting, and full schema grammar (§3)
 

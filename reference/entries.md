@@ -1,6 +1,6 @@
 # AIM Entries Grammar (Normative Reference)
 
-AIM 8.2 working draft. This module covers `kind: entries` files, their links, provenance, text, anchors and file fingerprints (§6). Recording entries is ordinary use of the model (§11).
+This AIM 8.2 module covers `kind: entries` files, their links, provenance, text, anchors and file fingerprints (§6). Recording entries is ordinary use of the model (§11).
 
 A Record defines a shape. An Entries file holds rows of that shape, written in AIM: the entries of a diary and the people it names, a meeting with its decisions and actions, the accounts of a historical event. A person writes an entry and its links by hand, and a tool validates and follows the same source.
 
@@ -159,7 +159,7 @@ We decided to take the train. {#train}
 - **Giving or taking the form.** Giving an existing Record an Entries form, or taking it away, transfers its rows and preserves their references.
 - **Writing by hand.** People with write access may edit the file directly. A personal collection needs no operation, because writing an entry is writing.
 - **An application for many users.** An application that keeps a collection for many users declares its writes through the Record's `mutates` operations. A file-editing path it offers has the same authorization and data obligations as its other writes. Its rows can be scoped to a person with `owner` (§3).
-- **Data or model.** Adding an entry, editing its text or changing a link changes the recorded data. Editing the Schema, the requirements or the stated rows changes the model. The [8.2 preview](./versions.md#recording-entries-is-ordinary-use) classifies recording entries as ordinary use under §11.
+- **Data or model.** Adding an entry, editing its text or changing a link changes the recorded data. Editing the Schema, the requirements or the stated rows changes the model. [AIM 8.2](./versions.md#recording-entries-is-ordinary-use) classifies recording entries as ordinary use under §11.
 - **Nothing is hidden.** Nothing in an AIM file is hidden. The file is plain text, and whoever has it reads all of it. Who may read a collection is therefore decided by who is given which files, and what is private is kept in an area of its own that is not handed over.
 - **Rules about reading.** A rule about reading is an ordinary requirement, kept by whoever serves the entries. A reader that holds only part of a collection answers "not in what I have" and never "no" (§4.2).
 

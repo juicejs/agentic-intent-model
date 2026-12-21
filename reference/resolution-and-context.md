@@ -1,6 +1,6 @@
 # AIM Graph Resolution, Context, State, and Result Details (Normative Reference)
 
-This [AIM 8.2 working draft](../specification.md) covers addresses and traceability (§§8–9), context (§10), State (§4.8) and Result (§4.11). Projects on 8.1 keep using the [released rules](./versions.md).
+This [AIM 8.2 specification](../specification.md) covers addresses and traceability (§§8–9), context (§10), State (§4.8) and Result (§4.11). Projects on 8.1 keep using the [8.1 rules](https://github.com/juicejs/agentic-intent-model/blob/8d3555fb37a0ba2e8c0413bb453fedc48401f811/specification.md).
 
 ## 8. Graph identity and derivation
 

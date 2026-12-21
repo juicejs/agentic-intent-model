@@ -1,12 +1,12 @@
 # AIM diagnostics
 
-What a conforming tool reports about a model, kept beside the specification. A hard error makes a model invalid. A data validation error says that what a collection records is not valid, and the model may be. An informational condition is something incomplete or worth a question to the owner. Section numbers follow the [8.2 draft](../specification.md). The [code registry](./diagnostic-codes.md) retains earlier diagnostics.
+What a conforming tool reports about a model, kept beside the specification. A hard error makes a model invalid. A data validation error says that what a collection records is not valid, and the model may be. An informational condition is something incomplete or worth a question to the owner. Section numbers follow the [8.2 specification](../specification.md). The [code registry](./diagnostic-codes.md) retains earlier diagnostics.
 
 ## §3 Statements and values
 
 An unknown field type is a hard error in 8.2 (`UNKNOWN_FIELD_TYPE`). In 8.1 it produces a warning and the field is read as `string`. In 8.2 every `ref(...)` must target a field declared `unique`, including references inside lists and maps. Each present reference must match exactly one target row by typed equality. Reject multiple matches even in partial data. Check unresolved matches on the completed data (§3).
 
-In [8.2](./versions.md#approved-for-82-unreleased), a direct reuse bullet must contain only the backticked address of a confirmed requirement declared by an ancestor. A malformed reference, missing or unconfirmed declaration, or no valid `parent:` chain to the declaring intent is a hard error (`INVALID_REQUIREMENT_REUSE`). Review judges whether the requirement applies to the child.
+In [8.2](./versions.md#aim-82), a direct reuse bullet must contain only the backticked address of a confirmed requirement declared by an ancestor. A malformed reference, missing or unconfirmed declaration, or no valid `parent:` chain to the declaring intent is a hard error (`INVALID_REQUIREMENT_REUSE`). Review judges whether the requirement applies to the child.
 
 Diagnostics: informational, a `### Label` with more than one line or an empty one; hard error, a `label(...)` that is not one quoted string, or an enum value label that is not one quoted string after its value.
 Check each source in a requirement’s `from [...]` list separately. A broken citation, a target other than Knowledge, an ancestor’s requirement, an Event or a row, or an edge token on a Requirements bullet is a hard error. For unavailable external models see §9. If any source changes, name the changed sources and flag the requirement for review (`STALE_SOURCE`). Preserve its wording and approval history.

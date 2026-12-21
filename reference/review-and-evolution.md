@@ -1,6 +1,6 @@
 # AIM Review, Supplied Material, and Evolution (Normative Reference)
 
-AIM 8.2 working draft. This module covers supplied material (§7), bindings and verification (§12), transforms and migration (§14), and reverse capture (§15).
+This AIM 8.2 module covers supplied material (§7), bindings and verification (§12), transforms and migration (§14), and reverse capture (§15).
 
 ## Dependencies, supplied material, and JSON row profile (§7)
 
@@ -82,7 +82,7 @@ A binding connects an intent node to its realization site.
 
 - **The two graphs.** For behavioral review, bindings connect model nodes to realization sites so reviewers can compare declared work edges with the behavior found there. Written relations stay outside behavioral traceability (§9).
 - **Bounded review.** Review is bounded: for each declared edge, inspect the bound site and check that claim rather than reconstructing the entire system.
-- **Reporting in the [8.2 preview](./versions.md#approved-for-82-unreleased).** Report Level 3 claim by claim, with the evidence for each conclusion and any gaps in the review.
+- **Reporting in [AIM 8.2](./versions.md#aim-82).** Report Level 3 claim by claim, with the evidence for each conclusion and any gaps in the review.
 - **A manifest.** Tools MAY supply a precomputed realized-graph manifest. Its format, enforcement mechanics and report formats are not specified.
 - **What is checked how.** Structural counterparts are checked by graph-diff. Guarantee semantics require inspecting realization. Guarantees whose outcomes cannot be verified use procedure verification.
 
@@ -159,7 +159,7 @@ A review checks a Record's stated rows (§4.2) against the complete catalogue th
 - **Refinement.** Compare the applicable rules before and after the change (§14). Could the same conduct meet one set of rules and fail the other? Check both directions, including cases lost in a split. Also compare permissions, requirement strength and precedence (§3). Choosing email to deliver a notice is a realization choice while the channel is open. Requiring email changes intent.
 - **Transforms.** Tools reshape structure using promote (eligible facet to child), split (distinct behaviors to siblings under an index), move/re-home, merge or rename. These are transforms, not language syntax or additional author primitives.
 
-A transform changes addresses, never commitments. If any reference would have no valid spelling after the move, the tool MUST stop before applying it. In AIM 8.1 this includes a `modelref` that would have to name an entire intent (§3). The [8.2 preview](./versions.md#approved-for-82-unreleased) allows links to follow a same-type promotion. A transform MUST preserve behavior and relations, and:
+A transform changes addresses, never commitments. If any reference would have no valid spelling after the move, the tool MUST stop before applying it. In AIM 8.1 this includes a `modelref` that would have to name an entire intent (§3). [AIM 8.2](./versions.md#aim-82) allows links to follow a same-type promotion. A transform MUST preserve behavior and relations, and:
 
 1. Repoint all inbound references across the whole graph, in every intent of the project or workspace that names the old address, in the one change. Introduce no dangling reference or illegal triple. No alias keeps an old address alive. An address outside the graph that still names the old place is a dangling reference wherever it is read. It is said and never repaired by guessing.
 2. Write every address in the moved content in full. A deprecated short address is rewritten to what it resolved to before the move.
@@ -175,7 +175,7 @@ A transform changes addresses, never commitments. If any reference would have no
 Promote, in particular:
 
 - Check the facet's promotion rule first (§4.0, §4.12). Under standard promotion its type becomes `nature:` and its sub-blocks lift to top-level sections of the same names, including `## Bindings` and `## Relations`. Its `### Label` becomes H1.
-- As with any child in [8.2](./versions.md#approved-for-82-unreleased), the new intent may directly reference an applicable, confirmed requirement of any ancestor (§3). If no requirement applies, promotion waits for the owner to supply or approve one.
+- As with any child in [8.2](./versions.md#aim-82), the new intent may directly reference an applicable, confirmed requirement of any ancestor (§3). If no requirement applies, promotion waits for the owner to supply or approve one.
 - Actors (`Persona`, `Agent`, `Organisation`) and stored data (`Record`) remain separate under the single-type rule (§4.0): promoting an actor does not merge a Record's `## Schema` into top-level sections of the actor intent; the Record stays a `## Record:` facet inside the intent (or its own child intent).
 - Every reference to the promoted facet is rewritten to the intent's address: edges, relation targets, `ref(...)`, `part(...)`, Authz roles, `plays`, State `Of` lines, mapping targets, requirement sources, `Decides` outcomes, `Ends on`, `continues:`, and `Schedule` anchors.
 - The transform carries, with the addresses, everything the realization attached to the facet: the rows of a Record promoted with it, the people who hold a Persona, and the permissions its Authz entries gave.
@@ -196,7 +196,7 @@ The rewrite changes no resolved node and no edge. It is shown to the owner like 
 - **6.5** deprecates nothing. A model that describes a produced thing as an Operation returning a part stays valid and is never rewritten into a Result by migration. Whether it is one is an authoring judgement, made with the owner (§4.11).
 - **6.6** deprecates nothing either. Prose Expects and Constraints stay valid and are never rewritten into `check` lines by migration.
 
-**Adopting 8.2 (breaking).** An upgrade requires explicit owner approval and a changed version declaration (§16). A tool may preview the [changes](./versions.md#approved-for-82-unreleased) under the current version. Check which Personas describe autonomous actors. Never infer the type from a name or transfer a human permission to an Agent automatically.
+**Adopting 8.2 (breaking).** An upgrade requires explicit owner approval and a changed version declaration (§16). A tool may preview the [changes](./versions.md#aim-82) under the current version. Check which Personas describe autonomous actors. Never infer the type from a name or transfer a human permission to an Agent automatically.
 
 An independently stored Record that had no key in 8.1 needs one before upgrading. Mark an existing identifier only if it already meets the [key rules](./values-and-checks.md#schema-properties) and identifies the same rows. Otherwise ask the owner how to identify them. Migration MUST NOT invent identifiers or silently impose new uniqueness or presence constraints. Embedded-only parts remain exempt.
 

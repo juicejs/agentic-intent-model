@@ -1,6 +1,6 @@
 # AIM diagnostic codes
 
-The registry of stable codes, kept beside the specification (§13). Section numbers follow the [8.2 draft](../specification.md).
+The registry of stable codes, kept beside the specification (§13). Section numbers follow the [8.2 specification](../specification.md).
 
 A published code keeps its meaning. Retired codes MUST NOT be reused. Tools use a tool-specific prefix for conditions outside this registry.
 

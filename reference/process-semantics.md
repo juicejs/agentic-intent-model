@@ -1,6 +1,6 @@
 # AIM Process and Trigger Semantics (Normative Reference)
 
-AIM 8.2 working draft. This module covers case execution, waits, deadlines and cleanup (§§4.4, 4.7).
+This AIM 8.2 module covers case execution, waits, deadlines and cleanup (§§4.4, 4.7).
 
 ## Process execution, cases, races, loops, and timed waits (§4.4)
 

@@ -1,10 +1,10 @@
 # AIM versions
 
-The [8.1 specification](https://github.com/juicejs/application-intent-model/blob/8d3555fb37a0ba2e8c0413bb453fedc48401f811/specification.md) remains the current release.
+[AIM 8.2](../specification.md) is the current release. Projects that declare 8.1 keep using the [8.1 specification](https://github.com/juicejs/agentic-intent-model/blob/8d3555fb37a0ba2e8c0413bb453fedc48401f811/specification.md) until their owner approves an upgrade.
 
-## Approved for 8.2 (unreleased)
+## AIM 8.2
 
-The [8.2 working draft](../specification.md) brings the 8.1 review corrections and the new language rules together in one release. **The feature set was frozen on 19 December 2026.** Only corrections and clarifications remain in scope for 8.2.
+**Released 21 December 2026.** This release adds the Agent facet, direct reuse of shared requirements and claim-by-claim verification. It also tightens several validation rules. Review the compatibility notes below before upgrading.
 
 **Version declarations (§16).** Starting with AIM 8.2, writers MUST quote `aim_version` in the project’s `AGENTS.md`, for example `aim_version: "8.2"`. Readers MUST also accept existing unquoted declarations. Read the original text before any numeric conversion and compare each dot-separated component as an integer. Thus `8.10` follows `8.9` and is distinct from `8.1`.
 
@@ -100,7 +100,7 @@ Use `## Agent: <Name>` for an autonomous actor that performs delegated work in t
 - **Authority.** An Agent can use `acts-for` to name the Persona or Organisation it represents. All other relation endpoints stay as defined in §5. Neither `acts-for` nor `plays` assigns work, transfers permission or changes who owns a row. Apply `Authz` and ownership rules to the actual performer. Without `Authz`, the existing rule for designated performers still applies.
 - **Process steps.** A plain instruction inherits the Process’s performer (§4.4). When assigning a Process to an Agent, check which steps must stay with people. Give each such step an explicit invocation of work assigned to a Persona and restricted to human roles in `Authz`. An Agent cannot satisfy a Persona entry. Review checks that the realization authenticates the performer and enforces the restriction.
 
-The [pull request example](../examples/pr-review/README.md#aim-82-preview) illustrates the distinction. When upgrading, inspect each existing Persona before changing its type and updating its references. Tools MUST NOT infer an actor’s type from its name or silently transfer a human permission to an Agent.
+The [pull request example](../examples/pr-review/README.md#aim-82) illustrates the distinction. When upgrading, inspect each existing Persona before changing its type and updating its references. Tools MUST NOT infer an actor’s type from its name or silently transfer a human permission to an Agent.
 
 ### Recording entries is ordinary use
 
@@ -133,7 +133,7 @@ The [claims deadline](../examples/claims/aim/claims/claims.aim#trigger-approvald
 
 ### Optional actions in the software package
 
-The AIM 8.2 preview requires [`software` 1.1](../packages/software.aim#facet-view) to omit a separate performer assignment for an optional action offered exclusively through Views. For example, an employee can choose **Download my receipt**. The download checks that employee’s permissions and ownership independently of what the screen can display.
+AIM 8.2 requires [`software` 1.1](../packages/software.aim#facet-view) to omit a separate performer assignment for an optional action offered exclusively through Views. For example, an employee can choose **Download my receipt**. The download checks that employee’s permissions and ownership independently of what the screen can display.
 
 Check the version in the package actually loaded. Read the original dotted components even in unquoted package headers. Here `1.1` and `1.1.0` denote the same release. `1.10` is distinct. With `software` 1.0 or an unrecognized version, keep existing assignments and report when the optional action rule cannot be checked. View access alone grants no permission in that case. To use the rule, review the affected actions and update the project’s local package or `<aim_root>/specs/packages/software.aim` to 1.1. Refreshing the package alone leaves an AIM 8.1 project’s performer rules unchanged.
 
@@ -141,6 +141,7 @@ Check the version in the package actually loaded. Read the original dotted compo
 
 | Version | Highlights |
 |---|---|
+| **8.2** | **Breaking.** Agent as a separate actor, shared requirements, source and approval history, claim-by-claim verification, stricter checks for records and triggers, and explicit version upgrades. See the [migration notes](#aim-82). |
 | **8.1** | **Additive.** Relations (§5): a universal `### Relations` block (`## Relations` on a promoted intent) on any facet or intent; six Core relations (`responsible-for`, `acts-for`, `member-of`, `about`, `same-as`, `related-to`; words required before `related-to`); package relations (`## Relation: <Name>`) with a Core `### Origin` (optionally `reversed`) that may only narrow endpoints (§4.12); the `relation(<name>)` Record-reference modifier (§3, §6); source trailers on relation bullets; no inference; new diagnostic codes (§13). One package definition: each declaration is a domain name (with a Core `### Origin`, falls back) or an extension (no Core equivalent, needs the package); any package may declare extensions; `tier:` retired (read and ignored). No existing model breaks; only `Relation` and `Relations` become reserved names. |
 | **8.0** | **Breaking.** Domain-neutral Core (11 facets: adds `Subject`, renames `Output` → `Result`; 13 edges), `kind: package` static registry (`systems`, `software`, `legal`, `aerospace`, `work`, `healthcare`), universal promotion, strict required `nature:`, one declared type per facet/intent (actor ≠ stored Record), coding-lens removal (§11), and on-demand normative modules in `reference/`. |
 | **7.0** | `kind: entries` files with line-level provenance (`— from: proposed by`), derived 5-part Context (§10), Record `Rows`/`Period`/`Replaces`/`Complete`, `(should)`/`over`, calculation in `check`, `modelref`/`fingerprint`, stable diagnostic codes, cross-model addresses. |

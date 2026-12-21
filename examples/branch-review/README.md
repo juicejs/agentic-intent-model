@@ -1,6 +1,6 @@
 # One decision across 500 branches
 
-Can an owner assess a revision without reading 500 branch files? In this AIM 8.2 draft exercise, a reviewer compares two synthetic claims models and gives the owner a short recommendation. The owner can follow each finding back to the relevant rule.
+Can an owner assess a revision without reading 500 branch files? In this AIM 8.2 exercise, a reviewer compares two synthetic claims models and gives the owner a short recommendation. The owner can follow each finding back to the relevant rule.
 
 ## Run a blind review
 

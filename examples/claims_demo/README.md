@@ -1,6 +1,6 @@
 # One expense claim, two deadlines
 
-How does a decision on day four go from on time to late? Change one rule, run a fictional claim and inspect the evidence. The walkthrough uses the [claims example](../claims/) and the [AIM 8.2 draft](../../specification.md). It leaves the original 8.1 model untouched.
+How does a decision on day four go from on time to late? Change one rule, run a fictional claim and inspect the evidence. The walkthrough uses the [claims example](../claims/) and the [AIM 8.2 specification](../../specification.md). It leaves the original 8.1 model untouched.
 
 From the repository root, run the following command with Python 3.9 or later and open [the local walkthrough](http://127.0.0.1:8792/).
 

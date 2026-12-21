@@ -18,8 +18,8 @@ Checker.satisfied_by lists contribution sites for review, without judging fulfil
 In 8.2 the offline checker resolves declared local models for supported references.
 It always reports unchecked external targets (MODEL_UNVERIFIABLE) and any use of
 package fallback (PACKAGE_FALLBACK). It does not award Level 2.
-The checker supports 8.1 and the 8.2 preview. It reports unsupported version declarations.
-Declaring 8.2 previews field type, reference target, Record key, period, modelref and Trigger rules.
+The checker supports 8.1 and 8.2. It reports unsupported version declarations.
+Declaring 8.2 enables field type, reference target, Record key, period, modelref and Trigger rules.
 Literal references are checked against known typed values. Incomplete stated rows can
 leave a match undecided until the missing values are supplied.
 For direct requirement reuse it checks ancestry and confirmation status. Review judges applicability.
@@ -926,7 +926,7 @@ class Checker:
         version = version_parts(declared or '')[:2]
         self.preview_82 = version == (8, 2)
         if declared is not None and version not in ((8, 1), (8, 2)):
-            self.err('AGENTS.md', 1, f'Unsupported aim_version {declared!r}. This checker supports AIM 8.1 and the 8.2 preview.')
+            self.err('AGENTS.md', 1, f'Unsupported aim_version {declared!r}. This checker supports AIM 8.1 and 8.2.')
         self.intents, self.records, self.reqs = set(), {}, {}
         self.requirement_positions = defaultdict(dict)  # intent -> legacy position -> label or position
         self.parents = {}  # child namespace -> declared parent
@@ -2289,7 +2289,7 @@ class Checker:
         This static check cannot establish caller identity, row ownership or runtime access.
         """
         if not self.preview_82:
-            raise ValueError('Performer checks require the AIM 8.2 preview.')
+            raise ValueError('Performer checks require AIM 8.2.')
         work = canonical_address(work)
         assigned = self._performers.get(work, set())
         if optional_action_on is not None:
